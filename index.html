@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>渲染作品集</title>
+<meta name="description" content="星仪光环、风车岛、山门秋照等实时渲染实验。20 段视频、同机位效果对照与 GPU 计时记录。">
+<meta property="og:title" content="渲染作品集">
+<meta property="og:description" content="Direct3D 11、HLSL 和 WebGL 2 的项目实录与性能测试">
+<meta property="og:image" content="https://wanghuaisen.github.io/render/images/orbit.jpg">
+<meta name="theme-color" content="#101112">
+<link rel="icon" href="orbit.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="films.js"></script>
+<script defer src="player.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="play" viewBox="0 0 24 24"><path d="M6 4Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z" stroke="none" fill="currentColor"/></symbol>
+ <symbol id="split" viewBox="0 0 24 24"><path d="M9 4H3V20H9M15 4H21V20H15M12 2V22"/></symbol>
+ <symbol id="video" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 9L15 12L10 15Z" fill="currentColor"/></symbol>
+</svg>
+<header>
+ <a id="home" href="./"><img src="orbit.svg" alt="" width="36" height="36">渲染作品集</a>
+ <nav><button id="info">项目说明</button><a id="reel" href="#film/reel/reel"><svg><use href="#play"/></svg>30 秒混剪</a></nav>
+</header>
+<main>
+ <section class="desk" id="desk" aria-label="播放与对比">
+  <div class="stage">
+   <div class="surface">
+    <video controls playsinline id="movie" preload="none"></video>
+    <button id="start" title="播放" hidden><img alt="" id="still"><i><svg><use href="#play"/></svg></i><small id="time"></small></button>
+    <div id="ab" hidden>
+     <img alt="" id="after"><img alt="" id="before">
+     <span id="left"></span><span id="right"></span>
+     <i><svg viewBox="0 0 28 24"><path d="M10 7l-5 5 5 5m8-10 5 5-5 5"/></svg></i>
+     <input type="range" id="slider" min="0" max="100" value="50" aria-label="拖动比较两幅画面">
+    </div>
+   </div>
+   <div class="rail">
+    <div id="switch" role="group" aria-label="预览方式">
+     <button id="film" aria-pressed="true"><svg><use href="#video"/></svg>视频</button>
+     <button id="compare" aria-pressed="false"><svg><use href="#split"/></svg>画面对比</button>
+    </div>
+    <div class="select"><select id="part" aria-label="选择片段"></select></div>
+    <span id="single"></span>
+   </div>
+   <p id="problem" hidden>未能加载视频。<a href="videos/orbit.mp4" id="raw">直接打开 MP4</a></p>
+  </div>
+  <div class="copy" aria-live="polite">
+   <div id="stack"></div>
+   <h1 id="title">星仪光环</h1>
+   <p id="line"></p>
+   <div id="test">
+    <h2 id="measure"></h2>
+    <div id="bars"></div>
+    <p id="detail"></p>
+    <details id="memo"><summary id="topic">测试条件</summary><p id="context"></p></details>
+   </div>
+  </div>
+ </section>
+ <section id="library">
+  <h2>作品</h2>
+  <div id="list"></div>
+ </section>
+ <noscript><a href="videos/reel.mp4">播放作品混剪</a></noscript>
+</main>
+<footer><span>C++ &nbsp;/&nbsp; Direct3D 11 &nbsp;/&nbsp; HLSL &nbsp;/&nbsp; WebGL 2</span><a href="https://github.com/WangHuaiSen/render" rel="noopener" target="_blank">GitHub</a></footer>
+<dialog id="about">
+ <form method="dialog"><button aria-label="关闭">×</button></form>
+ <h2>项目说明</h2>
+ <p>这些实验从 <a href="https://github.com/woyaofacai/FortuneRenderer" target="_blank" rel="noopener">FortuneRenderer</a> 的 CPU 光线追踪课程开始。星仪和风车岛用 C++ 与 Direct3D 11 绘制，灯市、山门、纸鹤和石廊有 WebGL 2 实验。回廊里的雕像来自课程模型 Lucy。</p>
+ <p>“画面对比”展示同一机位开关效果的区别。耗时取自单独的性能测试，具体显卡、分辨率和计时范围在每项记录里。视频帧率只用于播放。</p>
+ <p><a href="https://github.com/WangHuaiSen/render" target="_blank" rel="noopener">查看网站仓库</a></p>
+</dialog>
+</body>
+</html>
