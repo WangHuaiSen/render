@@ -21,8 +21,8 @@ p{margin:8px 0 14px;color:#424641}
 #steps button{padding-top:0}
 h3{font-size:19px;margin:19px 0 8px}
 dl{margin:8px 0}
-dt{color:var(--red);font-weight:550;margin-top:14px}
-dd{margin:2px 0}
+dt{color:#262e2c;font-weight:600;margin-top:17px}
+dd{margin:3px 0 14px;color:#424641}
 #pager,footer{border-top:1px solid var(--line);gap:12px;flex-wrap:wrap;padding:16px 0}
 #pager{margin-top:20px;color:var(--red)}
 #forward{margin-left:auto}
@@ -32,7 +32,7 @@ svg{width:100%;display:block;overflow:visible;margin:14px 0}
 input{width:100%;accent-color:var(--red);cursor:pointer;margin:14px 0 4px}
 .controls{margin:12px 0;font-size:14px;justify-content:start;gap:16px;flex-wrap:wrap}
 .controls button{padding:2px 0;border-bottom:1px solid transparent}
-summary{cursor:pointer}
+summary{cursor:pointer}#panel details{margin-top:14px}
 table{border-collapse:collapse;width:100%;margin:12px 0}
 th,td{border-bottom:1px solid var(--line);padding:8px 0;text-align:right;font-weight:400}
 th{font-size:14px;color:var(--gray)}

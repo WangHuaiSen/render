@@ -4,7 +4,7 @@
 <title>渲染自习室 · FortuneRenderer</title>
 <meta name="description" content="读一行源码，试一个像素。原课、实时渲染、作品分镜与三个 AI 训练实验。">
 <link rel="icon" href="../orbit.svg"><link rel="stylesheet" href="desk.css?v=1">
-<script defer src="../films.js?v=3"></script><script defer src="chapters.js"></script><script defer src="desk.js?v=1"></script></head>
+<script defer src="../films.js?v=4"></script><script defer src="chapters.js"></script><script defer src="desk.js?v=4"></script></head>
 <body>
 <header><div class="wrap bar"><a class="brand" href="#home"><img width="36" height="36" src="../orbit.svg" alt="">渲染自习室</a>
 <nav aria-label="学习导航"><a href="#course">原课程</a><a href="#works">作品与代码</a><a href="training/">AI 训练</a><a href="../">作品集 ↗</a></nav></div></header>
@@ -13,8 +13,8 @@
  <div class="hero">
   <div class="lead">
    <small>第 04 章　/　球体求交</small>
-   <h1>射线在哪儿碰到球？</h1>
-   <p>从相机出发，球心在正前方 5 米。试着改变半径，看看光线要走多远才能碰到球面。</p>
+   <h1>射线与球的交点</h1>
+   <p>球心在相机正前方 5 米。半径是 2 米时，射线走 3 米就碰到了球。把半径调小，交点会往球心移动。</p>
    <a class="primary" id="sphereLink" href="1vscode-lite/阅读器.html#Chapter04/Sphere.cpp/16">读 Sphere.cpp 第 16 行　→</a>
    <a class="plain" href="1vscode-lite/阅读器.html#Chapter02/Common.h/20">从第 2 章开始</a>
   </div>
@@ -35,10 +35,10 @@
   </div>
  </div>
  <p id="lastRead" hidden><a id="last"></a></p>
- <section class="block"><div class="head"><h2>从画面读到代码</h2><a href="#works">全部 21 段 →</a></div>
+ <section class="block"><div class="head"><h2>作品拆解</h2><a href="#works">全部 21 段 →</a></div>
   <div class="cards" id="features"></div>
  </section>
- <section class="block"><div class="head"><h2>先看项目架构</h2><a href="1vscode-lite/项目面试.html#lights-cost">面试练习 →</a></div>
+ <section class="block"><div class="head"><h2>项目架构</h2><a href="1vscode-lite/项目面试.html#lights-cost">面试练习 →</a></div>
   <div class="links">
   <a href="1vscode-lite/项目架构.html#island">风车岛 · 一帧的绘制顺序</a>
   <a href="1vscode-lite/项目架构.html#market">灯市 · 分块光照</a>
@@ -49,7 +49,7 @@
 </section>
 <section id="course" hidden>
  <div class="head"><h1>从零打造渲染器</h1><a href="https://github.com/woyaofacai/FortuneRenderer/tree/b868def830aa166960a88d75d3ca69e0df15cfdf" rel="noopener">发财学长的原课 ↗</a></div>
- <p>按原仓库的编号排列。点章节选文件，点代码行看计算过程。原课源码从作者仓库读取。</p>
+ <p>章节编号沿用原仓库。进入章节后，点代码行就能看到这一步的计算过程。</p>
  <div class="links" id="chapters"></div>
  <section class="block"><h2>课程扩展</h2><div class="links" id="extensions"></div>
  <div class="links"><a href="1vscode-lite/一帧入门/跟着算.html">跟着算一个像素</a><a href="1vscode-lite/基础着色器.html">材质与投影</a><a href="1vscode-lite/进阶课.html#lights">千灯实验</a><a href="1vscode-lite/优化实验.html">BVH 缓存</a></div></section>
@@ -60,12 +60,12 @@
  <div id="filters"></div><div class="cards" id="gallery"></div>
 </section>
 <section id="detail" hidden>
- <div class="head"><a id="up" href="#works">← 作品与代码</a><a id="share">去作品集看实测 ↗</a></div>
+ <div class="head"><a id="up" href="#works">← 作品与代码</a><a id="share">作品详情 ↗</a></div>
  <div class="row">
   <div><video id="screen" controls playsinline preload="none"></video><div id="timelist"></div></div>
   <article><h1 id="title"></h1><p id="why"></p><div id="actions"></div></article>
  </div>
 </section>
 </main>
-<footer class="wrap">网页可在 Mac 上学习。Direct3D 11 原生程序需要 Windows，网页实验使用浏览器运行。阅读位置只保存在当前浏览器。</footer>
+<footer class="wrap">Mac 可以直接打开网页实验。运行原生 Direct3D 11 程序需要 Windows。阅读进度保存在当前浏览器。</footer>
 </body></html>

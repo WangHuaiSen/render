@@ -11,8 +11,8 @@
 <meta property="og:image" content="https://wanghuaisen.github.io/render/images/tide-b.jpg">
 <link rel="icon" href="orbit.svg?v=3">
 <link rel="stylesheet" href="style.css?v=3">
-<script defer src="films.js?v=3"></script>
-<script defer src="player.js?v=3"></script>
+<script defer src="films.js?v=4"></script>
+<script defer src="player.js?v=4"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -74,7 +74,7 @@
     <div id="comparison" hidden></div>
     <div id="measure" hidden></div>
     <details id="more"><summary id="moreTitle"></summary><div id="text"></div></details>
-    <div class="extra"><a id="learnLink"></a><a id="trainLink" hidden>查看训练过程与模型实测 →</a></div>
+    <div class="extra"><a id="learnLink"></a><a id="trainLink" hidden>训练记录与实测 →</a></div>
     <a id="further" hidden></a>
    </section>
   </div>
@@ -86,8 +86,8 @@
 <dialog id="about" aria-labelledby="aboutTitle">
  <form method="dialog"><button aria-label="关闭"><svg><use href="#closeIcon"/></svg></button></form>
  <h2 id="aboutTitle">关于作品</h2>
- <p>最初跟着 <a href="https://github.com/woyaofacai/FortuneRenderer" target="_blank" rel="noopener">FortuneRenderer</a> 做 CPU 光线追踪，后来用 C++ 和 Direct3D 11 做了风车岛和星仪。灯市与山门用 WebGL 2 绘制。回廊里的 Lucy 雕像来自课程素材。三个网络分别用于单样本降噪、环境光遮蔽和时序重建。</p>
- <p>页面里的耗时来自各项目的独立测试。视频按固定帧率导出，画面对照使用相同机位的截图。测试条件随片段列出。</p>
+ <p>我从 <a href="https://github.com/woyaofacai/FortuneRenderer" target="_blank" rel="noopener">FortuneRenderer</a> 的 CPU 光线追踪学起。后来做风车岛和星仪，用的是 C++ 和 Direct3D 11。灯市和山门跑在 WebGL 2 上。回廊里的 Lucy 雕像来自课程素材。</p>
+ <p>视频按固定帧率导出。每段旁边的耗时来自渲染器实测，展开测试条件可以查到显卡、分辨率和计时范围。</p>
  <a href="https://github.com/WangHuaiSen/render" target="_blank" rel="noopener">GitHub 网站仓库</a>
 </dialog>
 <dialog id="copyDialog"><form method="dialog"><button aria-label="关闭"><svg><use href="#closeIcon"/></svg></button></form><label>作品链接<input id="url" readonly></label></dialog>

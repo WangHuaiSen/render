@@ -2,27 +2,27 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI 训练实验 · 渲染自习室</title>
-<link rel="stylesheet" href="study.css"><link rel="icon" href="../../orbit.svg">
-<script defer src="models.js"></script><script defer src="study.js"></script>
+<title>渲染中的 AI 训练 · 渲染自习室</title>
+<link rel="stylesheet" href="study.css?v=4"><link rel="icon" href="../../orbit.svg">
+<script defer src="models.js"></script><script defer src="study.js?v=4"></script>
 </head>
 <body>
 <header><a href="../index.html">← 渲染自习室</a><a href="../../">视频作品集 ↗</a></header>
 <main>
-<h1>AI 训练实验</h1>
+<h1>渲染中的 AI 训练</h1>
 <nav aria-label="选择实验"><a href="#denoise">回廊降噪</a><a href="#ao">SSAO 修正</a><a href="#motion">时序重建</a></nav>
 <article>
-<div id="scene"><a id="video"><img id="cover" alt=""><span>▶　播放实验视频</span></a>
+<div id="scene"><a id="video"><img id="cover" alt=""><span>▶　播放演示</span></a>
 <h2 id="name"></h2><p id="lead"></p>
 </div>
 <section>
 <div id="steps" aria-label="学习步骤" role="group">
-<button>样本</button><button>训练曲线</button><button>像素推理</button><button>实测</button>
+<button>训练数据</button><button>训练曲线</button><button>单个像素</button><button>实测结果</button>
 </div>
 <div id="panel"></div>
 <div id="pager"><button id="back"></button><button id="forward"></button></div>
 </section>
 </article>
 </main>
-<footer><a id="src">Python 训练代码 ↗</a><a id="lesson">打开原交互课 ↗</a><a id="weights" href="models.js">权重与记录 ↗</a></footer>
+<footer><a id="src">Python 训练代码 ↗</a><a id="lesson">配套课程 ↗</a><a id="weights" href="models.js">模型权重与训练记录 ↗</a></footer>
 </body></html>

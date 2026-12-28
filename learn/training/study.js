@@ -1,54 +1,45 @@
 'use strict';
 const lessons = {
  denoise:{
-  name:'降噪时，怎么保住雕像背后的金环？',cover:'ai',film:'denoise/ai',
-  lead:'单条光路画出来的墙面全是噪点。用高斯滤波抹平颗粒，细金环也糊了。让网络学习补回两者之间的色差。',
+  name:"金环的边缘",cover:'ai',film:'denoise/ai',
+  lead:"高斯滤波去掉了墙上大部分噪点，也模糊了雕像背后的金环。我把滤波后的图当作底图，网络只需算出每个像素的红、绿、蓝各要改多少。",
   src:'denoise/train.py/43',lesson:'1vscode-lite/阅读器.html#ai/train.py/49',
-  steps:[
-    ['配对','锁定相机，每个像素先追踪 1 条光路，再追踪 64 条。把后一张当作目标。'],
-    ['输入','从第一张图提取原色、三种尺度的平滑颜色、局部波动和沿线条方向的平均色。每项各有 RGB 三个数，共 18 个。'],
-    ['留出机位','训练只用两个 512 × 288 机位，共 294,912 个像素。训练结束后，再用第三个 2K 机位检验。']
-  ],
-  train:'每批取 1,024 个像素。把网络预测的 RGB 修正量加到 5 × 5 高斯底图上，与目标图逐通道比较。Adam 根据均方误差更新 531 个参数。',
-  score:'训练均方误差',selected:22,why:'按计划训练 22 轮，保留最后一轮。这里只记录了训练误差，换机位后的表现要另看。',
-  calc:'18 个输入经过 24 个神经元，得到红、绿、蓝三项修正量。把强度拉到零，就能看到高斯底图原来的颜色。',
+  steps:[["同一机位，两张图", "相机不动，把回廊渲染两遍。第一遍每个像素只追踪 1 条光路，第二遍追踪 64 条。训练时，用第二张图的颜色减去第一张滤波后的颜色。"], ["沿着金环取样", "金环很细，沿着环看，颜色却是连续的。噪点很少这样连成一条线。因此，输入里还包含沿线条方向采样得到的平均颜色。"], ["换个角度再测", "我只用两个机位训练，留出第三个机位，看看换个角度后金环还清不清楚。"]],
+  dataTitle:"输入的 18 个数",data:"两组训练图的分辨率都是 512 × 288，共 294,912 个像素。每个像素取原色、三种尺度的平滑颜色、局部标准差和沿线条方向的平均色。六组 RGB，一共 18 个数。",
+  parameters:"网络有 18 个输入、24 个隐藏单元和 3 个输出，共 531 个参数。每批取 1,024 个像素，用 Adam 更新权重。高斯滤波窗口为 5 × 5。",
+  train:"把网络给出的修正值加到高斯滤波后的颜色上，再和 64 次采样的图比较。曲线记录的是每轮训练的 RGB 均方误差。",
+  score:"训练误差（MSE）",selected:22,why:"训练在第 22 轮结束。曲线只反映两个训练机位的情况，第三个机位的画质见「实测结果」。",
   columns:['滤波方法','PSNR ↑','降噪耗时'],values:[['单样本输入','17.71 dB','—'],['高斯滤波','24.10 dB','0.486 ms'],['网络降噪','29.38 dB','2.128 ms']],
-  result:'金环的轮廓更清楚了。相对高斯滤波，PSNR 提高 5.28 dB，降噪多用 1.642 ms。PSNR 越高，图像越接近 64 条光路的目标。',
-  limit:'只验证了这座回廊的新机位。训练图已转成 8 位显示颜色，换到 HDR 阶段需要重新采集样本。',
+  result:"换到第三个机位，金环的边缘清楚了，雕像脸上的细节仍有损失。和高斯滤波相比，PSNR 提高了 5.28 dB，降噪多花了 1.642 ms。",
+  limit:"PSNR 越高，结果越接近 64 次采样的画面。这里只换了机位，场景没换。训练用的是 8 位图像，换到 HDR 管线需要重新取样。",
   setup:'WebGL 2，预热 10 次，测 40 次。只计降噪，不含光线追踪。'
  },
  ao:{
-  name:'木桶下面那圈阴影，采四次够吗？',cover:'barrel',film:'wind/neural',
-  lead:'采样少，木板和桶底交界处会漏掉一部分遮挡。先用传统滤波估算暗度，再让网络判断该加深还是减淡。',
+  name:"木桶底下那圈阴影",cover:'barrel',film:'wind/neural',
+  lead:"每个像素只采四次，桶底的阴影就会一块亮、一块暗。我试着用周围几个像素的信息，估算这里该暗多少。",
   src:'ao/train.py/31',lesson:'FirstLight-IV/开始学习.html#20',
-  steps:[
-    ['配对','固定时间和机位。用 4 次采样做输入，用 64 次采样加双边滤波得到目标暗度。'],
-    ['输入','看同一位置周围的九个像素。按深度和法线判断哪些来自同一表面，提取暗度均值、波动、深度等八项特征。'],
-    ['按机位划分','24 个训练机位各取 24,000 个像素。另用 6 个机位选择权重，再用 6 个没看过的机位做整帧测试。']
-  ],
-  train:'用目标暗度减去常规滤波的暗度，把差值放大 8 倍再训练。每批 2,048 个样本，Adam 用平滑绝对误差更新 81 个参数，减弱少量极端误差的影响。',
-  score:'验证暗度平均绝对误差',selected:38,why:'第 38 轮在 144,000 个验证像素上误差最低。继续训练两轮没有改善，因此导出了第 38 轮的权重。',
-  calc:'八项特征经过八个神经元，输出一个暗度修正量。着色器用 1 减去修正后的暗度，得到可见度。数值越大，这里越亮。',
-  columns:['遮蔽方案','RGB 误差 ↓','整帧耗时'],values:[['16 次','0.241','1.288 ms'],['4 次','0.637','1.093 ms'],['4 次加网络','0.474','1.155 ms']],
-  result:'从 16 次降到 4 次，先省下 0.195 ms。用一部分时间做修正，成片误差比普通 4 次采样低了 25.58%，仍高于 16 次。',
-  limit:'这里对六个测试机位的全图 RGB 求平均。训练曲线只衡量选出的遮蔽样本，数值不能直接相减。',
+  steps:[["桶底为什么会偏亮", "木桶紧贴着木板。四个采样点只要偏出去一点，就可能都落在木板上，漏掉桶壁对光线的遮挡。"], ["用什么作对照", "固定时间和机位，再画一张。这次每个像素采 64 次，用双边滤波保留桶底的边缘。两张图的暗度差就是训练目标。"], ["按机位分组", "同一张图里的相邻像素往往很像。如果随机拆开，模型在测试时就可能碰到和训练时几乎一样的样本。所以同一机位的所有像素都归在同一组。"]],
+  dataTitle:"机位与采样数",data:"训练用 24 个机位，每个机位取 24,000 个像素。另用 6 个机位挑选权重，最后在其余 6 个机位上测试整幅画面。每个样本从 3 × 3 邻域提取暗度、深度等八项特征。",
+  parameters:"训练时把目标暗度和滤波结果的差放大 8 倍。网络有 81 个参数，每批取 2,048 个样本。Adam 按平滑绝对误差更新权重，减少极端样本的影响。",
+  train:"偏亮和偏暗的像素放在一起求平均，误差会互相抵消。这里先取暗度差的绝对值，再对 144,000 个验证像素求平均。",
+  score:"验证集的暗度误差",selected:38,why:"训练跑了 40 轮。最后两轮的误差都比第 38 轮高，所以我把第 38 轮的权重写进了着色器。",
+  columns:['遮蔽方案','RGB 误差 ↓','整帧耗时'],values:[['16 次采样','0.241','1.288 ms'],['4 次采样','0.637','1.093 ms'],['4 次采样 + 网络','0.474','1.155 ms']],
+  result:"在四次采样的基础上加这一步，每帧多花 0.062 ms，平均颜色误差从 0.637 降到 0.474。直接采 16 次更准，每帧还要多花 0.133 ms。",
+  limit:"表中算的是六个测试机位整幅画面的 RGB 误差。曲线只统计验证样本的暗度误差，两者的单位不同。",
   setup:'Direct3D 11，预热 12 组，交替测 90 组。误差按 0 至 255 色阶计算。'
  },
  motion:{
-  name:'叶片转走后，墙上为什么还留着影子？',cover:'motion',film:'wind/motion',
-  lead:'上一帧是叶片，这一帧已经露出白墙。先用深度检查排除错位，再由网络决定剩下的旧颜色能用多少。',
+  name:"叶片转过去了，墙上还拖着一道暗边",cover:'motion',film:'wind/motion',
+  lead:"上一帧这里是叶片，这一帧露出了白墙。着色器发现两帧的深度对不上，就丢掉旧颜色。只有通过检查的像素，才需要网络判断该保留多少。",
   src:'motion/study.py/71',lesson:'FirstLight-V/开始学习.html#26',
-  steps:[
-    ['配对','用 720p 当前帧和传统时序的历史帧做输入。另画一张同一时刻的原生 2K 图作为目标。'],
-    ['对齐','按叶片转速倒推上一帧的位置。取像素偏移、邻域反差、历史色差、运动幅度等八项特征。'],
-    ['按轨迹划分','16 条训练轨迹混合均匀采样和高反差采样，共 524,288 个样本。另留 4 条轨迹选择权重、4 条轨迹测试。']
-  ],
-  train:'网络输出历史权重和细节增益。把它们代入融合公式，再比较重建颜色和原生颜色。每批 2,048 个像素，Adam 用平滑绝对误差和越界惩罚更新 134 个参数。',
-  score:'验证颜色平均绝对误差',selected:32,why:'36 轮里，第 32 轮在 131,072 个验证像素上表现最好。正式测试时，两种算法都读取各自上一帧的结果。',
-  calc:'八项特征经过十二个神经元，得到两个数。保留网络给出的细节增益，只改变旧颜色的比例，观察结果与原生图相差多少。',
+  steps:[["同一帧画两遍", "一遍画 720p，用来重建。另一遍直接画 2K，作为这次重建的目标。两次渲染时，相机和叶片的位置都相同。"], ["上一帧的叶片在哪儿", "镜头在动，叶片也在转。光算相机的位移，叶片边缘就会错位。还得按转速把叶片往回转一帧，才能找到对应的颜色。"], ["用另一段镜头测试", "同一段镜头里的相邻帧太像了。训练、挑选权重和测试各用不同的相机轨迹。"]],
+  dataTitle:"训练数据与特征",data:"16 条训练轨迹共取 524,288 个样本，既覆盖整幅画面，也在明暗反差大的边缘多取一些。输入包括位置偏移、局部反差、两帧色差和运动幅度等八项特征。另留 4 条轨迹选权重、4 条做测试。",
+  parameters:"训练读取传统时序算法生成的历史帧。网络有 134 个参数，每批取 2,048 个像素，用 Adam 优化平滑绝对误差，同时惩罚超出范围的输出。实测时每种算法都读取自己上一帧的结果。",
+  train:"网络给出两个数，分别控制上一帧颜色的占比和细节增强的幅度。把这两个数代回着色器的混合公式，就能算出重建颜色和原生 2K 差多少。",
+  score:"验证集的颜色误差",selected:32,why:"36 轮中，第 32 轮在 131,072 个验证像素上的平均误差最低。测试用了这一轮的权重。",
   columns:['输出 2K','RGB 误差 ↓','整帧耗时'],values:[['原生 2K','目标','1.0990 ms'],['双线性','2.676','0.3903 ms'],['传统时序','2.333','0.5167 ms'],['神经时序','2.127','0.5669 ms']],
-  result:'少画像素省下了大部分时间。相同的 720p 输入下，网络比传统时序多用 0.0502 ms，平均颜色误差降低 8.81%。',
-  limit:'画质共测四段风车岛镜头、48 帧。叶片按固定转轴计算运动，骨骼动画和粒子需要其他运动信息。',
+  result:"从 720p 开始画，两种重建方法都比原生 2K 快。与传统时序相比，网络每帧多花 0.0502 ms，平均颜色误差降低了 8.81%。",
+  limit:"画质测试用了风车岛的四段镜头，共 48 帧。这里可以按固定转轴推算叶片的位置，骨骼动画和粒子还需要各自的运动信息。",
   setup:'Direct3D 11，三条计时轨迹各预热 8 组，测 48 组。误差按 0 至 255 色阶计算。'
  }
 };
@@ -82,7 +73,7 @@ tabs.forEach((t,i)=>t.onclick=()=>go(i));
 $('back').onclick=()=>go(stage-1);
 $('forward').onclick=()=>go(stage+1);
 function showSamples(){
- $('panel').innerHTML='<dl>'+lesson.steps.map(([t,v])=>`<dt>${t}</dt><dd>${v}</dd>`).join('')+'</dl>';
+ $('panel').innerHTML='<dl>'+lesson.steps.map(([t,v])=>`<dt>${t}</dt><dd>${v}</dd>`).join('')+'</dl><details><summary>'+lesson.dataTitle+'</summary><p class="fine">'+lesson.data+'</p></details>';
 }
 function showCurve(){
  const arr=model.curve, min=Math.min(...arr),max=Math.max(...arr);
@@ -94,8 +85,8 @@ function showCurve(){
  <path id="cursor" stroke="#ad3d20"/><circle id="point" r="4" fill="#ad3d20"/></svg>
  <div class="pair"><label for="epoch" id="round"></label><output id="score"></output></div>
  <input type="range" id="epoch" min="1" max="${arr.length}" value="${lesson.selected}">
- <small>纵轴范围　${min.toFixed(6)} 至 ${max.toFixed(6)}　·　拖动查看每轮记录</small>
- <p>${lesson.why}</p>`;
+ <small>纵轴　${min.toFixed(6)} 至 ${max.toFixed(6)}</small>
+ <p>${lesson.why}</p><details><summary>网络与训练参数</summary><p class="fine">${lesson.parameters}</p></details>`;
  function update(){
   const i=Number($('epoch').value)-1;
   $('round').textContent='第 '+(i+1)+' / '+arr.length+' 轮';
@@ -109,7 +100,7 @@ function table(headers,rows){
  return '<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 }
 function showTest(){
- $('panel').innerHTML=`<h3>${key==='denoise'?'新机位验证':'整帧测试'}</h3>${table(lesson.columns,lesson.values)}<p>${lesson.result}</p><p class="fine">${lesson.limit}</p><details><summary>测试条件</summary><p class="fine">RTX 5060 Laptop，2560 × 1440，首轮 GPU 时间中位数。${lesson.setup}</p></details>`;
+ $('panel').innerHTML=`<h3>${key==='denoise'?'第三个机位的降噪结果':'整帧画质与耗时'}</h3>${table(lesson.columns,lesson.values)}<p>${lesson.result}</p><details><summary>测试条件与适用范围</summary><p class="fine">${lesson.limit}</p><p class="fine">RTX 5060 Laptop，2560 × 1440，首轮 GPU 时间中位数。${lesson.setup}</p></details>`;
 }
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(v,b));
 const dot=(u,v)=>u.reduce((acc,value,i)=>acc+value*v[i],0);
@@ -125,30 +116,54 @@ function infer(kind,net,s){
   const weight=clamp(out[0],0,.92)*s.accepted, gain=clamp(out[1],-.2,.9);
   return {value:weight,base:s.rgb[2],target:s.rgb[0],record:s.rgb[3],
     evalAt:t=>s.now.map((v,i)=>v+t*s.accepted*(s.past[i]-v)+gain*s.high[i]),
-    explain:s.accepted?'历史权重 '+weight.toFixed(4)+'，细节增益 '+gain.toFixed(4):'深度或可见性检查未通过，历史权重锁为零。'};
+    explain:s.accepted?'历史权重 '+weight.toFixed(4)+'，细节增益 '+gain.toFixed(4):'深度或可见性检查未通过，不使用上一帧的颜色。'};
  }
  return {value:1,base:s.rgb[0],target:s.rgb[2],record:s.rgb[1],
     evalAt:t=>out.map((d,i)=>s.features[6+i]+t*d),
     explain:'RGB 修正量（色阶）　'+out.map(v=>(255*v).toFixed(1)).join('，')};
 }
 const color=(pred,t)=>pred.evalAt(t).map(v=>Math.round(255*clamp(v)));
+function sampleNote(pred, rgb, s, t) {
+ const target=pred.target, base=pred.base;
+ if(key==='ao'){
+   const [v]=rgb, [goal]=target;
+   const diff=Math.abs(v-goal), old=Math.abs(base[0]-goal);
+   if(v===base[0])return '当前可见度回到了四次采样的结果。数值越大，像素越亮。';
+   if(!diff)return '这个点的可见度正好是 '+goal+'，和目标值相同。';
+   const detail=diff<old?'误差从 '+old+' 降到了 '+diff+'。':diff>old?'误差从 '+old+' 增至 '+diff+'。':'和原来相差同样多。';
+   const predicted=t===pred.value;
+   if(base[0]>goal && v>base[0])return '目标是 '+goal+'，四次采样得到的 '+base[0]+' 已经偏亮了。'+(predicted?'网络又把它提到 ':'现在调到 ')+v+'，'+detail;
+   return '这个点原本'+(base[0]<goal?'偏暗':'偏亮')+'，可见度是 '+base[0]+'，目标是 '+goal+'。'+(predicted?'网络修正到 ':'现在调到 ')+v+'，'+detail;
+ }
+ if(key==='motion' && s.accepted===0){
+   return '两帧的深度或可见性对不上，着色器丢弃了上一帧的颜色。历史权重固定为 0。';
+ }
+ const diff=target.map((v,i)=>Math.abs(v-rgb[i])-Math.abs(v-base[i]));
+ const j=diff.reduce((best,x,i)=>Math.abs(x)>Math.abs(diff[best])?i:best,0);
+ if(!diff[j])return key==='denoise'?'这里的误差与高斯滤波相同。把修正强度调到 1，可以恢复网络算出的结果。':'这次调节后的三通道误差和传统时序相同。';
+ const channel=['红','绿','蓝'][j];
+ const goal=key==='denoise'?'64 次采样':'原生 2K';
+ return channel+'色通道的目标值是 '+target[j]+'（'+goal+'）。'+(key==='denoise'?'高斯滤波':'传统时序')+'算出 '+base[j]+'，'+(t===pred.value?'网络修正到 ':'现在调到 ')+rgb[j]+'，'+(diff[j]<0?'更接近目标。':'离目标更远了。');
+}
 function showPixel(){
- $('panel').innerHTML=`<p>${lesson.calc}</p><div class="controls" id="samples">${model.samples.map((s,i)=>'<button>'+['改善的点','变差的点','拒绝历史'][i]+'</button>').join('')}</div>
+ $('panel').innerHTML=`<p id="note"></p><div class="controls" id="samples">${model.samples.map((s,i)=>'<button>'+['误差减小','误差增大','丢弃上一帧'][i]+'</button>').join('')}</div>
  <div id="coordinates" class="fine"></div><div id="results"></div>
- <div class="pair"><label for="mix">${key==='motion'?'历史权重':'修正强度'}　<output id="value"></output></label><button class="reset" id="reset">恢复网络输出</button></div>
+ <div class="pair"><label for="mix">${key==='motion'?'历史权重':'修正强度'}　<output id="value"></output></label><button class="reset" id="reset">恢复原值</button></div>
  <input id="mix" type="range" min="0" step="0.00001" max="${key==='motion'?'.92':'1'}">
  <p id="explain" class="fine"></p><details><summary>查看这次推理的输入</summary><p class="fine" id="input"></p></details>`;
  const buttons=Array.from($('samples').children);
  function choose(i){
   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
   const s=model.samples[i], pred=infer(key,model.net,s);
-  $('coordinates').textContent=({ao:'测试机位 34',motion:'全岛测试轨迹',denoise:'回廊验证机位'})[key]+'　像素 ('+(s.pos||s.xy).join(', ')+')';
+  $('coordinates').textContent=({ao:'机位 34',motion:'全岛镜头',denoise:'回廊第三个机位'})[key]+'　像素 ('+(s.pos||s.xy).join(', ')+')';
   $('input').textContent=s.features.map(x=>x.toFixed(5)).join('，')+'。浏览器用导出的权重重新计算，结果可能因精度而相差一个色阶。';
   $('explain').textContent=pred.explain;
   const mix=$('mix');
   mix.disabled=s.accepted===0;
   function update(t){
    $('value').textContent=t.toFixed(4);
+   const rgb=color(pred,t);
+   $('note').textContent=sampleNote(pred,rgb,s,t);
    const row=(label,rgb)=>{
     const values=rgb.length===1?Array(3).fill(rgb[0]):rgb;
     const err=rgb.reduce((a,v,i)=>a+Math.abs(v-pred.target[i]),0)/rgb.length;
@@ -156,7 +171,7 @@ function showPixel(){
    };
    $('results').innerHTML=table(['方法',key==='ao'?'可见度':'RGB','平均绝对误差'],[
     row(({ao:'4 次采样',motion:'传统时序',denoise:'高斯滤波'})[key],pred.base),
-    row(t===pred.value?'网络输出':'调节后',color(pred,t)),row('目标',pred.target)
+    row(t===pred.value?'网络输出':'调节后',rgb),row('目标',pred.target)
    ]);
   }
   mix.oninput=()=>update(Number(mix.value));

@@ -26,7 +26,7 @@ function renderHome() {
   if (el('catalog').childElementCount) return;
   el('catalog').innerHTML = groups.map(g => `<section class="shelf" id="${g.id}">
     <h2>${g.name}</h2><div class="grid count${g.items.length}">${g.items.map(i => g.id === 'training' ?
-      '<div>' + tile(i) + '<a class="model" href="learn/training/#' + trainIds[i[0]] + '">训练过程与实测 →</a></div>' : tile(i)).join('')}</div>
+      '<div>' + tile(i) + '<a class="model" href="learn/training/#' + trainIds[i[0]] + '">训练记录与实测 →</a></div>' : tile(i)).join('')}</div>
   </section>`).join('');
 }
 function renderShelf(f) {
@@ -108,7 +108,7 @@ function renderNotes(f) {
   el('trainLink').hidden = !training;
   if (training) el('trainLink').href = 'learn/training/#' + training;
   const shorts = f.shelf === 'shorts';
-  el('learnLink').textContent = shorts ? '按镜头读代码 →' : training ? '看渲染代码 →' : '看源码与讲解 →';
+  el('learnLink').textContent = shorts ? '按镜头读代码 →' : training ? '渲染代码 →' : '源码与讲解 →';
   el('learnLink').href = shorts ? 'learn/#clip/' + f.id : 'learn/1vscode-lite/实现精读.html#' + lessons[f.id];
   el('intro').textContent = f.intro;
   el('cues').innerHTML = f.cues.map(([t, name]) =>
@@ -118,7 +118,7 @@ function renderNotes(f) {
   el('measure').innerHTML = f.test ? figures(test) : '';
   el('more').open = false;
   el('more').hidden = !(test || f.method);
-  el('moreTitle').textContent = f.extra ? '建树时间为什么缩短了 53.1%？' : test ? '实现与测试条件' : '实现方式';
+  el('moreTitle').textContent = f.extra ? '片尾的 BVH 构建测试' : test ? '实现与测试条件' : '实现方式';
   el('text').innerHTML = (f.extra ? figures(test) : '') + (test
     ? `<p>${test.method}</p>${test.caveat ? '<p>' + test.caveat + '</p>' : ''}<p class="setup">${test.setup}</p>`
     : f.method ? `<p>${f.method}</p>` : '');
