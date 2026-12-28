@@ -51,6 +51,7 @@ function route(){
  key=Object.prototype.hasOwnProperty.call(lessons,id)?id:'denoise';
  stage=['1','2','3','4'].includes(n)?Number(n)-1:0;
  lesson=lessons[key];model=models[key];
+ $('practice').href='../interview/index.html#wind/'+(key==='motion'?['pair','epoch','mix','quality'][stage]:'frame-flow');
  document.querySelectorAll('nav a').forEach(a=>{
    if(a.hash==='#'+key)a.setAttribute('aria-current','page');
    else a.removeAttribute('aria-current');

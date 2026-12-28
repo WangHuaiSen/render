@@ -66,7 +66,9 @@ function detail(f){
   `<a class="primary" href="${training?f.practice:codeLink(f.step)}">${training?'训练记录与单像素实验':f.desc} →</a>` +
   (key?`<a href="code/#${key}">读 ${key.split('/')[1]} →</a>`:'')+
   `<a href="${training?codeLink(f.step):f.practice}">${training?'推理代码':'动手实验'} →</a>`);
- if(f.id==='reel/reel'){
+  const interview={'wind/motion':'wind/pair','wind/island':'wind/frame-flow','wind/graph':'wind/graph-cull','wind/graph-notes':'wind/oct-normal','lights/lights':'lights/market-frame','gate/csm':'lights/gate-split','orbit/night':'orbit/frame'}[f.id];
+  if(interview)$('actions').insertAdjacentHTML('beforeend','<a href="interview/index.html#'+interview+'">练习这段项目的面试追问 →</a>');
+  if(f.id==='reel/reel'){
   const scenes=[[['星仪','orbit/1'],['风车岛','base/3']],[['山门','csm/4'],['纸鹤','ink/3'],['石廊','hall/4']],[['回廊','denoise/3'],['潮汐灯塔','sea/3']],[['夜岛','graph/1'],['灯市','lights/4'],['光环','orbit/3']]];
   $('actions').innerHTML='<h2>按场景读代码</h2>'+scenes.map((list,i)=>`<div class="sceneRow"><small>${time(f.cues[i][0])}</small>${list.map(([name,step])=>`<a href="${codeLink(step)}">${name} ↗</a>`).join('')}</div>`).join('');
  }

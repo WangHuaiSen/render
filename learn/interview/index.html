@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>项目面试 · 渲染自习室</title>
+<meta name="description" content="从一帧的绘制顺序讲到训练、着色器和 GPU 计时。用三项渲染作品练习面试。">
+<link rel="icon" href="../../orbit.svg"><link rel="stylesheet" href="style.css?v=1">
+<script defer src="lessons.js?v=1"></script><script defer src="records.js?v=1"></script>
+<script defer src="labs.js?v=1"></script><script defer src="session.js?v=1"></script>
+</head>
+<body>
+<header class="wrap top"><a class="brand" href="../index.html"><img src="../../orbit.svg" width="31" height="31" alt="">渲染自习室</a>
+<div><a href="../training/index.html#motion">AI 训练</a><a href="../1vscode-lite/项目面试.html#lights-cost">原有题库</a><button id="review">待复习</button></div></header>
+<main class="wrap">
+<nav id="projects" aria-label="选择简历项目"></nav>
+<div class="layout">
+<aside>
+<a class="poster" id="movie" target="_blank" rel="noopener"><img alt="" id="cover"><span>▶　看项目视频</span></a>
+<div class="sidehead"><b id="groupName">追问顺序</b><a id="map" target="_blank" rel="noopener">项目架构 ↗</a></div>
+<div id="outline"></div>
+<div class="mobile"><label for="jump">跳到</label><select id="jump"></select><a id="filmSmall" target="_blank" rel="noopener">视频 ↗</a><a target="_blank" rel="noopener" id="mapSmall">架构 ↗</a></div>
+</aside>
+<article id="card">
+<div class="meta"><span id="crumb"></span><button id="bookmark" aria-pressed="false"></button></div>
+<h1 id="question" tabindex="-1"></h1>
+<div role="group" aria-label="答题方式" id="tabs"><button data-tab="try">先自己答</button><button data-tab="talk">参考回答</button><button data-tab="code">读代码</button><button data-tab="lab">动手算</button></div>
+<section id="content"></section>
+<div class="pager"><a id="prev">← 上一问</a><a id="next"></a></div>
+</article></div>
+</main>
+<footer class="wrap"><span>按游戏渲染开发实习岗位设计的模拟追问。练习笔记只保存在当前浏览器。</span><a href="../index.html#works">作品与代码 ↗</a></footer>
+<dialog id="saved" aria-labelledby="dialogTitle"><div class="row"><h2 id="dialogTitle">待复习</h2><button id="close">关闭 ×</button></div><div id="marked"></div></dialog>
+<noscript>需要启用 JavaScript 才能练习和查看代码。</noscript>
+</body></html>

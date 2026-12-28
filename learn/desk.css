@@ -60,7 +60,8 @@ footer.wrap{border-top:1px solid var(--line);margin-top:52px;padding:24px 0 30px
  .wrap{width:90%}
  .bar{flex-direction:column;align-items:stretch;padding:14px 0;gap:13px}
  .brand{align-self:start;font-size:18px}.brand img{width:30px;height:30px}
- nav{font-size:14px;gap:8px}
+ nav{font-size:14px;gap:6px;flex-wrap:wrap}
+ nav a{white-space:nowrap}
  .hero,.row,.links{grid-template-columns:1fr}
  .hero{padding-top:22px;gap:18px}
  .lead p{margin:8px 0 15px}
