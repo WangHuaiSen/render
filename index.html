@@ -2,76 +2,93 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf9f6">
 <title>渲染作品集</title>
-<meta name="description" content="星仪光环、风车岛、山门秋照等实时渲染实验。20 段视频、同机位效果对照与 GPU 计时记录。">
+<meta name="description" content="风车岛、灯市与山门、星仪光环。渲染短片、同机位对照和实测记录。">
 <meta property="og:title" content="渲染作品集">
-<meta property="og:description" content="Direct3D 11、HLSL 和 WebGL 2 的项目实录与性能测试">
-<meta property="og:image" content="https://wanghuaisen.github.io/render/images/orbit.jpg">
-<meta name="theme-color" content="#101112">
-<link rel="icon" href="orbit.svg">
-<link rel="stylesheet" href="style.css">
-<script defer src="films.js"></script>
-<script defer src="player.js"></script>
+<meta property="og:description" content="实时渲染项目、效果实验与短片">
+<meta property="og:image" content="https://wanghuaisen.github.io/render/images/tide-b.jpg">
+<link rel="icon" href="orbit.svg?v=2">
+<link rel="stylesheet" href="style.css?v=2">
+<script defer src="films.js?v=2"></script>
+<script defer src="player.js?v=2"></script>
 </head>
 <body>
-<svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
- <symbol id="play" viewBox="0 0 24 24"><path d="M6 4Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z" stroke="none" fill="currentColor"/></symbol>
- <symbol id="split" viewBox="0 0 24 24"><path d="M9 4H3V20H9M15 4H21V20H15M12 2V22"/></symbol>
- <symbol id="video" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 9L15 12L10 15Z" fill="currentColor"/></symbol>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4Q6 2 8 3L21 11Q22.4 12 21 13L8 21Q6 22 6 20Z" stroke="none" fill="currentColor"/></symbol>
+<symbol id="listIcon" viewBox="0 0 24 24"><path d="M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z"/></symbol>
+<symbol id="linkIcon" viewBox="0 0 24 24"><path d="M9 15l6-6M8 10l-3 3a4.2 4.2 0 006 6l3-3M16 14l3-3a4.2 4.2 0 00-6-6l-3 3"/></symbol>
+<symbol id="splitIcon" viewBox="0 0 24 24"><path d="M9 4H3V20H9M15 4H21V20H15M12 2V22"/></symbol>
+<symbol id="backIcon" viewBox="0 0 24 24"><path d="M3 12h18M10 5l-7 7 7 7"/></symbol>
+<symbol id="closeIcon" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
 </svg>
-<header>
- <a id="home" href="./"><img src="orbit.svg" alt="" width="36" height="36">渲染作品集</a>
- <nav><button id="info">项目说明</button><a id="reel" href="#film/reel/reel"><svg><use href="#play"/></svg>30 秒混剪</a></nav>
+<header id="mast">
+ <div class="wrap">
+  <a class="brand" href="#home"><img src="orbit.svg?v=2" width="36" height="36" alt="">渲染作品集</a>
+  <nav aria-label="作品分类">
+   <a href="#projects">项目</a><a href="#studies">效果实验</a><a href="#shorts">短片</a>
+   <button id="info" aria-haspopup="dialog">关于</button>
+  </nav>
+ </div>
 </header>
-<main>
- <section class="desk" id="desk" aria-label="播放与对比">
-  <div class="stage">
-   <div class="surface">
-    <video controls playsinline id="movie" preload="none"></video>
-    <button id="start" title="播放" hidden><img alt="" id="still"><i><svg><use href="#play"/></svg></i><small id="time"></small></button>
-    <div id="ab" hidden>
-     <img alt="" id="after"><img alt="" id="before">
-     <span id="left"></span><span id="right"></span>
-     <i><svg viewBox="0 0 28 24"><path d="M10 7l-5 5 5 5m8-10 5 5-5 5"/></svg></i>
-     <input type="range" id="slider" min="0" max="100" value="50" aria-label="拖动比较两幅画面">
-    </div>
-   </div>
-   <div class="rail">
-    <div id="switch" role="group" aria-label="预览方式">
-     <button id="film" aria-pressed="true"><svg><use href="#video"/></svg>视频</button>
-     <button id="compare" aria-pressed="false"><svg><use href="#split"/></svg>画面对比</button>
-    </div>
-    <div class="select"><select id="part" aria-label="选择片段"></select></div>
-    <span id="single"></span>
-   </div>
-   <p id="problem" hidden>未能加载视频。<a href="videos/orbit.mp4" id="raw">直接打开 MP4</a></p>
+<main class="wrap">
+ <div id="home" hidden>
+  <h1 class="sr">渲染作品集</h1>
+  <a class="wide" data-watch href="#film/reel/reel" aria-label="播放 30 秒作品混剪">
+   <img src="images/tide-b.jpg" fetchpriority="high" alt="日落时分，海面反射出灯塔和落日">
+   <span class="reelLabel"><span class="play"><svg><use href="#play"/></svg></span><span>播放混剪</span><time>00:30</time></span>
+  </a>
+  <div id="catalog"></div>
+ </div>
+ <article id="watch" hidden>
+  <div class="crumb">
+   <a id="return" href="#home"><svg><use href="#backIcon"/></svg>作品目录</a><span id="group"></span>
+   <button id="share" aria-live="polite"><svg><use href="#linkIcon"/></svg><span>复制链接</span></button>
   </div>
-  <div class="copy" aria-live="polite">
-   <div id="stack"></div>
-   <h1 id="title">星仪光环</h1>
-   <p id="line"></p>
-   <div id="test">
-    <h2 id="measure"></h2>
-    <div id="bars"></div>
-    <p id="detail"></p>
-    <details id="memo"><summary id="topic">测试条件</summary><p id="context"></p></details>
+  <div class="viewer">
+   <div class="media">
+    <div class="surface" id="screen">
+     <video controls playsinline id="movie" preload="none" hidden></video>
+     <button id="start"><img alt="" id="still"><span class="play"><svg><use href="#play"/></svg></span><time id="time"></time></button>
+     <div id="ab" hidden>
+      <img alt="" id="after"><img alt="" id="before">
+      <span id="left"></span><span id="right"></span>
+      <i><svg viewBox="0 0 28 24"><path d="M10 7l-5 5 5 5m8-10 5 5-5 5"/></svg></i>
+      <input type="range" id="slider" min="0" max="100" value="50" aria-label="左右拖动对照两幅画面">
+     </div>
+    </div>
+    <div class="rail">
+     <div id="modes" role="group" aria-label="查看方式">
+      <button id="film" aria-pressed="true"><svg><use href="#play"/></svg>视频</button>
+      <button id="compare" aria-pressed="false"><svg><use href="#splitIcon"/></svg>画面对比</button>
+     </div>
+     <span id="caption"></span>
+    </div>
+    <p id="problem" hidden>视频加载失败，<a id="raw">直接打开 MP4</a></p>
    </div>
+   <section class="notes" aria-labelledby="title">
+    <h1 id="title" tabindex="-1"></h1>
+    <p id="intro"></p>
+    <div id="cues" aria-label="跳到视频片段"></div>
+    <div id="comparison" hidden></div>
+    <div id="measure" hidden></div>
+    <details id="more"><summary id="moreTitle"></summary><div id="text"></div></details>
+    <a id="further" hidden></a>
+   </section>
   </div>
- </section>
- <section id="library">
-  <h2>作品</h2>
-  <div id="list"></div>
- </section>
- <noscript><a href="videos/reel.mp4">播放作品混剪</a></noscript>
+  <div id="related"></div>
+ </article>
+ <noscript><a href="videos/reel.mp4">播放 30 秒混剪</a></noscript>
 </main>
-<footer><span>C++ &nbsp;/&nbsp; Direct3D 11 &nbsp;/&nbsp; HLSL &nbsp;/&nbsp; WebGL 2</span><a href="https://github.com/WangHuaiSen/render" rel="noopener" target="_blank">GitHub</a></footer>
-<dialog id="about">
- <form method="dialog"><button aria-label="关闭">×</button></form>
- <h2>项目说明</h2>
- <p>这些实验从 <a href="https://github.com/woyaofacai/FortuneRenderer" target="_blank" rel="noopener">FortuneRenderer</a> 的 CPU 光线追踪课程开始。星仪和风车岛用 C++ 与 Direct3D 11 绘制，灯市、山门、纸鹤和石廊有 WebGL 2 实验。回廊里的雕像来自课程模型 Lucy。</p>
- <p>“画面对比”展示同一机位开关效果的区别。耗时取自单独的性能测试，具体显卡、分辨率和计时范围在每项记录里。视频帧率只用于播放。</p>
- <p><a href="https://github.com/WangHuaiSen/render" target="_blank" rel="noopener">查看网站仓库</a></p>
+<footer class="wrap"><a class="word" href="#home">渲染作品集</a><button id="top">回到顶部</button></footer>
+<dialog id="about" aria-labelledby="aboutTitle">
+ <form method="dialog"><button aria-label="关闭"><svg><use href="#closeIcon"/></svg></button></form>
+ <h2 id="aboutTitle">关于作品</h2>
+ <p>最初跟着 <a href="https://github.com/woyaofacai/FortuneRenderer" target="_blank" rel="noopener">FortuneRenderer</a> 做 CPU 光线追踪，后来用 C++ 和 Direct3D 11 做了风车岛和星仪。灯市与山门用 WebGL 2 绘制。回廊里的 Lucy 雕像来自课程素材。</p>
+ <p>页面里的耗时来自各项目的独立测试。视频按固定帧率导出，画面对照使用相同机位的截图。测试条件随片段列出。</p>
+ <a href="https://github.com/WangHuaiSen/render" target="_blank" rel="noopener">GitHub 网站仓库</a>
 </dialog>
+<dialog id="copyDialog"><form method="dialog"><button aria-label="关闭"><svg><use href="#closeIcon"/></svg></button></form><label>作品链接<input id="url" readonly></label></dialog>
 </body>
 </html>
