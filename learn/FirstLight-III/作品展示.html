@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>风车岛 · 极光之夜 | FirstLight III</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;color-scheme:dark}body{margin:0;background:#0a121c;color:#f7f5ee;font:16px/1.9 'Segoe UI','Microsoft YaHei',sans-serif}
+a,button{font:inherit;text-decoration:none;color:inherit;cursor:pointer}button{background:none;padding:0;border:0}
+.wrap{width:min(86%,1380px);margin:auto}nav,header,footer,.actions,.meter{display:flex;align-items:center;justify-content:space-between;gap:25px}header{height:84px}
+b{font-weight:600}header b{font-size:22px;letter-spacing:-.04em}em,.link{font-style:normal;color:#ffc185}
+nav{gap:30px;font-size:15px}a:hover,button:hover{color:#b6ece8}
+.hero{height:clamp(520px,48vw,825px);background:linear-gradient(90deg,#081423e6 0%,#0e1d325c 36%,transparent 58%),linear-gradient(transparent 80%,#08142170),url(assets/cover.jpg) 15% 48%/cover;display:flex;align-items:center;position:relative}
+.hero .wrap{margin:auto}
+small{font:14px/1.4 Consolas,monospace;color:#acbfcc;letter-spacing:.04em}
+.kicker{font:600 13px/1.5 'Segoe UI',sans-serif;letter-spacing:.2em;color:#98e2d6}
+h1,h2,p{margin:0}h1{font:700 clamp(68px,6.7vw,115px)/1.2 SimSun,serif;letter-spacing:.07em;margin:.22em 0 .08em -.05em}
+.hero p{color:#dbebf5;letter-spacing:.05em}
+.actions{margin-top:36px;justify-content:start;gap:30px}
+.gold,.gold:hover{display:inline-flex;gap:13px;align-items:center;background:#ffd09b;color:#17202d;border-radius:55px;padding:10px 24px;font-weight:600}
+.gold:hover{background:#ffe2bc}.gold small{border-left:1px solid #18263845;padding-left:16px;color:#17202d}
+section{padding:72px 0;display:grid;grid-template-columns:4fr 5.4fr;gap:7%;align-items:center;border-bottom:1px solid #ffffff25}
+h2{font:600 clamp(26px,2.25vw,39px)/1.4 'Microsoft YaHei',sans-serif;margin:14px 0}
+section p{color:#b9c8d7;margin-bottom:16px}
+.slider{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:9px;--x:50%}
+.slider img,.slider input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+.slider img:nth-child(2){clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+.slider input{opacity:0;cursor:ew-resize;z-index:3}
+.slider i{position:absolute;left:var(--x);width:2px;background:#fff;top:0;bottom:0}
+.slider i:after{content:"‹  ›";position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;color:#101724;background:#fff;text-align:center;width:37px;font:bold 19px/37px Arial;white-space:pre}
+.slider span{position:absolute;background:#0d1b2bdd;border-radius:5px;padding:3px 11px;top:6%;left:4%;font-size:13px}
+.slider span:last-child{left:auto;right:4%}.slider:focus-within{outline:2px solid #ffc185}
+.meter{padding:18px 0;border-bottom:1px solid #ffffff25;gap:14px}
+.meter em{font:26px/1.4 Consolas,monospace;color:#89e3d3}
+.meter strong{font:clamp(16px,1.45vw,25px) Consolas,monospace}
+footer{padding:34px 0 48px;color:#b3c9d9}
+dialog{background:#0a1522;border:0;border-radius:10px;padding:12px;width:min(94vw,1280px);color:white}
+dialog::backdrop{background:#01080df2}video{width:100%;max-height:75dvh;display:block}dialog header{height:auto;padding:0 10px 12px}dialog button{font-size:24px}
+@media(max-width:900px){section{display:block;padding:40px 0}.wrap{width:89%}.meter,.slider{margin-top:20px}header{height:68px}nav{gap:15px}nav a:first-child{display:none}footer{flex-wrap:wrap;gap:10px}}
+@media(max-width:660px){.hero{height:600px;background:linear-gradient(0deg,#0a121c 30%,#0a121c80 41%,transparent 65%),url(assets/cover.jpg) center top/auto 70% no-repeat}.hero .wrap{margin:auto auto 27px}h1{font-size:58px}.hero p{font-size:14px}.kicker{font-size:12px}.actions{gap:20px;margin-top:22px;font-size:14px}.gold{padding:9px 16px;gap:8px}.meter{display:grid;grid-template-columns:1fr auto;margin-top:6px;gap:6px}.meter strong{grid-row:2}.meter em{grid-row:1/3;grid-column:2}nav{font-size:13px}header b{font-size:19px}}
+</style></head>
+<body>
+<header class="wrap"><b>FirstLight <em>III</em></b><nav><a href="#debug">画面排错</a><a href="#perf">性能</a><a class="link" href="开始学习.html">交互代码 ↗</a></nav></header>
+<main><div class="hero"><div class="wrap"><div class="kicker">REALTIME RENDERING　 /　 03</div>
+<h1>风车岛</h1><p>极光之夜　·　C++ / Direct3D 11 / HLSL</p>
+<div class="actions"><button class="gold" data-file="Night">▶　播放短片<small>00:24</small></button><button data-file="Steps">看技术拆解 ↗</button></div></div></div>
+<section class="wrap" id="debug"><div><div class="kicker">01　 /　 FRAME DEBUGGING</div><h2>屋顶为什么突然变黑？</h2><p>把三张表面图合成两张后，故意让着色器沿用旧读法。蓝色通道里装的是金属度，却被当成法线的 Z 分量。</p><p>拖动分界线，看屋顶和叶片的朝向。修正解码后，固定机位下，采样点的方向误差从 132.50° 降到 0.09°。</p><a class="link" href="开始学习.html#14">复现故障 →</a></div>
+<div class="slider"><img src="assets/good.jpg" alt="修好后的法线"><img src="assets/bad.jpg" alt="把金属度误作法线 Z"><i></i><input type="range" min="0" max="100" value="50" aria-label="拖动比较法线" oninput="this.parentNode.style.setProperty('--x',this.value+'%')"><span>错误解码</span><span>修正后</span></div></section>
+<section class="wrap" id="perf"><div><div class="kicker">02　 /　 GPU PROFILING</div><h2>少写一张图，快了多少？</h2><p>用两个通道记录表面朝向，颜色附件从每像素 16 字节减到 8 字节。五个机位的平均绝对色差约为 0.20 / 255，局部最大差值为 65。</p><a href="开始学习.html#perf" class="link">查看两轮实测与逐像素对比 →</a></div>
+<div><small>2560 × 1440　 /　 整帧 GPU 中位数</small><div class="meter"><b>Intel Graphics</b><strong>12.109 → 11.292 ms</strong><em>−6.74%</em></div><div class="meter"><b>RTX 5060 Laptop</b><strong>1.422 → 1.266 ms</strong><em>−11.00%</em></div><p style="font-size:14px;margin-top:13px">首轮各 100 对，同一相机路径、光照与后处理。计时不含窗口显示、回读和视频编码。</p></div></section>
+</main><footer class="wrap"><span>FirstLight III　 /　 风车岛</span><a href="开始学习.html#13">查看渲染图 ↗</a></footer>
+<dialog><header><span id="name"></span><button aria-label="关闭">×</button></header><video controls muted playsinline></video></dialog>
+<script>
+const modal=document.querySelector('dialog'),v=document.querySelector('video')
+document.querySelectorAll('[data-file]').forEach(b=>b.onclick=()=>{v.src='../../videos/'+(b.dataset.file==='Night'?'graph':'graph-notes')+'.mp4';document.getElementById('name').textContent=b.dataset.file==='Night'?'极光之夜':'技术拆解';modal.showModal();v.play().catch(()=>{})})
+modal.querySelector('button').onclick=()=>modal.close();modal.onclose=()=>v.pause()
+</script><a style="position:fixed;z-index:80;bottom:8px;right:9px;display:inline-flex;padding:5px 10px;border-radius:4px;background:#faf9f6f2;box-shadow:0 0 0 1px #0002;color:#643522;font:13px/1.5 system-ui;text-decoration:none" href="../index.html" title="回到学习首页">↖ 自习室</a></body></html>

@@ -1,0 +1,27 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>山门秋照 · 级联阴影</title><style>body{background:#0b1419;color:#d9e2e1;font:16px/1.95 "Microsoft YaHei",sans-serif;margin:auto;padding:40px 6vw;max-width:960px;overflow-wrap:anywhere}h1,h2,h3{color:#f2efe4;font-weight:500;line-height:1.5;margin:1.5em 0 .5em}h1{font:38px/1.5 SimSun,serif}h2{font-size:23px}a{color:#ffd699;text-underline-offset:5px;text-decoration-color:#987849}nav{border-bottom:1px solid #284047;padding-bottom:14px}div{overflow:auto}table{border-collapse:collapse;font-size:14px;min-width:690px;width:100%;background:#142229}td,th{padding:10px 14px;border-bottom:1px solid #30444b;text-align:left;vertical-align:top}th{color:#f6d49c}code{font:14px Consolas;background:#222f34;padding:2px 5px;color:#e6d4ae}li{padding:6px}p{margin:.8em 0} @media(max-width:650px){body{font-size:15px;padding:20px 5vw} h1{font-size:28px}}</style>
+<nav><a href="../放映厅.html">← 四景</a>　　 <a href="实验.html">打开实验</a></nav>
+<h1>山门秋照 · 级联阴影</h1>
+<p>一条石阶穿过四座山门。先看近处石灯下方的斑驳叶影，再沿扶栏看到远处的横梁。相机沿路向前，光源、物体与材质保持固定。</p>
+<h2>镜头</h2>
+<li>机位由 time 连续控制，0 到 16 秒缓慢推进。8 秒时前排石灯和第一道山门都在画面里，适合左右拖动对比。</li>
+<li>mode 0 开启三级阴影，1 关闭所有投影，2 以青、橙、红区分近中远三段，3 使用远层的一张 1024 × 1024 深度图。</li>
+<li>从 1 切到 0 可见明暗变化，从 3 切到 0 则看近处叶影和灯座边缘能否分开。两组对照回答了不同问题。</li>
+<h2>近处模糊，远处又不能丢</h2>
+<p>一张阴影图覆盖整条路时，近处的一块石板只能分到少量纹素。按相机空间深度把视野分到 8.6、21、60 米三段，各自从太阳方向绘制一张 1024 × 1024 的深度图。近段覆盖面积小，保留了交错的叶影。三个深度层都会占显存，每帧也要额外提交几何。</p>
+<h2>推镜头时，阴影会跳</h2>
+<p>光源投影中心若跟着相机任意平移，台阶边缘会在相邻纹素间来回跳。这里将投影中心取整到 64 个纹素的网格，并把覆盖范围向外扩 16%，给取整保留余量。深度层交界处在上一层终点前的 12% 区间内混合两次可见性。投影跨度取整到米，跨过整数时局部仍可能有轻微变化。</p>
+<h2>叶片挡住的像素也在算阴影</h2>
+<p>普通路径直接给几何着色。树叶、灌木和石灯投到同一像素时，先画的物体可能被后画的挡住，已经完成的阴影过滤也就浪费了。</p>
+<p>优化路径先按相机视角写深度，叶片沿用同一张透明度蒙版，随后只对深度相等的表面着色。代价是多画一遍可见几何。对遮挡少的场景，这一遍未必划算。两种路径每帧都重画三层阴影图，不复用上一次的深度结果。</p>
+<h2>合并相邻的深度比较</h2>
+<p>原路径在每层阴影上按 7 × 7 方格，调用 49 次硬件双线性阴影采样。沿一条轴，采样位置的小数部分记为 f。七次线性插值展开后，八个纹素的权重是 1−f、1、1、1、1、1、1、f。把相邻两个纹素合成一次按权重偏移的线性采样，每个方向只需四次。两个方向组合得到 16 次调用，仍除以原来的 49。过渡带需要查询两层。</p>
+<p>16 和 49 是着色器里的采样调用数。实际对比测的是深度预绘与合并过滤一起启用后的整帧耗时。叶片覆盖、分辨率、显卡和驱动都会影响结果。</p>
+<h2>图像复核</h2>
+<p>Chrome 通过 ANGLE D3D11 运行在 Intel Graphics 上。以 960 × 540 和 1920 × 1080，分别在第 0、4、8、12、16 秒读取画布原始 RGB 像素。对照两条渲染路径，这十组样本的单通道最大差值均为 1/255。硬件线性插值的取整方式随设备而异。</p>
+<p>调试中出现过两个实际问题。包围盒裁剪误取了投影矩阵的一项系数，导致第 16 秒只剩天空。改用矩阵平移列做包围盒中心的齐次裁剪后，整个镜头恢复。第二个问题是等深面采用不同判定时，少量交界像素会出现较大色差。两种路径统一了等深时的绘制顺序，才得到上面的结果。</p>
+<h2>动手改</h2>
+<li>将接收面偏移里的 0.00022 改成 0.008，在近处灯座边缘观察阴影脱离底座。</li>
+<li>将级联交接里的 0.88 改成 0.999，再切换到分区视图，观察前两种颜色的分界。</li>
+<li>降低天光补光，观察门柱下方和栏杆背光面还剩多少层次。</li>
+<p>场景为程序化生成的山门、石阶、岩石、草叶、树木和远山。全部网格在初始化时生成。树叶使用带透明度裁剪的面片，远山用屏幕背景表示。</p>
+</html>

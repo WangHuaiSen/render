@@ -1,0 +1,35 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>在游戏渲染里接入学习型降噪</title><style>body{background:#0b1419;color:#d9e2e1;font:16px/1.95 "Microsoft YaHei",sans-serif;margin:auto;padding:40px 6vw;max-width:960px;overflow-wrap:anywhere}h1,h2,h3{color:#f2efe4;font-weight:500;line-height:1.5;margin:1.5em 0 .5em}h1{font:38px/1.5 SimSun,serif}h2{font-size:23px}a{color:#ffd699;text-underline-offset:5px;text-decoration-color:#987849}nav{border-bottom:1px solid #284047;padding-bottom:14px}div{overflow:auto}table{border-collapse:collapse;font-size:14px;min-width:690px;width:100%;background:#142229}td,th{padding:10px 14px;border-bottom:1px solid #30444b;text-align:left;vertical-align:top}th{color:#f6d49c}code{font:14px Consolas;background:#222f34;padding:2px 5px;color:#e6d4ae}li{padding:6px}p{margin:.8em 0} @media(max-width:650px){body{font-size:15px;padding:20px 5vw} h1{font-size:28px}}</style>
+<nav><a href="../放映厅.html">← 四景</a>　　 <a href="降噪实验.html">降噪实验</a></nav>
+<h1>在游戏渲染里接入学习型降噪</h1>
+<p><a href="降噪实验.html">运行实验</a> · <a href="../../../../videos/ai.mp4">查看短片</a> · <a href="README.html">训练方法</a> · <a href="notes.html">GPU 推理记录</a></p>
+<h2>先回答一个具体问题</h2>
+<p>同样只追踪一条路径，能否在去掉墙面噪点的同时，保留镜面中的矩形灯？可以先在单帧里比较固定滤波和学习型滤波。决定能否用于游戏时，还得让相机、灯光和物体动起来。</p>
+<p>实际完成的链路是 CPU 路径追踪输出 8 位图 → 用两个机位训练残差网络 → 固定权重 → 用第三个机位做 WebGL 2 推理 → 对照高斯滤波和 64 SPP 目标。以下接入设计以这组实验为起点，尚未接入商业游戏引擎。</p>
+<div><table>
+<tr><th>阶段</th><th>传统管线保留什么</th><th>可以引入的模型或工具</th><th>如何验收</th></tr>
+<tr><td>资产导入</td><td>保留美术原件、材质参数、贴图色域和导入规则</td><td>用异常检测筛出偏离同组资产的法线或粗糙度，交给作者确认</td><td>在固定光源下对照转台图，记录误报</td></tr>
+<tr><td>离线准备</td><td>用确定性的相机、运动和曝光输出多组高低采样图</td><td>训练滤波权重，按场景和镜头分离数据。保留模型、参数和训练记录</td><td>测试机位不参与训练。加测另一场景和极暗画面</td></tr>
+<tr><td>可见性与光照</td><td>光栅化、深度、法线、材质、点光列表和级联阴影</td><td>选择一个有噪声的信号做推理，例如低采样反射或间接光</td><td>与固定滤波、高采样结果逐像素对照。前景遮挡处单独检查</td></tr>
+<tr><td>放大与后处理</td><td>曝光管理、透明物体分层、泛光和最终界面</td><td>按平台选择带运动信息的时域重建。最终文字和准星单独以原分辨率合成</td><td>快速转身、切镜、头发和透明粒子处检查残影</td></tr>
+<tr><td>自动化测试</td><td>固定输入、计时点和阈值，保存原帧</td><td>用异常分类排出可疑片段供人工复核</td><td>同一镜头对比 GPU 中位数、P95、显存峰值、画质和时序稳定性</td></tr>
+<tr><td>发布</td><td>保留传统路径、按设备分档，记录版本</td><td>只在通过质量和耗时门槛的设备上启用</td><td>模型缺失、精度不支持或超出预算时切回双边滤波</td></tr>
+</table></div>
+<h2>下一处值得接入的地方</h2>
+<p>《石廊》已经输出深度和法线，并且能生成滤波前的遮蔽图。它适合作为下一个实验对象。用 40 点螺线采样做当前基线，另做低样本输入和更高样本的遮蔽目标。对比同等成本下的全尺寸滤波、半尺寸双边过滤和小网络。每种方法都要计入准备输入、网络执行、合成和必要的资源切换。</p>
+<div><table>
+<tr><th>顺序</th><th>读入</th><th>写出</th><th>关键条件</th></tr>
+<tr><td>几何</td><td>顶点、当前与上一帧变换</td><td>深度、法线、材质、运动矢量</td><td>约定坐标系、反向深度和运动矢量单位</td></tr>
+<tr><td>采样</td><td>深度与法线</td><td>原始 AO、置信度或样本数</td><td>固定随机种子做静帧复核</td></tr>
+<tr><td>推理</td><td>原始 AO、相邻深度与法线</td><td>过滤后的可见度</td><td>全程在显存中，不回读 CPU。单独训练 AO 模型</td></tr>
+<tr><td>时序检查</td><td>当前深度、历史可见度、运动矢量</td><td>通过遮挡校验后的历史结果</td><td>切镜清空历史。新暴露区域只信当前帧</td></tr>
+<tr><td>光照合成</td><td>可见度与环境光</td><td>场景颜色</td><td>避免重复压暗直射光、灯牌和 UI</td></tr>
+</table></div>
+<p>本次小模型学习的是色调映射后的 RGB 修正量。AO 是单通道的可见度，HDR 的数值范围也不同，当前模型不能直接拿去代替这两个阶段。设计输入时可以对照 <a href="https://www.openimagedenoise.org/documentation.html">Intel Open Image Denoise 的颜色、底色及法线接口</a>。时域超分的资源约定可查 <a href="https://github.com/NVIDIA-RTX/Streamline/blob/main/docs/ProgrammingGuideDLSS.html">NVIDIA Streamline 的 DLSS 集成指南</a>。本包未调用以上两套 SDK。</p>
+<h2>四段镜头如何发现问题</h2>
+<li><strong>灯市</strong>　让相机靠近高亮招牌，检查文字被模型改写、亮部溢出或水面拖影。对比曝光前的线性结果和最终显示图。</li>
+<li><strong>石廊</strong>　沿石柱移动，检查背光羽毛与远山交界。前一帧的遮蔽不应附在刚露出的背景上。</li>
+<li><strong>山门秋照</strong>　跨过级联交界时记录细叶投影。先排除贴图跳动和深度偏移，再判断滤波是否引入了新问题。</li>
+<li><strong>纸鹤</strong>　暂停在折翼转向的一刻。检查三档色阶与墨线是否被抹平。可把墨线放在重建后合成，与整图重建并排检查。</li>
+<h2>如何读本次数据</h2>
+<p>第三个机位用 2560 × 1440 做单帧验证。网络较高斯多用 1.64 毫秒的 GPU 时间，PSNR 增加 5.28 dB。64 SPP 对照图仍有噪声，静帧误差也无法衡量闪烁。当前 CPU 单样本追踪一次要 4.43 秒，超过 60 fps 对应的 16.67 毫秒整帧预算。实际接入时需要分别测试实时输入、特征生成、推理和整帧呈现。</p>
+</html>

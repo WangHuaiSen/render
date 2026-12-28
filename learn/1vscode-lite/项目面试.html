@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>渲染开发 · 项目面试</title>
+<style>:root{--paper:#f8f9f6;--ink:#142f33;--dim:#536a6c;--line:#d7e0da;--green:#066651;--rust:#945122;--mint:#e6f1eb}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 'Segoe UI','Microsoft YaHei UI','Microsoft YaHei',sans-serif}
+button,a,select,input,textarea{font:inherit;color:inherit}button,a,select,summary{cursor:pointer}a{text-decoration:none;color:var(--green)}a:hover,summary:hover,button:not(:disabled):hover{color:#a35121}
+button,select,.btn{border:1px solid #bfd0c8;padding:6px 13px;color:var(--green);border-radius:5px;background:transparent;font-size:14px}button:disabled{opacity:.45;cursor:default}button,.btn{line-height:1.55}input{accent-color:var(--green)}.btn,.primary,.switch [aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}.btn:hover,.primary:not(:disabled):hover,.switch [aria-pressed=true]:not(:disabled):hover{background:#094d40;color:white}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #bc742f;outline-offset:3px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,2.2vw,32px);line-height:1.5;letter-spacing:-.015em;margin:9px 0 14px;text-wrap:balance}h2{font-size:18px;line-height:1.5}h3{font-size:16px}p,div,span{overflow-wrap:anywhere}
+.wrap{width:min(92%,1340px);margin:0 auto}.row{display:flex;align-items:center;flex-wrap:wrap;gap:9px 18px}.right{margin-left:auto}.muted,.subtle,.note,footer{font-size:14px;color:var(--dim)}.subtle:hover{text-decoration:underline}header{background:#fff;border-bottom:1px solid var(--line)}header .wrap{min-height:70px;font-size:14px;gap:22px}
+.brand{display:flex;align-items:center;gap:9px;font-size:20px;color:#123336;font-weight:700;letter-spacing:-.6px}.mode{font-size:16px;padding-left:18px;border-left:1px solid var(--line);color:var(--green)}
+main{display:grid;grid-template-columns:260px minmax(0,1fr);gap:4%;padding:26px 0 42px}aside{border-right:1px solid var(--line);padding-right:22px;font-size:14px}
+.sidetop{padding-bottom:10px;border-bottom:1px solid var(--line)}#progress{font-size:13px;color:var(--green)}.heading{font-weight:600;color:var(--rust);letter-spacing:.03em;font-size:13px;margin:15px 0 4px}
+#menu a{display:flex;align-items:baseline;gap:10px;padding:6px 5px;color:#2a4749;line-height:1.48;border-left:3px solid transparent}#menu a.current{border-color:var(--green);background:var(--mint);font-weight:600;color:#055847}#menu a:hover{color:#97401b}#menu a i{font:13px Consolas,monospace;color:#67817b}#menu a.done i{color:var(--green);font-weight:700}.note{font-size:13px;margin:20px 2px 0;border-top:1px solid var(--line);padding-top:13px}
+article{min-width:0}#feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(205px,30%);gap:4%;align-items:center}.eyebrow{color:var(--rust);font-size:14px;font-weight:600;letter-spacing:.04em}#play{position:relative;display:block}#pic{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#e7ebe8;border-radius:8px}#play span{position:absolute;right:9px;bottom:9px;background:#0b272dd4;color:#fff;padding:3px 9px;font-size:13px;border-radius:4px}#topline{font-size:14px;gap:16px}
+nav{display:flex;gap:clamp(14px,2.5vw,40px);border-bottom:1px solid #cbd8d0;margin:25px 0 22px;white-space:nowrap}
+nav a{display:block;padding:7px 0 11px;color:#425d60;border-bottom:3px solid transparent}nav a[aria-current]{border-color:var(--green);color:var(--green);font-weight:bold}
+section{min-height:290px}#speech{margin:13px 0 19px;color:#213f41;max-width:49em}#speech p{font-size:17px;line-height:1.98;margin:0 0 10px;text-wrap:pretty}#speech strong{color:#005f4e;font-weight:650}
+.noteBox{display:flex;align-items:flex-start;gap:15px;background:#f4eee2;border-left:3px solid #c48745;padding:13px 18px;color:#563f2b;font-size:15px;line-height:1.75;border-radius:0 6px 6px 0}.noteBox b{color:#854915;flex-shrink:0}
+#related{margin-top:20px;font-size:15px}#related a{border-bottom:1px solid #80ac9e}
+#timer{font-size:24px;font-family:Consolas,monospace;color:var(--green);font-variant-numeric:tabular-nums}#draft{display:block;margin:16px 0;width:100%;height:160px;resize:vertical;background:white;border:1px solid #bdcdc6;border-radius:6px;padding:14px}
+.switch{display:flex;gap:6px;flex-wrap:wrap}.switch button{padding:4px 12px;font-variant-numeric:tabular-nums}.switch button[aria-pressed=false]{background:#fff}#stepbar button{min-width:34px;padding:4px 8px}
+.editor{background:#10262d;color:#e9f5f5;border-radius:8px;margin:14px 0 13px;overflow:hidden}
+.filename{font:14px/1.5 Consolas,"Microsoft YaHei",monospace;padding:12px 17px;border-bottom:1px solid #35505b;color:#e5eeed}.filename a{font:13px/1.6 "Microsoft YaHei",sans-serif;color:#abe3d3}
+#source{padding:10px 0 12px;max-height:390px;overflow:auto;scrollbar-color:#527473 #0e2528}
+.line{display:flex;gap:17px;padding:2px 15px 2px 0;border-left:3px solid transparent;font:15px/1.55 Consolas,"Microsoft YaHei",monospace;tab-size:4}
+.line i{font:inherit;text-align:right;flex:0 0 3.5em;color:#91aeac;user-select:none}.line code{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}.line.key{background:#3c4339;border-left-color:#ffc575}.line.key i{color:#ffd08d}
+.kw{color:#9ecbff}.num{color:#ffce87}.method{color:#92e4ca}.com{color:#97b8ae}
+.describe{margin:16px 0 19px}.describe b{color:var(--rust);font-size:14px}.describe p{margin-top:5px;color:#1e4042}
+details{border-bottom:1px solid var(--line);padding:15px 0}summary{color:var(--green);font-weight:600}details p{margin:10px 0 0;color:#345457}
+.rubric{margin-top:19px}.rubric label{display:flex;gap:9px;align-items:baseline;padding:5px 0}.rubric input{width:16px;height:16px;margin:0}.rubric h2{font-size:16px;margin-bottom:6px}
+.pager{border-top:1px solid var(--line);margin-top:22px;padding:17px 0;gap:10px 13px;font-size:14px}#mark[aria-pressed=true]{background:var(--mint)}footer{font-size:13px;border-top:1px solid var(--line);padding-top:13px}
+#lab h2{margin-bottom:8px}.intro{font-size:15px;color:#405c5b;margin:4px 0 14px}.controls{margin:12px 0 9px}.labGrid{display:grid;grid-template-columns:1fr 1fr;gap:4%;align-items:start;margin:16px 0}
+#heatMap{display:block;width:100%;aspect-ratio:16/9;border-radius:5px;cursor:crosshair;touch-action:manipulation;background:#143334}
+.legend{display:flex;align-items:center;gap:7px;margin:8px 0;font-size:13px;color:var(--dim);flex-wrap:wrap}.legend span{display:inline-block;width:10px;height:10px;background:#13836e;border-radius:2px}.legend .warn{background:#bf6239}.tileInfo{font-size:15px;margin-top:8px}.tileInfo strong{color:#8b4d23}.measure{margin:8px 0 12px}
+.big{color:#075b4d;font-weight:700;font-size:23px;line-height:1.55;font-variant-numeric:tabular-nums;margin:6px 0}.stat{font-size:14px;line-height:1.65;color:#335556;margin:8px 0}
+.bar{display:grid;align-items:center;grid-template-columns:57px 1fr 91px;font-size:14px;color:#385659;gap:9px;margin:7px 0;font-variant-numeric:tabular-nums}.bar i{background:#dfe7e4;display:block;border-radius:2px;height:10px;overflow:hidden}.bar i b{height:100%;display:block;background:#7c9893}.bar:nth-child(2) i b{background:#0a765e}.bar span:last-child{text-align:right}.card{background:#fff;border:1px solid #d7e1db;border-radius:7px;padding:14px 17px;min-width:0}.paneltext{margin-top:10px}.formula{background:var(--mint);padding:11px 15px;border-radius:6px;margin:12px 0 8px;line-height:1.7;font-size:15px;color:#154d43}
+.refs{font-size:13px;display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:15px}.refs a{border-bottom:1px solid #a5beb3}.range{display:grid;grid-template-columns:auto minmax(85px,320px) auto;gap:12px;justify-content:start;align-items:center;font-size:14px;margin:17px 0}.range output{font-variant-numeric:tabular-nums;min-width:45px}.range input{min-width:60px}
+#readout{font-size:15px;line-height:1.8}#lab .subline{font-size:14px;line-height:1.7;color:#385258;margin-top:10px}.cascade{display:flex;gap:6px;flex-wrap:wrap}.cascade button{font:15px Consolas,monospace}
+.tiny,[hidden]{display:none!important}
+@media(max-width:1100px){.wrap{width:94%}main{grid-template-columns:218px minmax(0,1fr);gap:3%}aside{padding-right:12px}#menu a{font-size:13px;gap:6px}#feature{grid-template-columns:minmax(0,1fr) 29%}#speech p{font-size:16px}.labGrid{grid-template-columns:1fr 1fr;gap:12px}.bar{font-size:13px;grid-template-columns:49px 1fr 81px}.big{font-size:20px}.card{padding:11px}.eyebrow{font-size:13px}}
+@media(max-width:930px){main{display:block;padding-top:18px}.wrap{width:92%}aside{display:none}.tiny{display:flex!important}#jump{width:100%;margin:0 0 16px;background:#e4f0e9;font-weight:600;border:none;font-size:15px}header .wrap{min-height:58px;font-size:13px;gap:14px}.brand{font-size:17px}.mode{font-size:15px;padding-left:12px}section{min-height:0}nav{margin:15px 0 18px}}
+@media(max-width:680px){.wide{display:none}header .wrap{gap:9px}.brand{font-size:16px;gap:5px}.brand svg{width:21px}.mode{padding-left:9px;font-size:14px}#feature{display:block;position:relative}#play img{display:none}#play{position:absolute;bottom:0;right:0}#play span{position:static;font-size:13px;color:var(--green);background:transparent;padding:0;display:block}#topline{font-size:13px;gap:15px;padding-right:70px}h1{font-size:23px;line-height:1.48;margin:8px 0}#jump{padding:8px 9px;font-size:14px}nav{justify-content:space-between;gap:5px}nav a{font-size:14px;padding:6px 0}.labGrid{grid-template-columns:1fr;gap:16px}.noteBox{display:block;padding:12px}.noteBox p{margin-top:3px}.row{gap:8px 12px}button,.btn{font-size:14px;padding:6px 11px}.line{font-size:13px;gap:9px;padding-right:8px}.line i{flex-basis:2.7em}.filename{padding:9px 12px;gap:3px 8px;font-size:13px}#speech p{line-height:1.86}#related{gap:6px 16px;margin-top:13px;font-size:14px}.pager{margin-top:15px;font-size:13px;gap:7px}.pager button,.pager .btn{font-size:13px;padding:6px 9px}#stepbar{margin-left:0}#stepbar button{min-width:30px}h2{font-size:16px}.bar{grid-template-columns:52px 1fr 86px}#less,#more,#deeper{font-size:13px}#deeper{order:3;width:100%}.switch button{padding:5px 8px;font-size:13px}.range{gap:7px}.rubric label{font-size:15px}.eyebrow{font-size:12px}.card{padding:12px 15px}.muted{font-size:13px}#speak .row{gap:8px}#timer{font-size:21px}.noteBox,#follow{font-size:15px}footer .right{margin:0}}
+@media(max-width:385px){.brand svg{display:none}.brand{font-size:15px}.mode{font-size:13px}header .wrap{font-size:12px}h1{font-size:21px}nav a{font-size:13px}.pager button,.pager .btn{padding:6px}.switch{gap:5px}}
+
+#speech strong{white-space:nowrap}#spot{border-bottom:1px solid var(--line);padding:17px 0 15px}
+#spot>p{margin:8px 0 12px;font-size:15px}#spot button{display:block;width:100%;font-size:15px;margin:7px 0;text-align:left;background:white;color:#214942;padding:8px 13px}#spot button:hover{border-color:var(--green)}#spot button[aria-pressed=true]{border-color:var(--green);background:#e7f1eb}#spot a{font-size:14px}
+#menu .heading:not(:first-child){border-top:1px solid var(--line);padding-top:10px;margin-top:8px}
+#menu .heading:first-child{margin-top:10px}
+h1{font-size:clamp(24px,2.05vw,31px)}.tileInfo strong{white-space:nowrap}
+@media(max-width:1150px){#title br{display:none}}
+@media(max-width:680px){h1{font-size:22px}#title br{display:none}.line i{flex-basis:2.3em}#topline{gap:10px}}
+@media(max-width:385px){h1{font-size:21px}#topline{gap:5px}.pager{gap:6px}}
+</style><style>
+main.wrap{display:block;max-width:1100px}aside{display:none}article>.row.tiny{display:flex!important;align-items:center;margin-bottom:19px;gap:8px 15px}
+#jump{max-width:100%;width:auto;margin:0 0 0 auto;border:1px solid #ceded6;background:white;font:inherit;font-size:14px;color:#234946;padding:7px 10px}#where{font-size:14px;color:#965025}#where:hover{text-decoration:underline}
+@media(max-width:1050px){header .wide{display:none}}@media(max-width:755px){header .brand{display:none}header .mode{border:0;padding:0}#progress{margin-left:auto}#jump{margin:0;width:100%;order:3}#where{font-size:13px}article>.row.tiny{margin-bottom:12px}}@media(max-width:420px){header .wrap{gap:8px;font-size:12px}.mode{font-size:14px}}
+</style><style>@media(min-height:610px){header{position:sticky;top:0;z-index:15}#panels,#modes{scroll-margin-top:86px}}</style><style>#mapLink,#trailBack{color:#086451;font-weight:600;white-space:nowrap;text-decoration:none}#mapLink{background:#e4f0e9;border-radius:6px;padding:6px 10px}#mapLink:hover,#trailBack:hover{text-decoration:underline}#trailBack[hidden],#where[hidden]{display:none!important}</style></head>
+<body>
+<header><div class="wrap row">
+<a class="brand" id="home" href="阅读器.html"><svg aria-hidden="true" viewBox="0 0 32 32" width="27" height="27"><path fill="#388373" d="m16 1 14 7-14 8L2 8Z"/><path d="m2 11 12 7v13L2 24Z" fill="#18453d"/><path d="m18 18 12-7v13l-12 7Z" fill="#b87c49"/></svg>FortuneRenderer</a>
+<b class="mode">项目面试</b><a href="项目架构.html" id="mapLink">项目架构</a>
+<a class="right" id="back" href="阅读器.html">← 原课阅读器</a>
+<a id="board" class="wide">技术详解</a>
+</div></header>
+<main class="wrap">
+<aside><div class="row sidetop"><b>练习目录</b></div>
+<div id="menu"></div>
+<p class="note">根据岗位要求和本地工程设计的模拟面试题。答题时只讲自己做过、能复现的部分。</p></aside>
+<article>
+<div class="row tiny"><a id="where" hidden></a><select id="jump" aria-label="切换面试问题"></select><span id="progress"></span></div>
+<div id="feature"><div><div class="eyebrow" id="eyebrow"></div><h1 id="title"></h1>
+<div id="topline" class="row"><a id="classLink">对应精读</a><a id="tryLink" target="_blank" rel="noopener">打开实验 ↗</a></div>
+</div><a id="play" target="_blank" rel="noopener"><img id="pic" alt=""><span>▶　看视频</span></a></div>
+<nav id="modes" aria-label="学习方式"></nav>
+<section id="answer">
+<h2>面试时可以这样说</h2><div id="speech"></div>
+<div class="noteBox"><b>回答时留意</b><p id="trap"></p></div>
+<div id="related" class="row"></div>
+</section>
+<section id="speak" hidden>
+<div class="row"><h2>试着用一分钟讲清楚</h2><output id="timer" class="right">01:00</output><button id="start">开始计时</button><button id="reset">重置</button></div>
+<p class="muted">先讲遇到的画面问题，再用一处代码解释做法。最后交代对照条件和代价。</p>
+<textarea id="draft" aria-label="试答草稿" placeholder="可以直接口述，也可以写下关键词…"></textarea>
+<div class="row"><span class="muted" id="saveText">练习只保留在当前页面，不录音。</span><a class="right btn" id="reveal">对照参考回答 →</a></div>
+</section>
+<section id="code" hidden>
+<div class="row"><h2 id="stepTitle"></h2><div id="stepbar" class="right switch"></div></div>
+<div class="editor">
+<div class="row filename"><span id="file"></span><a id="raw" class="right" download></a></div>
+<div id="source" tabindex="0" aria-label="源码片段"></div></div>
+<div class="describe"><b id="which"></b><p id="explain"></p></div>
+<div class="row"><button id="less">← 上一段</button><a class="subtle" id="deeper">继续读完整实现 →</a><button id="more" class="right primary">下一段 →</button></div>
+</section>
+<section id="data" hidden><div id="lab"></div></section>
+<section id="ask" hidden>
+<h2>先想好答案，再点开追问</h2><div id="follow"></div>
+<div id="spot" hidden></div><div class="rubric"><h2>不看提示，能讲清这三点吗？</h2><div id="check"></div></div>
+</section>
+<div class="row pager"><a id="prev">← 上一题</a><button class="right" id="mark">标为已练</button><a id="next" class="btn"></a></div>
+<footer class="row"><span>本地练习　·　计时取原项目记录的中位数，2K 为 2560 × 1440。</span><a id="resumePage" class="right" href="../notes/选型.html">项目架构</a></footer>
+</article>
+</main>
+<script>const DB={"q":[{"id":"lights-cost","label":"千灯为什么快了 78.6%","q":"1,000 盏灯都还在，为什么 GPU 绘制耗时能降 78.6%？","answer":"原来每个可见表面像素都要检查 1,000 盏灯，其中很多照不到这个点。我把屏幕切成 32 × 32 像素的块，让 CPU 先按灯的投影范围建表。块里的像素共用一张名单，只有超过 128 盏的块才需要遍历全部灯。固定 2K 机位测了 24 轮，GPU 绘制耗时中位数从 56.83 ms 降到 12.18 ms，降幅是 78.6%。CPU 建表另需 0.63 ms，这一帧的 RGB 与逐灯计算逐像素一致。","lesson":"lights/4","steps":[["1vscode-lite/advanced/market.js",313,321,316,"先取灯的位置、半径，算它离表面点多远。第 317 行插入第 272 行的衰减公式。若这盏灯投影不到当前块，连读取灯参数、计算距离的工作都能省下。",["  vec3 lightPoint(vec3 position,vec3 n,vec3 V,vec3 diffuse,float rough,int id){","    vec4 lamp=texelFetch(lampTable,ivec2(0,id),0);","    vec3 delta=lamp.xyz-position;","    float d2=dot(delta,delta),radius=lamp.w;","    ${sources[0]}","    vec3 L=delta*inversesqrt(max(d2,.00001));","    vec3 H=normalize(L+V);","    float nl=max(dot(n,L),0.0);","    ${sources[1]}"],"1vscode-lite/advanced/market.js"],["1vscode-lite/advanced/market.js",498,506,503,"CPU 先求灯的屏幕包围矩形。覆盖到哪一块，就在这一块的表头加一，再写灯号。哪怕编号写不下，表头仍保留真实数量。",["      const z=dot(p,forward);","      const [a,b]=bounds(dot(p,right),z,r,lens[0],width);","      const [c,d]=bounds(dot(p,up),z,r,lens[1],height);","      for(let y=max(0,c);y<=min(ny-1,d);y++)for(let x=max(0,a);x<=min(nx-1,b);x++){","        const base=(x+y*nx)*stride;","        const size=++indices[base];","        if(size<stride)indices[base+size]=id;","        else if(size===stride)overflow++;  // 只在第一次装不下时给此块计一次。","        total++;peak=max(peak,size);"],"1vscode-lite/advanced/market.js"],["1vscode-lite/advanced/market.js",342,351,349,"从屏幕左下角数，像素 (1070, 430) 整除 32 得块 (33, 13)。一行有 80 块，编号是 13 × 80 + 33 = 1073。容量 128 时每块加一个表头，起始偏移为 1073 × 129 = 138417。",["    float z=texelFetch(depthBuf,pixel,0).r;","    vec4 N=texelFetch(normalBuf,pixel,0);","    vec4 A=texelFetch(albedoBuf,pixel,0);","    vec3 n=normalize(N.xyz*2.-1.);","    if(mode==2){outColor=vec4(z>=1.?vec3(.025,.045,.07):n*.5+.5,1.);return;}","    ivec2 tile=pixel/tileSide;","    int group=tile.x+tile.y*nx;","    int base=group*(capacity+1);","    int candidates=(fast || mode==3) ? readList(base) : lightCount;","    bool overflow=candidates>capacity;"],"1vscode-lite/advanced/market.js"],["1vscode-lite/advanced/market.js",371,380,373,"这一块有 100 盏候选灯。容量 128 时走上面的循环，只查 100 盏。改成 64 就溢出，走下面的循环查 1,000 盏。不能只算前 64 盏，剩下的灯可能照得到这个点。",["      if(mode==0) {","        // 一块装不下时重新查所有的灯，否则那些落在表外的灯会变成黑块。","        if(fast && !overflow){","          for(int i=0;i<candidates;++i) {","            int id=readList(base+1+i);","            c+=lightPoint(P,n,V,diffuse,rough,id);","          }","        }else{","          for(int i=0;i<lightCount;++i)c+=lightPoint(P,n,V,diffuse,rough,i);","        }"],"1vscode-lite/advanced/market.js"],["1vscode-lite/advanced/probe.js",61,70,66,"测量时交替改变绘制顺序，把整个 draw 包在 GPU 查询里，计时覆盖几何与光照等绘制工作。CPU 的建表成本另测。这里的降幅来自两组计时的中位数。",["        for(let i=start;i<Math.min(rounds,start+3);i++){","          for(const method of i%2?[1,0]:[0,1]){","            const q=timer?gl.createQuery():null;","            if(q)gl.beginQuery(timer.TIME_ELAPSED_EXT,q);","            const t=performance.now();","            const data=draw(method);","            if(q)gl.endQuery(timer.TIME_ELAPSED_EXT);","            else flushPixel();","            const elapsed=performance.now()-t;","            host[method].push(elapsed);"],"1vscode-lite/advanced/probe.js"]],"follow":[["每块平均只有 78 盏，按比例应该省 92.2%。为什么只省 78.6%？","78 是候选数的平均值。3,600 块中有 460 块溢出，要查完 1,000 盏。各块还有不同比例的天空和可见表面，读表也有成本。几何绘制等工作照做，所以不能拿平均候选数推算整帧节省的时间。"],["你把一部分工作搬回 CPU，算不算把成本藏起来了？","GPU 用计时查询，CPU 在复用数组时用 timeLists 另外计时，建表中位数约 0.63 ms，未含上传。两者可能重叠，不能把它们直接相加当游戏帧时间。我会再看 CPU 提交、上传和等待，用端到端计时判断是否真的缩短了帧时间。"],["怎么排除灯被漏算、画面变暗才变快？","锁定第 6 秒的镜头、灯位和分辨率。两条路径调用同一个 lightPoint，逐像素比较 3,686,400 个像素的 RGB，这帧差异为零。再跑灯源聚集、相机穿过光源、屏幕边缘等场景。一次通过不能证明所有镜头都没问题。"],["如果只剩几盏灯，还会这么做吗？","不一定。8 盏灯那组用 64 容量，GPU 中位数约 1.26 → 1.20 ms，收益很小，还要建表和上传。我会在目标设备上扫一遍灯数和覆盖面积，找出切换两条路径的条件。"]],"check":["能指出少做的是哪些 lightPoint 调用","能解释 460 块为什么仍查 1,000 盏","说清 24 轮 GPU 中位数、CPU 建表与画面核对"],"trap":"78.6% 是这个固定机位的 GPU 绘制耗时降幅。它既不等于游戏帧率涨幅，也不能套到所有灯都挤在镜头前的场景。","img":"Renderfolio/assets/deferred.jpg","film":"../videos/market-1000.mp4","live":"1vscode-lite/进阶课.html#lights"},{"id":"graph-gpu","label":"两张显卡的收益为何不同","q":"每像素从 16 B 压到 8 B，独显省了 11.0%，核显为何只省 6.7%？","answer":"我先看绝对时间。RTX 每帧省了约 0.16 ms，Intel 核显反而省了约 0.82 ms。核显原本画一帧就要 12.11 ms，除以更大的基数，相对降幅就小了。再看分段计时。G-buffer 少写一张颜色图，几何阶段在两边都明显变快，但这一步原来占 RTX 整帧的 19.1%，在核显上只占 8.6%。光照和滤波还要读深度、解码法线。只凭这些计时，我不能断言差异来自显存带宽。","lesson":"graph/7","steps":[["FirstLight-III/src/Device.cpp",112,117,117,"旧布局是两张 RGBA8 加一张 RGBA16F，每像素 4 + 8 + 4 字节。新布局用两张 RGBA8，共 8 字节。深度图保持不变。为了交替测试，两套纹理都在。",["    zBuffer = makeTarget(w,h,DXGI_FORMAT_R32_TYPELESS,true,true);","    albedo = makeTarget(w,h,DXGI_FORMAT_R8G8B8A8_UNORM,false,true);","    normals = makeTarget(w,h,DXGI_FORMAT_R16G16B16A16_FLOAT,false,true);","    properties = makeTarget(w,h,DXGI_FORMAT_R8G8B8A8_UNORM,false,true);","    packedAlbedo = makeTarget(w,h,DXGI_FORMAT_R8G8B8A8_UNORM,false,true);","    packedNormals = makeTarget(w,h,DXGI_FORMAT_R8G8B8A8_UNORM,false,true);"],"FirstLight-III/src/Device.cpp"],["FirstLight-III/src/Renderer.cpp",108,117,112,"packed 控制实际绑定、清空哪几张颜色图，选对着色器后仍然画同一个场景。这里从三张改为两张，减少的是每像素的颜色写入量。",["    ID3D11RenderTargetView* outputs[] = {","        (packed?d.packedAlbedo:d.albedo).color.Get(),","        (packed?d.packedNormals:d.normals).color.Get(),d.properties.color.Get()","    };","    ctx->OMSetRenderTargets(packed?2:3,outputs,d.zBuffer.depth.Get());","    const float blank[4]{};","    for (int j=0;j<(packed?2:3);++j) ctx->ClearRenderTargetView(outputs[j],blank);","    ctx->IASetInputLayout(layout.Get());","    ctx->VSSetShader(islandVS.Get(),nullptr,0);","    ctx->PSSetShader(packed?packedPS.Get():islandPS.Get(),nullptr,0);"],"FirstLight-III/src/Renderer.cpp"],["FirstLight-III/shaders/Island.hlsl",72,80,79,"法线先编码成两个数放在 RG。金属度、粗糙度移到 BA，材质编号借用底色的透明通道，原来的第三张图就可以省下。",["struct PackedGBuffer {","    float4 baseKind : SV_TARGET0;","    float4 octMR : SV_TARGET1;","};","PackedGBuffer IslandPackedPS(Surface i) {","    PackedGBuffer g;","    g.baseKind = float4(i.albedo,i.kind/255);","    g.octMR = float4(encodeOct(i.normal),surfaceProperties(i.kind));","    return g;"],"FirstLight-III/shaders/Island.hlsl"],["FirstLight-III/shaders/Surface.hlsli",25,32,27,"省了存储，读取时要算回方向。压缩模式进入 decodeOct，恢复三维法线。新老模式都要读取法线，但每次读取后的计算不同。",["float3 readNormal(float4 texel) {","    // 故障开关故意把金属度当作法线 Z，让排错过程可复现。","    if (packedMode != 0 && faultMode == 0) return decodeOct(texel.xy);","    return normalize(texel.xyz*2-1);","}","float3 normalAt(int2 px) {","    return readNormal(normalMap.Load(int3(px,0)));","}"],"FirstLight-III/shaders/Surface.hlsli"],["FirstLight-III/shaders/Ambient.hlsl",46,55,52,"拿滤波举例。两个循环仍看 3 × 3 个邻居，仍要读深度、取法线、算权重。颜色附件减半，并不会把这些指令也减半。",["    [unroll] for (int y=-1; y<=1; ++y)","    [unroll] for (int x=-1; x<=1; ++x) {","        int2 q = clamp(int2(center)+int2(x,y),int2(0,0),int2(w,h)-1);","        // 低分辨率的每个 AO 值都对应一个几何采样点，用它的深度和法线检查边界。","        int2 guide = int2((float2(q)+.5)*sizePx/lowSize);","        float dz = viewDistance(depthMap.Load(int3(guide,0)))-distance;","        float nd = saturate(dot(n,normalAt(guide)));","        float2 delta = float2(q)+.5-center;","        float wgt = exp2(-dot(delta,delta)-abs(dz)*19)*pow(nd,12);","        sum += wgt*rawAO.Load(int3(q,0));"],"FirstLight-III/shaders/Ambient.hlsl"],["FirstLight-III/src/Benchmark.cpp",179,188,186,"同一组共用相机和场景状态。先预热，再按组轮换两种布局的先后顺序。每张卡先各自比较 100 对整帧和各阶段时间戳，再比较两张卡的收益。",["    for (int i=0;i<warmup;++i)","        for (int j=0;j<2;++j) r.render(setup(i,(i+j)%2!=0));","","    // 每对只改 G-buffer 布局。交换先后顺序，避免第一种布局总在第二种之前运行。","    d.ctx->Begin(clock.Get());","    for (int i=0;i<pairs;++i) for (int j=0;j<2;++j) {","        int variant = (i+j)%2;","        frames[i][variant].capture(d,r,names,setup(i,variant!=0));","    }","    d.ctx->End(clock.Get());"],"FirstLight-III/src/Benchmark.cpp"]],"follow":[["如果几何阶段在 RTX 上只占约 19%，它能解释多少整帧收益？","粗估一下。原来 0.2716 ms，占整帧约 19.1%。几何阶段减少约 45.1%，乘起来约 8.6 个百分点。核显对应约 8.6% × 38.7% ≈ 3.3 个百分点。光照等阶段也有变化。每列中位数来自不同帧，这只是量级估计，不能把分项相加当成严格归因。"],["那核显是不是一定受制于内存带宽？","现有数据只能确认阶段用时变化。还可能受缓存、颜色压缩、算术吞吐、驱动和频率影响。我会固定相机，分辨率分档，分别测只写 G-buffer 和读取解码，再采集实际读写流量、缓存命中率、着色器耗时和频率，看哪项变化与时间一致。"],["少一半字节，显存占用也少一半吗？","口径只覆盖单套 G-buffer 的颜色附件。2560 × 1440 乘 16 B 约 56.25 MiB，乘 8 B 约 28.13 MiB。深度、阴影、光照和后处理纹理还在，基准程序也同时保留了两种布局。不能据此说整个应用占用减半。"],["精度和复测怎么交代？","两次测量都改善了整帧时间。RTX 两轮约 11.0% 和 11.1%，Intel 约 6.7% 和 5.1%。另外在 RTX 的五个机位读回 8 位 RGB，平均绝对差约 0.20/255。我会放大看高光和掠射角，平均误差很小也不意味着每个像素都相同。"]],"check":["能同时报出毫秒数和相对降幅","能指出几何写入减少，读取需要解码","能说清尚缺哪些硬件计数器"],"trap":"简历里的 11.0% 和 6.7% 都来自首轮，各自只换颜色附件布局。切到法线调试视图会裁掉别的步骤，不能把那次裁剪算进来。","img":"FirstLight-III/assets/cover.jpg","film":"../videos/graph-notes.mp4","live":"FirstLight-III/开始学习.html#17"},{"id":"first-deferred","label":"为什么分开算光照","q":"岛上只有八盏点光源，为什么选延迟渲染？它一定比前向渲染快吗？","answer":"我选延迟渲染，主要是因为灯光和环境遮蔽都要读同一份表面信息。第二阶段先把可见表面的底色、法线和材质写进三张图，再用深度还原位置。这样能单独检查铜环的粗糙度，也方便替换遮蔽算法。代价是多写、多读几张纹理。如果只有少量灯，又不需要这些中间图，我会先测前向渲染。","steps":[["FirstLight-II/src/Renderer.cpp",60,69,65,"三个颜色目标和一个深度目标一起绑定。几何阶段把通过深度测试的表面记录下来，后续计算就能共用。",["void Renderer::geometryPass() {","    beginPass(d.width,d.height,nullptr,&d.zBuffer);","    ID3D11RenderTargetView* outputs[] = {","        d.albedo.color.Get(),d.normals.color.Get(),d.properties.color.Get()","    };","    ctx->OMSetRenderTargets(3,outputs,d.zBuffer.depth.Get());","    const float blank[4]{};","    for (auto target : outputs) ctx->ClearRenderTargetView(target,blank);","    ctx->IASetInputLayout(layout.Get());","    ctx->VSSetShader(islandVS.Get(),nullptr,0);"],"FirstLight-II/src/Renderer.cpp"],["FirstLight-II/shaders/Lighting.hlsl",149,155,154,"worldAt 用深度找回位置。金属度越高，正视反射率 f0 越接近底色。非金属在这里用 0.04 近似。",["    float3 p = worldAt(px,z);","    Material m;","    m.base = pow(saturate(base),2.2);","    m.metal = prop.r;","    m.rough = max(.04,prop.g);","    m.f0 = lerp(float3(.04,.04,.04),m.base,m.metal);","    int kind = int(round(prop.a*255));"],"FirstLight-II/shaders/Lighting.hlsl"],["FirstLight-II/shaders/Lighting.hlsl",59,68,65,"有了表面参数，direct 用 GGX 算高光分布 D，用 G 描述微表面遮挡，用 F 算反射比例，再和漫反射相加。",["    float a = m.rough*m.rough;","    float denom = nh*nh*(a*a-1)+1;","    float D = a*a/max(PI*denom*denom,1e-8);","    float k = (m.rough+1)*(m.rough+1)/8;","    float G = masking(nv,k)*masking(nl,k);","    float3 F = fresnel(m.f0,dot(v,h));","    float3 specular = D*G*F/(4*nv*nl+.0001);","    float3 lambert = (1-F)*(1-m.metal)*m.base/PI;","    // 灯光按单位白色漫反射面标定，两条路径的入射亮度保持一致。","    return lerp(diffuse,(lambert+specular)*(PI*nl),pbr);"],"FirstLight-II/shaders/Lighting.hlsl"]],"follow":[["把铜环粗糙度调大，画面会怎么变？","固定光源、相机和金属度，先看高光。粗糙度增大会改变 GGX 分布，让高光变宽、峰值变低。把金属度调到 1 则会让第 66 行的漫反射项归零。两个旋钮影响不同。"],["透明玻璃也写进这套缓冲行不行？","一层深度只能配一套表面属性。玻璃和它后面的木板同时影响同一个像素，覆盖写入会丢一层。要加普通半透明物体，我会先给不透明场景着色，再单独以前向方式按从远到近混合透明物体。"]],"check":["说出共享表面信息的用途","解释 GGX 中的粗糙度","指出额外读写与透明限制"],"trap":"八盏灯的剔除实验只切换了光照循环里的分支，不能拿它的降幅当作前向和延迟渲染的对比。","lesson":"defer/8","img":"FirstLight-II/assets/frame10.jpg","film":"../videos/pbr-notes.mp4","live":"FirstLight-II/开始学习.html#10"},{"id":"first-graph","label":"从输出倒推渲染过程","q":"你说成片要画 11 遍，切到法线图只剩 2 遍。代码凭什么知道哪些步骤能跳过？","answer":"我给每个绘制步骤列出读哪些图、写哪些图。要看法线时，从 debug 往回找，Inspect 只需要表面和深度，两张图都由 Geometry 生成。把生产者排在消费者前面，执行表里就只剩这两步。换成最终画面时，Post 要读 HDR 和光晕，沿着它们继续找，光照、遮蔽、阴影和泛光才会被排进来。","steps":[["FirstLight-III/src/Renderer.cpp",44,53,53,"法线调试走 debug。inspect 默认只读 surface 和 depth，查看原始遮蔽或滤波结果时，才会额外依赖 raw 或 smooth。",["    // Down8 读取 quarter 之后，它的纹理可以被 Spread 覆盖。","    g.share(\"quarter\",\"bloom[1]\");","    g.share(\"glow\",\"bloom[1]\");","    std::vector<std::string> post{\"hdr\"},inspect{\"surface\",\"depth\"};","    if(glow)post.push_back(\"glow\");","    if(s.view==5)inspect.push_back(\"raw\");","    if(s.view==6)inspect.push_back(\"smooth\");","    g.add(\"Post\",post,{\"final\"},[&]{postPass(glow);});","    g.add(\"Inspect\",inspect,{\"debug\"},[&]{lightingPass(d.screen,raw);});","    g.compile(debug?\"debug\":\"final\");"],"FirstLight-III/src/Renderer.cpp"],["FirstLight-III/src/RenderGraph.cpp",28,37,33,"visit 先查输入的生产者，再把当前步骤压入 order。黑色表示已经排好，灰色表示还在查它的输入，再遇到灰色就有环。",["        if(it==producer.end()) throw std::runtime_error(\"Missing input: \"+resource);","        int i=it->second;","        if(state[i]==Gray) throw std::runtime_error(\"Cycle at \"+nodes[i].name);","        if(state[i]==Black) return;","        state[i]=Gray;","        for(const auto& dep:nodes[i].reads) visit(dep);","        state[i]=Black;","        order.push_back(i);","    };","    visit(output);"],"FirstLight-III/src/RenderGraph.cpp"],["FirstLight-III/src/RenderGraph.cpp",42,51,50,"得到执行顺序后，可以检查两张共用空间的图会不会同时用到。这里比较闭区间，连端点重合也报错。",["        for(auto& r:p.writes) life[r]={t,t};","    }","    // 两个闭区间的端点相等也不安全，同一次绘制会读写同一资源。","    for(auto i=slots.begin();i!=slots.end();++i) {","        if(!life.count(i->first)) continue;","        for(auto j=slots.begin();j!=i;++j) {","            if(i->second!=j->second || !life.count(j->first)) continue;","            auto a=life.at(i->first), b=life.at(j->first);","            if(a.end>=b.start && b.end>=a.start)","                throw std::runtime_error(\"Overlapping lifetime on \"+i->second);"],"FirstLight-III/src/RenderGraph.cpp"]],"follow":[["两张纹理什么时候能共用同一块空间？","先检查尺寸、格式和用途是否兼容，再查生命周期。成片从 0 编号，quarter 用到第 7 步，glow 到第 9 步才写，两者可以手动共用 bloom[1]。如果把 quarter 留到第 9 步再读，这次绘制就要同时读写同一块纹理，代码会报错。"],["渲染图少画九遍，成片也能快这么多吗？","这里切换了输出目标。调试只关心法线，成片仍然需要光照和后处理。要证明成片提速，我会固定输出和渲染步骤，只改变一项实现，比如切换 G-buffer 布局，再比较整帧 GPU 时间。"]],"check":["能画出 debug 的依赖","解释先递归再入表","区分调试裁剪和成片提速"],"trap":"法线图有自己的 Inspect 步骤。成片中的 11 遍和调试中的 2 遍是两套执行表。资源复用位置由代码指定，渲染图负责检查。","lesson":"graph/3","img":"FirstLight-III/assets/cover.jpg","film":"../videos/graph-notes.mp4","live":"FirstLight-III/开始学习.html#13"},{"id":"first-oct","label":"法线压缩后屋顶变暗","q":"法线存两个数，怎么区分正面和背面？压缩后屋顶变暗，你会从哪儿查？","answer":"单位法线只有两个自由度，直接丢掉 Z 会混淆正负半球。我先把方向投到八面体上，把下半球折到正方形的四角，再存入 RG。排错时，我固定一个屋顶像素，看底色、压缩值和解码后的方向。在故意开启的错配模式下，读取端把 B 通道的金属度当成了法线 Z。改为只解码 RG，那个像素的角误差就从 132.50° 降到了 0.09°。","steps":[["FirstLight-III/shaders/Island.hlsl",76,81,79,"先看写入约定。底色图的 A 存材质编号，第二张图的 RG 存方向，B 和 A 分别存金属度和粗糙度。",["PackedGBuffer IslandPackedPS(Surface i) {","    PackedGBuffer g;","    g.baseKind = float4(i.albedo,i.kind/255);","    g.octMR = float4(encodeOct(i.normal),surfaceProperties(i.kind));","    return g;","}"],"FirstLight-III/shaders/Island.hlsl"],["FirstLight-III/shaders/Oct.hlsli",7,16,9,"先除以三个分量绝对值之和。若 Z 为负，把坐标折到四角。解码时由平面坐标重建 Z，按符号展开，再把向量归一化。",["float2 encodeOct(float3 n) {","    n /= max(1e-8, dot(abs(n),float3(1,1,1)));","    float2 p = n.z < 0 ? (1-abs(n.yx))*sideOf(n.xy) : n.xy;","    return p*.5+.5;","}","","float3 decodeOct(float2 encoded) {","    float2 p = encoded*2-1;","    float3 n = float3(p,1-abs(p.x)-abs(p.y));","    n.xy -= sideOf(p)*saturate(-n.z);"],"FirstLight-III/shaders/Oct.hlsli"],["FirstLight-III/shaders/Surface.hlsli",25,31,27,"压缩模式应走 decodeOct。故障开关让程序落到下一行，若 B 中的金属度为 0，按旧公式就会把 Z 分量算成 −1。",["float3 readNormal(float4 texel) {","    // 故障开关故意把金属度当作法线 Z，让排错过程可复现。","    if (packedMode != 0 && faultMode == 0) return decodeOct(texel.xy);","    return normalize(texel.xyz*2-1);","}","float3 normalAt(int2 px) {","    return readNormal(normalMap.Load(int3(px,0)));"],"FirstLight-III/shaders/Surface.hlsli"]],"follow":[["为什么不用 sign 直接取正负？","试一下朝向 (0, 0, −1)。sign(0) 是 0，折叠结果会掉回正方形中心，与朝向 (0, 0, 1) 混淆。这里的 sideOf 规定 0 取正号，南极就落在角上。"],["怎么知道是解码错误，还是 8 位存储精度不够？","看 measurements/probe.csv 的 (1280, 665)。故障与修正两行读到相同的四个通道值，只换读取方式，RGB 就从 (100, 83, 74) 恢复到 (249, 236, 180)。剩余小角差要另测，不能靠这个像素判断整幅图。"]],"check":["说明下半球的折叠","能说清 RG 与 BA 分工","用同一像素区分读错和量化"],"trap":"132.50° 是人为触发格式错配时的单点误差。它不代表八面体编码的正常误差，也不代表整幅图的画质。","lesson":"graph/9","img":"FirstLight-III/assets/cover.jpg","film":"../videos/graph-notes.mp4","live":"FirstLight-III/开始学习.html#14"},{"id":"first-motion","label":"叶片拖影和遮挡变化","q":"相机没动，为什么风车还有运动矢量？算出矢量后为什么墙上仍可能有残影？","answer":"相机停着，叶片还在绕轴转。我用深度还原当前点，再按两帧的时间差把叶片转回去，用旧相机投影找它之前的位置。墙面刚露出来时，旧画面同一位置可能还是叶片。所以我还要比对预测深度和旧图保存的深度。差太大就不借旧颜色，检查通过后再把旧颜色限制在当前邻域允许的范围里。","steps":[["FirstLight-V/shaders/Temporal.hlsl",44,53,50,"kind 为 1 才需要把点绕轮轴反向旋转。减掉轴心、旋转、再加回轴心，就能把同一片叶子上的点放到上一帧。",["    // 叶片绕轮轴旋转。用本帧和上一帧的时间差把当前点转回去。","    int kind=int(round(surface.Load(int3(px,0)).a*255));","    if(kind==1) {","        float s,c;","        sincos(turn,s,c);","        float2 q=world.xy-float2(0,4.6);","        world.xy=float2(c*q.x-s*q.y,s*q.x+c*q.y)+float2(0,4.6);","    }","    float4 clip=mul(float4(world.xyz,1),oldVP);","    float2 previous=clip.xy/max(clip.w,.00001)*float2(.5,-.5)+.5;"],"FirstLight-V/shaders/Temporal.hlsl"],["FirstLight-V/shaders/Temporal.hlsl",54,60,60,"位移取旧位置减去当前无抖动位置。用它找到 oldUV，再比较保存的深度 saved.a 和预计深度 clip.w，决定 p.accept。",["    // 统一在无抖动坐标中算速度。约定是上一帧位置减当前位置。","    p.motion=previous-(center-shift/inputSize);","    float2 oldUV=uv+p.motion;","    float4 saved=past.SampleLevel(linearClamp,oldUV,0);","    float dz=abs(saved.a-clip.w)/max(.02,.011*abs(clip.w));","    bool inside=all(oldUV>=0)&&all(oldUV<=1)&&clip.w>0;","    p.accept=(valid!=0 && inside && dz<1 && depth<1) ? 1 : 0;"],"FirstLight-V/shaders/Temporal.hlsl"],["FirstLight-V/shaders/Temporal.hlsl",83,90,84,"正常路径中，检查失败会让历史权重变为 0。当前帧细节仍可补回。第 86 行专门演示出错时强行使用旧颜色的后果。",["Resolved finish(Pair p,float2 params) {","    float history=p.accept*clamp(params.x,0,.92);","    float gain=clamp(params.y,-.2,.9);","    if(inspect==3 && valid){history=.94;gain=0;}","    float3 color=saturate(lerp(p.now,p.old,history)+gain*p.detail);","    Resolved o;","    o.next=float4(color,p.distance);","    o.screen=float4(color,1);"],"FirstLight-V/shaders/Temporal.hlsl"]],"follow":[["预计深度是 10，读到 10.05 和 10.12 时各会怎样？","先假设历史有效、坐标在屏幕内且是物体像素。容差是 max(0.02, 0.011 × 10) = 0.11。前者的差值比为 0.455，可以用旧颜色。后者约为 1.091，必须舍弃。代码要求严格小于 1。"],["切镜头后，深度刚巧一致怎么办？","深度相似不能保证是同一个物体。Sequence.cpp 第 104 行在整帧层面先检查历史有效、帧号连续、没有切镜或重置等条件。若失败，传给着色器的 valid 就为 0，所有像素都要放弃这份历史。"]],"check":["区分相机和物体运动","解释刚露出的墙面","算出深度拒绝条件"],"trap":"演示模式同时改了旧图坐标、深度保护、颜色裁剪和融合权重。它能展示拖影，不能单凭这组画面断定某一个改动的独立贡献。","lesson":"tsr/5","img":"FirstLight-V/assets/flow0.jpg","film":"../videos/motion.mp4#t=20","live":"1vscode-lite/一帧入门/跟着算.html#tsr/5"},{"id":"first-mlp","label":"神经重建值不值得","q":"不用神经网络也能做时序重建。你让网络学了什么，怎么证明多花的时间值得？","answer":"我保留了运动补偿和深度检查，让小网络只预测旧颜色占比和细节增益。训练时用同一时刻的原生 2K 图监督最终颜色，运行时只读当前画面和历史。和手写融合相比，四条测试轨迹上 RGB 平均绝对误差降低 8.81%，RTX 5060 Laptop 上每帧多花约 0.05 毫秒。帧预算紧时可以直接切回手写融合。","steps":[["FirstLight-V/tools/study.py",87,96,93,"离线训练时先合成颜色，再与原生图 target 比较。损失通过新旧颜色差 delta 和当前细节 detail 传回两个预测值，无需给权重人工标答案。",["            k=order[start:start+2048]","            u=xx[k]","            h=np.maximum(0,u@w+b)","            raw=h@v+c","            weights=raw.clip(np.array([0,-.2],'f'),np.array([.92,.9],'f'))","            # 学习如何组合颜色。模型没有接触原生帧，只有损失函数用它打分。","            color=now[k]+weights[:,0:1]*delta[k]+weights[:,1:2]*detail[k]","            e=color-target[k]","            g=e/np.sqrt(e*e+.012**2)/e.size","            dp=np.stack([(g*delta[k]).sum(1),(g*detail[k]).sum(1)],1)"],"FirstLight-V/tools/study.py"],["FirstLight-V/shaders/Temporal.hlsl",99,108,107,"实时绘制时两条路径共用 prepare 和 finish。手写规则按采样偏移定权重，网络用 p.x 和 p.y 共八个输入算两个数。",["Resolved TemporalPS(Pixel v){","    Pair p=prepare(floor(v.position.xy));","    // 当前正好落在采样中心时信任当前帧。间隙处借用更多历史。","    float weight=lerp(.16,.8,saturate(p.x.x*1.45));","    return finish(p,float2(weight,.12));","}","Resolved LearnedPS(Pixel v){","    Pair p=prepare(floor(v.position.xy));","    return finish(p,predict(p.x,p.y));","}"],"FirstLight-V/shaders/Temporal.hlsl"],["FirstLight-V/tools/evaluate.py",52,61,57,"评测脚本把同一时刻的原生图作为参照。三通道绝对差总和除以宽、高和 3，得到每帧 RGB 误差，再对测试帧求平均。",["                ref=images[0].astype('i2')","                for m in (1,2,3):","                    # 四种着色输出 alpha 均为 255。差值求和后只除以三个颜色通道数。","                    if images[m][...,3].min()!=255 or images[0][...,3].min()!=255:raise ValueError('Not opaque')","                    error=images[m]-ref","                    mae=float(np.abs(error).sum()/(W*H*3))","                    # 与原生逐帧差分再相减。正常的相机运动也会产生帧差，不能当成错误。","                    shift=None if m not in prev else float(np.abs(error-prev[m]).sum()/(W*H*3))","                    records.append(dict(scene=case['scene'],frame=k,mode=m,mae=mae,change=shift))","                    prev[m]=error"],"FirstLight-V/tools/evaluate.py"]],"follow":[["怎么避免网络记住训练时的镜头？","按相机轨迹分组，16 条训练、4 条验证、4 条测试。每条测试轨迹先预热 8 帧，再取 12 帧，共 48 帧。手写和网络方案的平均误差分别约为 2.333 和 2.127 个色阶。所有轨迹都在同一座岛上，换场景要重测。"],["运动中的图像一直在变，怎么判断时间上是否稳定？","先求每帧与同一时刻原生画面的差，再看相邻两帧的误差变化。四条轨迹共有 44 对相邻帧，这项误差降低 13.44%。它也会反映运动错位，所以还要放大看叶片边缘和铜环细线。"]],"check":["区分训练目标和实时输入","说明手写对照的共同条件","同时给出画质、时间和范围"],"trap":"两种时序方案都从 720p 绘制并重建到 2K。RTX 上整帧中位数约为 0.517 与 0.567 ms。不能把降低输入分辨率省下的时间归给网络。","lesson":"tsr/7","img":"FirstLight-V/assets/flow0.jpg","film":"../videos/motion.mp4#t=20","live":"FirstLight-V/开始学习.html#data"},{"id":"lights-project","label":"灯怎样分到屏幕上","q":"相机正从一盏灯下穿过，你怎么给屏幕分块建灯表，保证画面边缘不会突然少一块光？","answer":"我先把每盏灯的影响范围当成球，求出球心在相机右、上、前这三个方向上的坐标。水平和竖直方向各用两条切线求投影边界，向外多留一个像素，再换成块编号。CPU 把灯号写到矩形覆盖的每个块里。球靠近或跨过相机平面时，我让它进入所有块。多算一盏灯只会增加开销，漏算可能让整片石板突然变暗。","steps":[["1vscode-lite/advanced/market.js",489,494,491,"z 是沿相机前方的距离，r 是球半径。z 靠近 r 时，下一行的分母 z²−r² 接近零。此时直接返回全宽或全高，后面再裁到合法块号。",["    // 投影包围球的两条切线。若球跨过相机平面，或灯在身后仍可能贡献光晕，保守地保留它。","    function bounds(x,z,r,scale,span){","      if(z<=r+.001)return [0,floor(span/side)];","      const t=sqrt(max(0,x*x+z*z-r*r)),m=.5*span*scale/(z*z-r*r);","      return [floor(((x*z-r*t)*m+.5*span-1)/side),floor(((x*z+r*t)*m+.5*span+1)/side)];","    }"],"1vscode-lite/advanced/market.js"],["1vscode-lite/advanced/market.js",495,504,499,"先用点积把灯心变换到相机坐标，再沿两轴各算一次 bounds。遍历矩形内的块，按行展开块编号，找到这盏灯该写进灯表的哪些位置。",["    for(let id=0;id<count;id++){","      const k=id*8, r=lampData[k+3];","      const p=[lampData[k]-eye[0],lampData[k+1]-eye[1],lampData[k+2]-eye[2]];","      const z=dot(p,forward);","      const [a,b]=bounds(dot(p,right),z,r,lens[0],width);","      const [c,d]=bounds(dot(p,up),z,r,lens[1],height);","      for(let y=max(0,c);y<=min(ny-1,d);y++)for(let x=max(0,a);x<=min(nx-1,b);x++){","        const base=(x+y*nx)*stride;","        const size=++indices[base];","        if(size<stride)indices[base+size]=id;"],"1vscode-lite/advanced/market.js"],["1vscode-lite/advanced/market.js",520,526,525,"建表结束后把整数数组上传到 R16UI 纹理。片元按所在的块读灯号，从另一张灯光纹理里取位置、半径和颜色，继续算光照。",["  function assignLights(){","    const start=performance.now();","    const summary=buildList(...lastView);","    const cpuMs=performance.now()-start;","    bind(3,lists);","    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,listWidth,indices.length/listWidth,gl.RED_INTEGER,gl.UNSIGNED_SHORT,indices);","    return {...summary,cpuMs,bytes:indices.byteLength};"],"1vscode-lite/advanced/market.js"]],"follow":[["这个判断针对近裁剪面吗？","这里保护的是经过相机原点的平面和切线公式。近裁剪距离另设为 0.14。比如 z 为 1.1、r 为 1，球的前沿深度为 0.1，已穿过近裁剪面，但投影仍有限，代码仍走切线分支。"],["屏幕外的灯可以直接丢掉吗？","只看灯心会漏掉照进画面的部分。看第 501 行，如果投影矩形完全落在屏幕右边，起始列就大于最后一列，循环自然跳过。当前实现对位于相机后方的灯也会保守保留，可能多做一些计算。"]],"check":["解释影响球与投影矩形","说出向外扩一像素的理由","分清相机平面与近裁剪面"],"trap":"分块只筛出候选灯。同一块的近墙和远处屋顶共享灯表，像素着色时还要按各自的位置计算衰减。","lesson":"lights/4","img":"Renderfolio/assets/deferred.jpg","film":"../videos/market-1000.mp4","live":"1vscode-lite/进阶课.html#lights"},{"id":"lights-overflow","label":"第 129 盏灯放哪儿","q":"一个块最多存 128 个灯号，第 129 盏也照到这里，你怎样避免漏光和越界？","answer":"我给每块留 129 个整数。第一个记录真实候选数，后面最多放 128 个灯号。第 129 盏到来时我继续计数，停止写入编号。片元读到候选数超过容量，就只在这个块里遍历全部灯，其余块仍查短表。这样可以用固定大小的纹理，代价是灯光扎堆时，溢出块的开销会接近原来的逐灯算法。","steps":[["1vscode-lite/advanced/market.js",475,484,479,"stride 是每块占的整数个数。2560 × 1440 按 32 像素分块，共 80 × 45 块。每块 129 个整数，纹理宽 2048，最后一行按整行分配。",["  const listWidth=2048;","  function resizeList(tile,capacity){","    const columns=Math.ceil(width/tile),rows=Math.ceil(height/tile);","    if(columns===nx && rows===ny && tile===side && capacity+1===stride)return;","    nx=columns;ny=rows;side=tile;stride=capacity+1;","    const heightNeeded=Math.ceil(nx*ny*stride/listWidth);","    if(heightNeeded>gl.getParameter(gl.MAX_TEXTURE_SIZE))throw Error('灯表太大，请增大分块尺寸。');","    indices=new Uint16Array(listWidth*heightNeeded);","    setup(lists);","    gl.texImage2D(gl.TEXTURE_2D,0,gl.R16UI,listWidth,heightNeeded,0,gl.RED_INTEGER,gl.UNSIGNED_SHORT,null);"],"1vscode-lite/advanced/market.js"],["1vscode-lite/advanced/market.js",501,506,504,"候选数 size 先递增。size=128 时可写最后一个灯号，size=129 时刚好等于 stride，只统计一次溢出，避免覆盖相邻块的计数。",["      for(let y=max(0,c);y<=min(ny-1,d);y++)for(let x=max(0,a);x<=min(nx-1,b);x++){","        const base=(x+y*nx)*stride;","        const size=++indices[base];","        if(size<stride)indices[base+size]=id;","        else if(size===stride)overflow++;  // 只在第一次装不下时给此块计一次。","        total++;peak=max(peak,size);"],"1vscode-lite/advanced/market.js"],["1vscode-lite/advanced/market.js",372,380,373,"第 351 行用 candidates > capacity 判断溢出。未溢出时循环读取灯号。溢出后直接循环 lightCount，跳过不完整的短表，避免重算前 128 盏。",["        // 一块装不下时重新查所有的灯，否则那些落在表外的灯会变成黑块。","        if(fast && !overflow){","          for(int i=0;i<candidates;++i) {","            int id=readList(base+1+i);","            c+=lightPoint(P,n,V,diffuse,rough,id);","          }","        }else{","          for(int i=0;i<lightCount;++i)c+=lightPoint(P,n,V,diffuse,rough,i);","        }"],"1vscode-lite/advanced/market.js"]],"follow":[["为什么选 128，不用 64 省空间？","千灯固定机位下，容量从 64 增至 128，3,600 个块中溢出数从 1,249 降到 460，GPU 分块绘制中位数从 22.22 降至 12.18 ms。每次上传的灯表也从 460 增至 908 KiB。这组数据只支持当前机位的选择。"],["怎么证明回退真的修好了漏光？","固定相机、曝光和灯位，分别画逐灯、强行截断、溢出回退三张图。用 readPixels 比较 RGB。独立故障样例中，截断后有 2,427,734 个像素不同，恢复回退后差异归零。还要换机位验证边缘情况。"]],"check":["区分真实数量与已存数量","手算写入边界","讲清容量与回退开销"],"trap":"78.6% 来自同一配置下逐灯与分块的比较。容量从 64 换成 128 是另一组对照。故障样例与千灯性能测试也要分开说。","lesson":"lights/4","img":"Renderfolio/assets/deferred.jpg","film":"../videos/market-1000.mp4","live":"1vscode-lite/进阶课.html#lights"},{"id":"csm-stability","label":"为什么叶影会跳","q":"相机沿石阶前进，脚边的叶影在抖，走到某处又突然变糊。你怎么分辨这两个问题？","answer":"我会先打开级联配色。阴影在同一层里抖，先检查光源投影中心有没有每帧漂移。山门把近、中、远三段各画进一层 1024 × 1024 的深度图，近处覆盖小，叶影更清楚。我把光源投影中心吸附到固定网格，减少细小漂移。若变化正好跟着分界线走，就让两层覆盖范围重叠，在交界处把两次阴影查询的可见度平滑混合。","steps":[["1vscode-lite/Lumen/csm/scene.js",360,368,361,"第 351 行的分界为 8.6、21、60。后一段从前一段终点的 84% 开始。每段取视锥八个角，投到光源坐标，算出需要覆盖的正方形边长 span。",["    for(let layer=0;layer<3;layer++){","      const start=layer?cuts[layer-1]*.84:near,end=cuts[layer];","      const points=[];","      for(let dist of [start,end])for(let a of [-1,1])for(let b of [-1,1]){","        points.push(add(eye,mul(add(add(f,mul(u,a*fx)),mul(v,b*fy)),dist)));","      }","      const bounds=dir=>{const p=points.map(q=>dot(q,dir));return [min(...p),max(...p)]};","      const [x0,x1]=bounds(lx),[y0,y1]=bounds(ly);","      const span=Math.ceil(max(x1-x0,y1-y0)*1.16);"],"1vscode-lite/Lumen/csm/scene.js"],["1vscode-lite/Lumen/csm/scene.js",368,375,371,"把中心 X、Y 舍入到 step 的整数倍，微小的相机移动就不必每次都改变投影。向外扩展范围给舍入后的画面留出余量。",["      const span=Math.ceil(max(x1-x0,y1-y0)*1.16);","      spans.push(span);","      const step=span/16;","      const X=Math.round(.5*(x0+x1)/step)*step;","      const Y=Math.round(.5*(y0+y1)/step)*step;","      const m=mat([...mul(lx,2/span),-X*2/span],[...mul(ly,2/span),-Y*2/span],","        [...mul(sun,-1/72),0],[0,0,0,1]);","      matrices.push(...m);"],"1vscode-lite/Lumen/csm/scene.js"],["1vscode-lite/Lumen/csm/scene.js",276,284,283,"按相机前向深度 dist 选层。第 279 行插入第 213 行定义的 fade，进入过渡带才取下一层，按 fade 混合两层可见度。",[" int layer=dist<cuts.x?0:dist<cuts.y?1:2;"," if(mode==3)layer=2;"," float split=cuts[layer];"," ${src[1]}"," float vis=1.;"," if(mode!=1&&dist<cuts.z){","   vis=visibility(layer,n);","   if(layer<2&&fade>0.)vis=mix(vis,visibility(layer+1,n),fade);"," }"],"1vscode-lite/Lumen/csm/scene.js"]],"follow":[["第一层到 8.6 结束，为什么第二层要提前开始？","第二层从 8.6 × 0.84 = 7.224 开始覆盖，第一层在 8.6 × 0.88 = 7.568 才开始淡出。因此两次查询在过渡带内都有数据。走到 8.084 时，smoothstep 处在中点，两级可见度各占一半。"],["你这里每次把中心挪一个阴影纹素吗？","看第 370 行。投影宽度为 span，一个纹素宽 span/1024，中心步长却是 span/16，相当于 64 个纹素。固定 span 时仍对齐整数格，但步长偏粗。镜头转动使 span 变化时，阴影仍可能跳，需单独检查。"]],"check":["解释近处为何更清楚","分开诊断层内抖动和层间接缝","能用实际分界算出过渡带"],"trap":"用来选层的 dist 来自投影后的 w。这里看的是相机前向深度，直接改成到相机的直线距离会改变画面边缘的分层位置。","lesson":"csm/3","img":"Renderfolio/assets/csm.jpg","film":"../videos/csm.mp4","live":"1vscode-lite/Lumen/csm/实验.html"},{"id":"csm-pcf","label":"49 次采样如何合成 16 次","q":"7 × 7 PCF 只查 16 次，为什么还除以 49？这能解释全部 56.5% 的降幅吗？","answer":"我先看一维。原来每轴查七次，硬件每次先比较深度，再对比较结果做线性过滤。把相邻查询重叠的权重合并后，一轴只需四个带权位置，二维就是十六次。每轴权重和仍为七，所以最后除以四十九。山门还同时开启了相机深度预绘。两项合起来，1080p 的 GPU 绘制中位数从 5.179 降到 2.252 ms，单项贡献需要拆开测。","steps":[["1vscode-lite/Lumen/csm/scene.js",177,184,183,"启用深度比较和 LINEAR 过滤。一次阴影纹理查询能混合邻近纹素各自的比较结果。直接对原始深度做平均再比较，会改变遮挡判定。",[" const res=1024;"," const maps=G.createTexture();textures.push(maps);"," G.activeTexture(G.TEXTURE1);G.bindTexture(G.TEXTURE_2D_ARRAY,maps);"," G.texStorage3D(G.TEXTURE_2D_ARRAY,1,G.DEPTH_COMPONENT24,res,res,3);"," for(const key of [G.TEXTURE_MIN_FILTER,G.TEXTURE_MAG_FILTER])G.texParameteri(G.TEXTURE_2D_ARRAY,key,G.LINEAR);"," for(const key of [G.TEXTURE_WRAP_S,G.TEXTURE_WRAP_T])G.texParameteri(G.TEXTURE_2D_ARRAY,key,G.CLAMP_TO_EDGE);"," G.texParameteri(G.TEXTURE_2D_ARRAY,G.TEXTURE_COMPARE_MODE,G.COMPARE_REF_TO_TEXTURE);"," G.texParameteri(G.TEXTURE_2D_ARRAY,G.TEXTURE_COMPARE_FUNC,G.LEQUAL);"],"1vscode-lite/Lumen/csm/scene.js"],["1vscode-lite/Lumen/csm/scene.js",247,256,253,"f 表示采样点相对纹素中心的小数偏移。每轴四个权重是 2−f、2、2、1+f。横纵相乘后总权重为 7 × 7，所以最后除以 49。",["   vec2 pixel=uv*1024.-.5, a=floor(pixel)+.5,f=fract(pixel);","   vec2 low=2.-f,high=1.+f;","   vec2 offsets[4]=vec2[4](-3.+1./low,vec2(-.5),vec2(1.5),3.+f/high);","   vec2 weights[4]=vec2[4](low,vec2(2.),vec2(2.),high);","   for(int i=0;i<4;i++)for(int j=0;j<4;j++){","     vec2 q=(a+vec2(offsets[i].x,offsets[j].y))/1024.;","     sum+=weights[i].x*weights[j].y*texture(maps,vec4(q,layer,ref));","   }"," }"," return sum/49.;"],"1vscode-lite/Lumen/csm/scene.js"],["1vscode-lite/Lumen/csm/scene.js",385,392,391,"相机先关掉颜色写入，只记录最近深度。正式着色再开启颜色写入，用 EQUAL 保留与预绘深度匹配的表面，减少被遮挡表面的着色工作。",["    G.enable(G.DEPTH_TEST);","    G.depthFunc(G.LEQUAL);","    if(fast) {","      G.colorMask(false,false,false,false);","      G.useProgram(depth);G.uniformMatrix4fv(G.getUniformLocation(depth,'light'),false,view);","      for(const b of batches)if(!clipped(b,view))bind(b);","      G.colorMask(true,true,true,true);G.depthFunc(G.EQUAL);","    }"],"1vscode-lite/Lumen/csm/scene.js"]],"follow":[["举个例子，两个位置为什么能合成一次查询？","假设横向小数偏移 f 为 0.25。最左两个纹素的累计权重分别是 0.75 和 1。在两者之间偏移 1/1.75 做一次线性过滤，再乘 1.75，就恢复了这两个权重。其余位置同理。"],["怎样单独测预绘的收益？","把 fast 拆成两个开关，固定镜头、阴影图和灯光，交替测原版、只改 PCF、只开预绘、两者同时开。再核对画面，尤其是树叶的透明裁剪。当前两条路径在第 6 秒的抽查帧中，单通道最大差为 1/255。"]],"check":["能算出四个权重的和","区分查询次数与比较次数","知道如何单独测预绘"],"trap":"16 次指单层 PCF 的纹理查询次数。交界处会再查下一层。预绘也会增加几何开销，遮挡很少的场景未必更快。","lesson":"csm/4","img":"Renderfolio/assets/csm.jpg","film":"../videos/csm.mp4","live":"1vscode-lite/Lumen/csm/实验.html"},{"id":"orbit-march","label":"射线怎样找到金环","q":"你没给金环建三角形网格，怎么判断视线碰到的是金属还是发光线？为什么步长还要乘 0.92？","answer":"我从相机沿这个像素的视线往前走。先把采样点转到金环自己的坐标系，算它到圆环中心线的距离，再减掉管子的半径。场景里有好几个物体，我取最近的距离和对应的材质编号。离表面远就走大步，靠近时就走小步。代码每次只走估计距离的 92%，给距离估计留点余量。足够近时停下，用编号区分金属环和发光线。","steps":[["1vscode-lite/reel/Orbit.hlsl",267,274,271,"ro 是相机位置，rd 是归一化的视线方向。这样沿 rd 走 d 个单位，实际路程也是 d。march 最远走到地面或 14 个单位处。",["    float2 uv = (pixel.xy*2-resolution)/resolution.y;","    float3 ro = float3(6.6*sin(yaw),1.87 + pad*.56,-6.6*cos(yaw));","    float3 f = normalize(float3(0,1.49,0)-ro);","    float3 right = normalize(cross(float3(0,1,0),f));","    float3 rd = normalize((1.96 + pad*1.04)*f + uv.x*right - uv.y*cross(f,right));","    float ground = rd.y<-.0001 ? -ro.y/rd.y : 10000;","    int count = quality>.5 ? 104 : 54;","    float3 hit = march(ro,rd,min(ground,14),count);"],"1vscode-lite/reel/Orbit.hlsl"],["1vscode-lite/reel/Orbit.hlsl",62,71,64,"先在 xy 平面算离目标半径还差多少，再把高度差 z 算进去。到圆形中心线的距离减去管半径 wire，得到有符号距离。管外为正，表面为零。",["float ring(float3 p, float radius, float wire)","{","    return length(float2(length(p.xy)-radius,p.z))-wire;","}","","// x 是安全步长的依据，y 标识最近表面。","float2 field(float3 p)","{","    float3 v = p - center;","    float2 m = float2(length(v)-.665,1);"],"1vscode-lite/reel/Orbit.hlsl"],["1vscode-lite/reel/Orbit.hlsl",112,120,118,"field 返回最近距离 hit.x 和材质编号 hit.y。若不够近，就把累计路程 d 增加 0.92 × hit.x。命中后返回路程、材质编号和步数，交给后续着色。",["    float d=.008;","    int i=0;","    [loop] for (;i<count && d<limit;i++)","    {","        float2 hit = field(ro + rd*d);","        if (hit.x < .00024*d + .0001) return float3(d,hit.y,i+1);","        d += hit.x*.92;","    }","    return float3(limit,0,i);"],"1vscode-lite/reel/Orbit.hlsl"]],"follow":[["如果把 0.92 改成 1，会一定穿透吗？","不会。若估值是精确的最近距离，或不超过这个距离，沿单位方向走这么远是安全的。风险来自高估。真实距离是 0.1，若估成 0.12，即使乘 0.92 仍会走 0.1104。这个系数只能留余量，也可能增加步数。"],["远处一条细环消失了，你怎么判断是步进问题还是泛光问题？","先关泛光，放大看亮芯是否还在。若几何也消失，就看 mode 为 3 的步数图。高画质最多走 104 步，低画质 54 步。我会固定镜头，分别改步数上限和命中容差复查。若亮芯完整、只有外圈断续，就转去查亮部提取和过滤。"]],"check":["能画出圆环截面上的距离","能区分累计路程和本次步长","能解释 0.92 的作用和局限"],"trap":"hit.x 在循环里是当前位置的距离估计，march 返回值的 x 却是累计路程 d。把两者混用会把命中点算到相机附近。","lesson":"orbit/1","img":"Renderfolio/assets/orbit.jpg","film":"../videos/night.mp4","live":"Renderfolio/lab/live.html#orbit"},{"id":"orbit-threshold","label":"144 次采样为何还漏掉亮线","q":"旧版每个像素已经采了 144 次，为什么金环旁边仍有散点？新版本为什么先挑亮部再取平均？","answer":"我先查了旧版的采样位置。它在半分辨率图上写一个像素时，沿螺线走 72 轮，每轮各查一个近点和远点。外圈采样点间隔大，一条很细的亮线可能刚好落在空隙里。新版先在附近取四个样本，各自提取超过阈值的部分，再求平均。这样能把亮线的贡献保留下来，后续用小图把光扩散出去。","steps":[["1vscode-lite/reel/Post.hlsl",23,32,30,"循环 72 轮，每轮在 0.011 和 0.034 两个半径尺度上各调用一次 bright。半尺寸图的每个输出像素共调用 144 次，位置仍然是离散的。",["    [loop] for(int i=0;i<72;i++)","    {","        float angle = i*2.39996323;","        float radius = (i+.5)/72;","        float2 dir = float2(cos(angle),sin(angle));","        float2 stepUV = dir*resolution.y/resolution;","        sum += bright(uv + stepUV*(radius*.011))*.7;","        sum += bright(uv + stepUV*(radius*.034))*.3;","    }","    return float4(sum/72,1);"],"1vscode-lite/reel/Post.hlsl"],["1vscode-lite/reel/Post.hlsl",12,17,16,"bright 取 RGB 中最大的通道 peak。超过 0.88 时保留超出部分，并按同一比例缩放三个通道。灰度 2 输入时，返回 2 − 0.88 = 1.12。",["float3 bright(float2 uv)","{","    float3 c = hdr.SampleLevel(linearClamp,uv,0).rgb;","    float peak = max(c.r,max(c.g,c.b));","    return c*saturate((peak-.88)/max(peak,.001));","}"],"1vscode-lite/reel/Post.hlsl"],["OrbitBloom/Pyramid.hlsl",14,20,18,"PSExtract 先对四个采样值分别调用 bright，再乘 0.25 求平均。结果写进半尺寸纹理，后面的 PSDown 直接缩小这张亮部图。",["float4 PSExtract(float4 pixel : SV_Position) : SV_Target","{","    float2 uv = pixel.xy * 2 / resolution;","    float2 d = .35 / resolution;","    float3 hot = bright(uv + d) + bright(uv - d)","               + bright(uv + float2(-d.x,d.y)) + bright(uv + float2(d.x,-d.y));","    return float4(.25 * hot,1);"],"Renderfolio/lab/OrbitBloom.zip"]],"follow":[["四个灰度样本是 2、0、0、0。交换平均和提亮的次序，结果差多少？","先平均得到 0.5，没超过 0.88，最后是 0。分别筛亮再平均得到 (1.12 + 0 + 0 + 0) ÷ 4 = 0.28。阈值会截掉暗部，所以两个操作不能随便交换。这里说的是四次纹理采样返回的值。"],["旧代码也调用了 bright，难道旧版是先平均再筛亮吗？","旧版同样先筛亮。旧版的问题是用稀疏的螺线直接寻找远处亮点。新版把局部提取和大范围扩散拆开。先平均再筛亮是设计缩图步骤时需要避免的另一种错误。"]],"check":["能从两行调用算出 72 × 2","能区分采样漏掉和阈值截掉","能手算 0 和 0.28 的区别"],"trap":"144 次指星仪旧版每个半尺寸输出像素的纹理采样调用数。双线性过滤的一次调用也可能读取多个纹素，不能把调用数当作物理显存访问次数。","lesson":"orbit/2","img":"Renderfolio/assets/orbit.jpg","film":"../videos/night.mp4","live":"Renderfolio/lab/live.html#orbit"},{"id":"orbit-pyramid","label":"哪几层参与合成","q":"把泛光缩到 1/16 分辨率，为什么还能看清金环？中间那张 1/4 的图有什么用？","answer":"我只缩小提取出的亮部，保留了完整的 HDR 场景。半尺寸图保留亮芯，再连续缩三次，得到宽高各为原图 1/4、1/8 和 1/16 的纹理。1/4 这层只给下一次降采样供数据。合成时我取半尺寸的亮芯，再叠上 1/8 的近光晕和 1/16 的远光晕，最后把泛光加回原图。金环的轮廓还在原图里。","steps":[["OrbitBloom/Bench.h",31,39,36,"沿着 pass 的输入看，quarter 只传给 eighth。sixteenth 单独绑定到 t2，half 和 eighth 则交给合成程序的前两个纹理槽。",["        if (fast) {","            pass(half,extract.Get(),hdr.src.Get());","            pass(quarter,down.Get(),half.src.Get());","            pass(eighth,down.Get(),quarter.src.Get());","            pass(sixteenth,down.Get(),eighth.src.Get());","            ctx->PSSetShaderResources(2,1,sixteenth.src.GetAddressOf());","            pass(glow,merge.Get(),half.src.Get(),eighth.src.Get());","            ID3D11ShaderResourceView* empty = nullptr;","            ctx->PSSetShaderResources(2,1,&empty);"],"Renderfolio/lab/OrbitBloom.zip"],["OrbitBloom/Pyramid.hlsl",34,41,40,"三个尺度分别乘 0.09、0.64、0.27，再写入 glow。权重和为 1，所以输入三层若都是同一个常量，合成后仍是该常量。",["float4 PSMerge(float4 pixel : SV_Position) : SV_Target","{","    float2 uv = pixel.xy * 2 / resolution;","    float3 core = hdr.SampleLevel(linearClamp,uv,0).rgb;","    float3 halo = four(glow,uv,.55 * 8 / resolution);","    float3 haze = four(farLevel,uv,16.0 / resolution);","    return float4(.09 * core + .64 * halo + .27 * haze,1);","}"],"Renderfolio/lab/OrbitBloom.zip"],["1vscode-lite/reel/Post.hlsl",42,50,46,"PSFinal 先读原尺寸 HDR，再加上 0.84 倍的 glow。之后才处理曝光、色调映射和显示编码。原场景的细节仍走完整分辨率。",["    float2 uv = pixel.xy/resolution;","    float3 c = hdr.SampleLevel(linearClamp,uv,0).rgb;","    if (mode>0 && mode<4) return float4(c,1);","    if (mode==4) return float4(pow(saturate(c*exposure),1/2.2),1);","    if (bloom>.5) c += glow.SampleLevel(linearClamp,uv,0).rgb*.84;","    float2 v = uv*2-1;","    c *= 1-.115*dot(v,v);","    c = film(max(c*exposure,0));","    return float4(pow(c,1/2.2),1);"],"1vscode-lite/reel/Post.hlsl"]],"follow":[["小图为什么能用更少的采样做出更宽的光晕？","以 2560 × 1440 为例，1/16 层只有 160 × 90。沿水平方向偏移一个小图纹素，对应原图 16 个像素。前面几次缩图已把附近的亮部聚到一起，所以在小图上查少量邻点就能覆盖很宽的区域。"],["既然权重加起来是 1，能不能说整个流程能量守恒？","只能说合成这一步对常量输入的增益为 1。最后还有原图加 0.84 倍泛光，亮芯没有从原图扣除。我会把三组权重依次改成只保留一层，分别查看亮芯、近光晕和远光晕覆盖的范围。"]],"check":["能说清 1/4 层只负责传递","能解释小图为何能覆盖更宽区域","知道最后在哪里加回原图"],"trap":"1/16 指宽和高分别除以 16，像素数是原图的 1/256。整张场景一直按原尺寸绘制。","lesson":"orbit/4","img":"Renderfolio/assets/orbit.jpg","film":"../videos/night.mp4","live":"Renderfolio/lab/live.html#orbit"},{"id":"orbit-bench","label":"阶段耗时与整帧收益","q":"你说泛光耗时降了 96.6%，整帧为什么只降了 29.2%？怎么证明没有靠关效果换速度？","answer":"我用 RTX 5060 Laptop 在 2K 下做了 80 组配对测试。同一组共用镜头、时间和曝光，两个版本都开泛光，只换滤波实现。GPU 时间戳显示，泛光中位耗时从 1.846 降到 0.062 毫秒，整帧从 6.213 降到 4.401 毫秒。场景着色和最终合成都还要做。另外，新版多用约 9.34 MiB 纹理，强光边缘略宽。","steps":[["OrbitBloom/main.cpp",52,61,57,"先预热 20 对，再记录 80 对。两个版本接收同一个 Frame，逐对交换运行顺序。若 GPU 时钟中断或频率无效，就重试这一对。",["    for(int i=-20; i<80;) {","        Frame f = pose(std::max(i,0));","        // 每对只改变泛光算法。轮换先后顺序以降低温度与频率漂移的影响。","        int first = (i+20)%2;","        app.ctx->Begin(clock.Get());","        for(int version : {first,1-first}) app.render(f,version!=0,&stamps[version]);","        app.ctx->End(clock.Get());","        app.ctx->Flush();","        auto info=app.read<D3D11_QUERY_DATA_TIMESTAMP_DISJOINT>(clock.Get());","        if(info.Disjoint || !info.Frequency) {"],"Renderfolio/lab/OrbitBloom.zip"],["OrbitBloom/main.cpp",65,74,71,"四个时间戳依次在场景前、泛光前、泛光后和合成后。从 0 开始编号，泛光取 t2 − t1，整帧取 t3 − t0。除以时钟频率再乘 1,000 得毫秒。",["        if(i>=0) {","            csv << i << \",\" << f.time << \",\" << (first?\"fast\":\"orig\");","            for(int k=0;k<2;++k) {","                UINT64 ticks[4];","                for(int j=0;j<4;++j) ticks[j]=app.read<UINT64>(stamps[k][j].Get());","                for(int j=0;j<4;++j) {","                    double ms = (ticks[j==3?3:j+1]-ticks[j==3?0:j])*1000.0/info.Frequency;","                    times[k][j].push_back(ms);","                    csv << \",\" << std::fixed << std::setprecision(8) << ms;","                }"],"Renderfolio/lab/OrbitBloom.zip"],["OrbitBloom/main.cpp",81,89,89,"每列分别排序，取第 40 和第 41 项的平均值。用 1 减去新版中位数与旧版中位数之比。j 为 1 比泛光，j 为 3 比整帧。",["    auto median=[](std::vector<double> v) {","        std::sort(v.begin(),v.end());","        return (v[39]+v[40])*.5;","    };","    std::cout << \"warmup_pairs=20 valid_pairs=80 rejected_pairs=\" << rejected << \"\\n\";","    for(int j : {1,3}) {","        auto left=median(times[0][j]),right=median(times[1][j]);","        std::cout << (j==1?\"bloom\":\"frame\") << \" original_ms=\" << left","                  << \" pyramid_ms=\" << right << \" reduction_pct=\" << 100*(1-right/left) << \"\\n\";"],"Renderfolio/lab/OrbitBloom.zip"]],"follow":[["泛光省了 1.784 毫秒，整帧却省了 1.812 毫秒，数字是不是对不上？","四个中位数分别来自四列，排在中间的未必是同一个机位。中位数不能直接相加。要查单帧是否算错，我会选同一行，把场景、泛光和合成耗时相加，再和该行整帧耗时核对。"],["9.34 MiB 怎么算？平均误差小就能说画质没损失吗？","四张额外纹理都是 RGBA16F，每像素 8 字节。把 1280 × 720、640 × 360、320 × 180、160 × 90 的像素数相加，乘 8 再除以 1024²，约为 9.34 MiB。五个机位的 8 位 RGB 平均绝对差约 0.93，局部最大差达 139，还得放大比较高亮边缘。"]],"check":["能区分 GPU 阶段和整帧耗时","能讲清同机位配对、交替顺序及中位数","能说明额外纹理和局部画质代价"],"trap":"整帧 GPU 时间覆盖场景、泛光和合成，未计显示、图片回读和视频编码。耗时降低 29.2% 也不能直接写成游戏帧率提升 29.2%。","lesson":"orbit/4","img":"Renderfolio/assets/orbit.jpg","film":"../videos/night.mp4","live":"Renderfolio/lab/live.html#orbit"}],"m":{"lights":[{"cap":128,"crowd":false,"changed":0,"avg":78.01777777777778,"max":717,"overflow":460,"tiles":3600,"bytes":929792,"all":56.830079999999995,"tiled":12.18024,"listBuild":0.633333332836628},{"cap":64,"crowd":false,"changed":0,"avg":78.01777777777778,"max":717,"overflow":1249,"tiles":3600,"bytes":471040,"all":56.5484,"tiled":22.216848,"listBuild":0.5750000004967054},{"cap":16,"crowd":true,"changed":0,"avg":186.06472222222223,"max":1000,"overflow":1418,"tiles":3600,"bytes":122880,"all":56.055952,"tiled":22.329968,"listBuild":0.9499999992549419}],"grids":[[19,20,20,20,20,20,20,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,20,19,19,19,19,18,20,20,20,21,21,21,22,23,23,22,24,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,22,22,22,22,19,20,20,20,20,20,20,21,21,21,21,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,21,20,19,19,19,18,20,20,20,22,22,22,23,24,24,23,25,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,23,23,22,22,19,20,20,20,20,21,21,22,22,22,23,24,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,25,24,23,22,22,22,20,22,22,22,24,25,25,26,27,27,26,28,27,27,27,27,27,27,27,27,27,27,27,27,26,26,26,26,26,26,25,25,24,24,24,24,24,23,23,22,22,20,22,22,22,22,23,23,24,24,24,25,26,27,27,27,27,27,27,28,28,28,28,28,28,28,28,28,28,28,27,26,26,26,26,25,24,23,23,23,21,24,24,24,26,27,27,28,29,29,28,30,29,29,29,29,29,29,29,29,29,29,29,29,28,28,28,28,28,28,27,27,26,25,25,25,24,23,23,22,22,20,22,22,22,22,23,23,24,24,24,25,26,27,27,27,27,28,28,29,29,29,29,30,30,30,30,30,30,30,29,28,28,29,29,28,28,27,27,28,25,28,27,27,29,30,30,31,32,32,31,33,32,32,32,32,32,32,32,32,32,32,32,32,31,31,31,31,30,30,29,29,27,26,25,25,24,23,23,22,22,22,24,24,24,24,25,25,26,26,26,28,29,30,30,30,30,32,32,33,33,33,33,34,35,35,35,35,35,35,34,33,33,33,33,32,31,30,30,32,30,33,32,32,34,35,35,36,36,37,36,38,37,37,37,37,37,37,36,35,35,34,34,34,33,33,33,33,32,32,31,31,29,28,27,27,26,25,25,24,24,22,24,24,25,25,26,26,27,27,27,29,30,31,31,31,31,34,34,35,35,35,35,36,37,37,37,37,37,37,36,35,35,35,35,35,33,32,31,33,31,34,33,33,35,36,37,38,38,39,38,40,39,39,39,39,39,39,38,37,37,36,36,36,35,35,35,35,33,33,32,31,29,28,27,27,26,25,25,24,24,23,25,25,26,26,27,27,28,28,28,30,31,32,32,32,34,37,37,39,39,39,39,40,41,41,41,41,41,41,40,39,39,39,39,39,36,35,34,36,32,35,34,36,38,40,41,41,41,42,41,43,42,42,42,42,42,42,41,40,39,38,38,38,37,36,36,36,33,33,32,31,29,28,27,27,26,25,25,24,24,24,26,26,27,27,28,28,29,29,29,31,32,33,33,33,35,38,38,42,42,43,43,44,45,45,45,45,45,45,44,43,43,43,43,43,40,38,36,37,33,36,36,38,40,43,44,44,44,45,44,46,45,45,45,45,45,45,44,42,41,40,40,40,39,38,38,37,34,34,33,32,30,29,28,28,27,26,26,25,25,24,26,26,27,27,28,28,29,29,29,31,33,34,34,34,36,39,39,43,44,46,46,47,48,48,49,49,49,49,48,47,47,47,47,46,44,42,41,42,39,42,42,44,46,49,50,49,49,50,49,51,50,50,50,50,49,48,46,44,43,42,42,41,39,38,38,37,34,34,33,32,30,29,28,28,27,26,26,25,25,24,26,26,27,27,28,28,30,30,30,32,35,36,36,36,38,41,41,45,46,48,49,52,53,54,55,57,59,59,58,57,57,57,57,55,54,51,50,51,46,48,49,51,54,57,57,56,56,57,56,58,57,57,57,57,55,53,50,48,46,45,44,43,41,39,39,38,35,35,34,33,31,30,29,29,28,27,27,26,26,24,26,26,27,27,28,28,30,30,30,32,35,36,36,36,38,41,41,45,46,48,51,55,57,58,59,63,66,67,67,66,67,67,67,65,64,61,60,62,58,61,59,62,65,68,68,67,68,69,68,70,66,65,64,62,57,55,52,50,48,47,45,44,42,40,40,39,36,36,35,34,32,31,30,30,29,27,27,26,26,26,28,28,29,29,30,30,32,32,32,34,37,38,38,38,41,44,45,49,50,52,55,60,63,65,67,73,77,81,81,82,84,84,85,83,81,79,79,82,77,79,77,80,83,87,85,84,85,86,84,86,80,78,76,72,66,62,58,54,51,49,47,46,44,41,41,40,37,37,36,35,33,31,30,30,29,27,27,26,26,26,28,28,29,29,30,30,32,32,33,35,38,39,39,40,44,47,48,52,53,55,58,63,66,69,71,77,81,88,91,92,98,99,100,98,96,94,94,100,98,103,101,102,103,107,104,103,104,105,100,98,89,84,80,74,68,64,60,55,51,49,47,46,44,41,41,40,37,37,36,35,33,31,30,30,29,27,27,26,26,26,28,28,29,29,30,30,32,32,33,35,38,39,39,40,44,47,48,54,55,58,61,66,69,72,76,82,88,95,100,107,117,123,131,132,131,128,128,138,142,147,140,134,127,128,125,124,125,123,113,107,93,86,80,74,68,64,60,55,51,49,47,46,44,41,41,40,37,37,36,35,33,31,30,30,29,27,27,26,26,26,28,28,29,29,30,30,32,32,33,35,38,39,39,40,44,47,48,54,55,58,61,66,69,72,76,82,90,101,106,115,130,140,154,163,167,164,164,180,203,220,213,197,181,179,176,175,170,156,137,126,109,98,91,84,76,71,65,60,56,54,52,51,49,45,45,44,40,39,38,37,35,33,31,31,30,28,28,27,27,26,28,28,29,29,30,30,32,32,33,35,39,40,40,41,45,48,49,56,57,61,64,71,75,78,82,88,96,109,117,126,145,160,182,207,218,215,214,235,277,308,295,265,231,228,225,224,211,183,153,138,117,104,96,87,77,72,66,61,56,54,52,51,49,45,45,44,40,39,38,37,35,33,31,31,30,28,28,27,27,27,29,29,31,31,32,32,34,34,35,37,41,42,42,43,47,50,51,58,59,63,66,74,79,84,90,96,104,117,128,142,162,183,210,246,262,259,258,284,342,387,373,327,278,274,271,270,250,210,171,149,126,112,101,91,81,76,70,65,60,57,55,53,51,46,46,45,40,39,38,37,35,33,31,31,30,28,28,27,27,28,30,30,32,32,33,33,35,35,36,38,42,43,43,44,49,52,54,61,62,66,70,78,83,88,96,104,112,125,136,152,178,201,240,288,311,307,306,339,416,473,457,394,327,322,319,318,287,233,188,163,139,121,107,97,87,82,74,68,63,59,56,54,52,47,47,46,41,40,39,38,36,34,32,32,31,29,29,28,28,28,30,30,32,32,33,34,36,36,37,40,44,45,45,47,52,55,58,65,67,71,75,83,88,93,103,111,121,137,151,168,196,229,277,338,368,365,362,402,507,579,560,473,386,381,379,378,338,270,214,182,152,133,118,107,97,90,80,74,68,64,60,58,55,50,50,49,44,43,42,41,39,37,35,34,33,31,31,30,30,28,30,30,32,32,33,34,36,36,37,40,44,45,45,47,52,55,58,65,67,71,76,84,90,95,105,113,123,139,154,176,209,242,301,369,408,405,401,445,569,654,632,529,426,421,419,418,370,290,227,188,158,139,123,110,98,91,80,74,68,64,60,58,55,50,50,49,44,43,42,41,39,37,35,34,33,31,31,30,30,29,31,31,33,33,34,35,37,37,38,41,45,46,46,48,54,57,61,68,70,74,79,88,94,100,111,119,129,145,161,184,222,261,324,398,437,433,429,476,609,701,681,564,454,449,448,447,400,313,245,204,170,146,126,112,100,93,82,76,70,66,62,60,57,52,52,51,46,45,44,43,41,38,36,35,34,32,31,30,30,31,33,33,35,35,36,37,39,39,40,43,47,48,48,50,56,59,63,70,72,77,82,91,98,104,117,126,137,155,173,198,237,278,343,416,454,450,445,493,627,717,694,578,466,462,461,460,413,326,257,213,177,152,131,117,104,96,84,78,72,68,64,62,59,54,53,52,46,45,44,43,41,38,36,35,34,32,31,30,30,31,33,33,35,35,36,37,39,39,41,44,48,49,50,52,58,61,65,72,74,79,84,93,100,106,120,130,143,162,180,207,245,286,348,416,452,448,443,490,618,703,682,567,461,458,457,456,412,331,265,223,187,160,137,121,108,100,87,80,74,69,65,62,59,54,53,52,46,45,44,43,41,38,36,35,34,32,31,30,30,31,33,33,35,35,36,37,39,39,41,45,49,50,51,53,59,61,66,74,76,81,87,95,103,109,122,130,140,156,174,202,235,273,327,384,413,408,403,444,555,634,620,515,424,422,421,420,383,314,258,220,188,163,139,122,108,99,85,79,74,69,65,62,59,54,53,52,46,45,44,43,41,38,36,35,34,32,31,30,30,31,33,33,35,35,36,37,38,38,40,44,47,48,49,51,57,59,64,71,74,78,85,93,102,110,124,131,141,155,171,197,228,258,303,348,372,368,363,400,491,556,544,453,381,379,379,378,348,294,244,211,185,161,137,121,109,101,87,82,77,73,68,65,62,57,56,55,49,47,46,45,43,40,38,37,36,34,33,32,32,31,33,33,35,35,36,37,38,38,40,44,47,48,49,51,57,59,64,71,74,78,85,92,100,108,122,128,138,151,165,187,213,240,281,307,326,322,317,351,426,481,473,400,344,345,345,344,323,278,242,211,186,163,140,124,112,105,89,84,78,74,68,65,62,56,55,54,48,46,45,44,42,39,36,35,34,32,31,30,30,31,33,34,36,36,37,38,39,39,42,46,49,50,52,54,60,60,66,72,76,81,88,95,103,110,124,130,139,151,164,185,208,228,255,274,283,279,274,298,353,394,386,334,292,294,294,293,282,254,222,197,176,157,135,121,110,103,87,82,77,73,67,64,61,55,54,53,47,45,44,43,42,39,36,35,34,32,31,30,30,33,34,35,37,37,38,39,40,40,43,47,50,51,53,56,62,62,68,74,77,82,88,94,102,108,122,128,136,145,156,173,190,207,227,234,233,228,223,239,277,305,306,261,242,245,245,243,239,224,205,186,168,152,131,117,106,100,84,79,74,70,64,61,58,53,52,51,46,44,43,42,41,38,35,34,33,32,31,30,30,32,32,33,35,35,36,37,38,38,41,45,48,49,51,54,60,60,66,72,75,80,86,92,100,106,119,125,131,138,146,162,177,186,195,195,194,189,183,194,219,239,238,214,206,210,209,207,207,203,190,177,160,146,129,116,106,100,84,80,75,70,65,61,58,54,52,51,46,44,42,42,41,38,35,34,33,32,31,30,30,32,32,33,35,35,36,37,38,38,41,44,46,47,49,52,56,56,62,67,70,74,80,86,94,100,113,119,125,131,137,150,158,165,168,164,164,159,153,164,182,190,195,178,180,184,186,185,185,183,175,167,153,141,126,115,107,101,86,82,78,73,68,64,61,57,55,54,49,46,44,44,43,40,36,35,34,33,32,31,31,32,32,33,35,36,37,38,39,39,42,46,48,49,51,54,58,58,65,69,72,76,81,86,92,97,107,111,116,121,125,135,139,141,140,136,136,132,126,135,146,155,164,157,160,164,168,167,168,170,167,165,153,141,127,116,108,103,88,84,80,75,70,66,63,59,57,56,51,48,46,46,45,42,38,37,36,35,34,32,32,32,32,33,35,36,37,38,39,39,42,46,48,50,52,55,59,59,66,70,73,77,82,87,93,98,108,112,117,122,126,135,138,140,139,135,135,130,124,126,134,133,138,129,131,135,139,138,139,141,138,138,131,124,113,105,98,94,82,79,76,72,67,63,61,57,55,54,50,47,45,45,44,42,38,37,36,35,34,32,32,32,32,33,35,36,38,39,40,41,44,48,50,52,54,57,61,61,68,71,74,78,83,86,92,96,104,107,111,114,115,121,120,120,118,114,114,109,102,104,108,111,119,117,121,125,130,129,130,132,130,132,127,121,111,103,96,92,80,77,74,70,65,60,58,54,52,52,48,45,43,43,42,40,36,35,34,33,32,31,31,33,33,34,35,36,38,39,40,41,44,48,49,51,53,56,59,59,66,69,72,75,80,82,88,92,100,103,106,106,106,109,108,108,106,102,101,96,90,92,94,94,103,102,106,110,115,114,116,118,117,119,116,113,105,99,93,90,79,76,74,70,65,60,58,53,51,51,47,44,42,42,41,39,35,34,33,32,31,30,30,31,31,32,33,34,36,37,37,38,41,45,46,48,50,53,56,56,63,66,69,71,76,78,83,86,92,94,96,96,97,100,99,100,98,95,93,88,82,86,91,92,95,91,95,99,104,104,106,108,107,109,106,104,98,94,88,85,75,73,71,69,64,61,59,54,52,52,48,45,42,42,41,39,35,34,33,32,31,30,30,30,30,31,32,33,35,36,36,37,40,44,45,47,49,52,55,55,61,64,66,68,72,74,79,82,87,88,90,90,91,92,89,90,88,85,83,79,75,76,82,83,85,82,87,90,95,95,97,99,98,100,99,98,94,90,86,84,75,73,71,69,64,61,59,55,53,53,50,47,44,44,43,41,37,35,34,33,31,30,30,29,30,31,32,33,35,36,36,37,40,44,44,46,48,51,53,53,59,62,64,66,70,72,77,79,84,85,85,84,84,85,82,83,79,77,76,72,68,67,71,72,76,76,81,83,88,88,90,92,92,94,93,93,90,87,83,81,73,72,70,68,63,60,58,54,52,52,49,46,43,43,42,41,37,35,34,33,31,30,30,30,31,32,33,34,36,37,37,38,41,45,45,47,49,52,53,53,59,61,63,65,68,70,74,76,79,79,79,78,78,78,75,76,72,70,69,65,61,59,62,63,71,72,77,79,84,85,86,88,88,90,89,89,87,85,82,80,73,72,70,68,63,60,58,54,52,52,49,46,43,43,42,41,37,35,34,34,32,31,31,31,32,33,34,35,37,38,38,39,42,46,46,48,50,52,53,53,59,61,63,65,68,69,73,75,77,77,77,76,76,76,72,73,69,66,65,61,57,55,58,59,66,67,72,74,79,80,81,82,82,84,83,83,81,79,78,77,70,69,68,66,61,58,56,52,50,50,48,45,42,42,41,40,36,34,33,33,31,30,30,31,32,33,34,35,37,38,38,39,41,45,45,47,49,51,52,52,58,60,62,63,66,67,70,71,73,73,73,72,72,72,68,69,65,62,61,57,53,53,57,56,62,62,67,69,75,76,77,78,78,80,79,79,77,75,74,73,68,68,67,65,62,59,57,53,51,51,49,46,43,43,42,41,37,35,34,34,32,31,31,32,33,34,35,36,38,39,39,40,42,45,45,47,49,51,52,52,57,59,61,62,63,64,67,68,70,70,69,68,68,68,64,65,61,58,56,52,49,50,53,52,57,56,61,63,69,70,72,73,73,75,74,74,73,71,70,69,65,65,64,63,60,57,55,52,50,50,48,45,42,42,41,40,37,35,34,34,32,31,31,32,33,34,35,36,38,39,39,40,42,45,45,47,49,50,50,50,55,57,58,59,60,61,64,64,66,66,65,64,64,64,60,60,56,53,51,49,47,47,50,49,53,53,57,59,65,66,68,69,69,70,69,69,69,67,66,65,61,61,60,59,56,54,52,49,47,47,46,43,40,40,40,39,36,34,33,33,31,30,30,31,32,33,34,35,37,38,38,39,41,43,43,45,47,48,48,48,51,53,54,55,56,57,60,60,61,61,60,59,59,59,55,55,51,48,47,46,43,44,45,45,49,50,53,55,61,62,64,65,65,66,65,65,65,64,64,63,59,59,58,57,54,52,50,47,46,46,45,43,40,40,40,39,36,34,33,33,31,30,30,31,32,33,34,35,37,38,38,39,41,43,43,45,47,48,48,48,51,53,54,55,56,57,58,57,58,58,57,56,56,56,52,52,48,45,44,43,40,39,41,41,45,47,50,52,58,59,61,62,62,63,62,62,62,61,61,61,58,58,57,56,53,51,50,47,46,46,45,43,40,40,40,39,36,34,33,33,31,30,30],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,8,13,18,20,24,30,34,39,42,44,46,47,47,47,47,47,47,47,47,47,47,47,47,47,46,45,44,42,40,36,32,30,25,20,13,10,6,4,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,13,23,40,58,82,108,136,163,191,216,240,255,271,279,283,283,283,283,283,283,283,283,283,283,283,283,283,280,273,265,250,231,208,181,157,126,97,71,50,32,18,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,29,54,86,127,176,230,289,348,404,458,500,533,557,569,571,571,571,571,571,571,571,571,571,571,571,571,565,549,522,487,443,390,330,278,215,157,112,75,46,22,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,29,56,95,148,214,301,390,490,587,683,764,834,878,904,915,916,916,916,916,916,916,916,916,916,916,915,901,868,819,752,668,573,470,377,279,194,130,83,47,22,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,29,56,95,150,221,316,415,525,633,740,831,909,958,986,999,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,999,983,947,891,814,719,615,502,400,294,203,134,84,47,22,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,29,56,95,150,221,316,415,525,633,740,831,909,958,986,999,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,999,983,947,891,814,719,615,502,400,294,203,134,84,47,22,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,29,56,95,150,221,316,415,525,633,740,831,909,958,986,999,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,999,983,947,891,814,719,615,502,400,294,203,134,84,47,22,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,29,56,95,150,221,316,415,525,633,740,831,909,958,986,999,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,999,983,947,891,814,719,615,502,400,294,203,134,84,47,22,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,29,56,95,150,221,316,415,525,633,740,831,909,958,986,999,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,999,983,947,891,814,719,615,502,400,294,203,134,84,47,22,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,29,56,95,150,221,316,415,525,633,740,831,909,958,986,999,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,999,983,947,891,814,719,615,502,400,294,203,134,84,47,22,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,29,56,95,150,221,316,415,525,633,740,831,909,958,986,999,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,999,983,947,891,814,719,615,502,400,294,203,134,84,47,22,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,29,56,95,150,221,316,415,525,633,740,831,909,958,986,999,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,999,983,947,891,814,719,615,502,400,294,203,134,84,47,22,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,29,56,95,150,221,316,415,525,633,740,831,909,958,986,999,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,999,983,947,891,814,719,615,502,400,294,203,134,84,47,22,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,29,56,95,150,221,316,415,525,633,740,831,909,958,986,999,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,999,983,947,891,814,719,615,502,400,294,203,134,84,47,22,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,29,56,95,150,221,316,415,525,633,740,831,909,958,986,999,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,999,983,947,891,814,719,615,502,400,294,203,134,84,47,22,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,29,56,95,150,221,316,415,525,633,740,831,909,958,986,999,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,999,983,947,891,814,719,615,502,400,294,203,134,84,47,22,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,29,56,95,150,221,316,415,525,633,740,831,909,958,986,999,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,999,983,947,891,814,719,615,502,400,294,203,134,84,47,22,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,29,56,95,150,221,316,415,525,633,740,831,909,958,986,999,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,999,983,947,891,814,719,615,502,400,294,203,134,84,47,22,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,29,56,95,150,221,316,415,525,633,740,831,909,958,986,999,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,999,983,947,891,814,719,615,502,400,294,203,134,84,47,22,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,29,56,95,150,221,316,415,525,633,740,831,909,958,986,999,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,999,983,947,891,814,719,615,502,400,294,203,134,84,47,22,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,29,56,95,150,221,316,415,525,633,740,831,909,958,986,999,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,999,983,947,891,814,719,615,502,400,294,203,134,84,47,22,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,29,56,95,150,221,316,415,524,629,735,824,898,945,971,981,982,982,982,982,982,982,982,982,982,982,982,967,934,881,808,714,611,502,400,294,203,134,84,47,22,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,29,56,95,150,221,316,411,514,615,712,793,862,903,923,928,928,928,928,928,928,928,928,928,928,928,928,922,895,847,781,695,599,495,398,294,203,134,84,47,22,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,29,56,95,149,219,310,401,496,583,671,745,801,832,843,844,844,844,844,844,844,844,844,844,844,844,844,844,825,787,733,653,569,473,385,290,202,134,84,47,22,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,29,56,95,148,214,301,384,467,548,628,688,735,758,761,761,761,761,761,761,761,761,761,761,761,761,761,761,754,728,680,610,537,450,372,285,202,134,84,47,22,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,29,56,95,146,208,285,356,433,501,567,623,657,670,670,670,670,670,670,670,670,670,670,670,670,670,670,670,670,652,616,559,493,416,350,272,196,134,84,47,22,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,29,56,95,144,203,274,338,404,463,524,566,589,597,597,597,597,597,597,597,597,597,597,597,597,597,597,597,597,589,560,512,453,387,328,258,192,133,84,47,22,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,29,55,93,137,188,247,299,354,406,451,482,496,496,496,496,496,496,496,496,496,496,496,496,496,496,496,496,496,495,479,441,392,340,289,232,178,128,82,47,22,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,29,54,90,131,174,225,266,311,354,391,415,418,418,418,418,418,418,418,418,418,418,418,418,418,418,418,418,418,418,411,381,345,300,257,211,165,121,80,47,22,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,29,53,84,118,154,192,227,261,294,321,333,335,335,335,335,335,335,335,335,335,335,335,335,335,335,335,335,335,335,332,312,285,249,214,181,143,108,76,46,22,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,15,28,49,74,100,127,156,181,208,232,252,258,258,258,258,258,258,258,258,258,258,258,258,258,258,258,258,258,258,258,258,250,232,202,178,152,121,96,72,45,22,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,14,26,43,63,78,98,117,133,152,168,178,178,178,178,178,178,178,178,178,178,178,178,178,178,178,178,178,178,178,178,178,178,167,147,132,113,92,76,60,40,20,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,14,24,37,51,60,72,83,93,107,118,119,119,119,119,119,119,119,119,119,119,119,119,119,119,119,119,119,119,119,119,119,119,113,101,91,79,67,58,47,32,19,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,11,17,25,35,40,48,55,60,68,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,74,73,68,61,53,45,40,32,25,17,9,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,9,13,17,23,25,31,33,36,41,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,39,36,31,27,24,19,16,11,7,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,3,4,7,11,12,16,16,18,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,19,18,15,14,11,9,6,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,3,4,4,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,5,4,3,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"cards":{"nvidia":{"frame":[1.421936,1.265584],"Geometry":[0.2716,0.149136],"SSAO":[0.287872,0.27667200000000003],"Lighting":[0.44489599999999996,0.425728],"Filter":[0.239168,0.237968],"Post":[0.048271999999999995,0.048256]},"intel":{"frame":[12.108619789999999,11.292239585],"Geometry":[1.040755205,0.63848958],"SSAO":[1.202109375,1.154166665],"Lighting":[5.4879427100000004,4.923203125000001],"Filter":[2.4675520850000003,2.40544271],"Post":[0.779166665,0.80044271]},"nvidia-repeat":{"frame":[1.42264,1.2645279999999999],"Geometry":[0.27139199999999997,0.148928],"SSAO":[0.286624,0.276448],"Lighting":[0.44430400000000003,0.425376],"Filter":[0.238592,0.23793599999999998],"Post":[0.048288,0.048224]},"intel-repeat":{"frame":[11.613255205,11.025208335],"Geometry":[0.964947915,0.6117187500000001],"SSAO":[1.117786455,1.116302085],"Lighting":[5.39627604,4.8090104149999995],"Filter":[2.37049479,2.295729165],"Post":[0.7601302050000001,0.764739585]}},"normal":[{"name":"Geometry","reads":[],"writes":["surface","depth"]},{"name":"Inspect","reads":["surface","depth"],"writes":["debug"]}],"graph":[{"name":"Shadow","reads":[],"writes":["sun"]},{"name":"Geometry","reads":[],"writes":["surface","depth"]},{"name":"SSAO","reads":["surface","depth"],"writes":["raw"]},{"name":"Filter","reads":["surface","depth","raw"],"writes":["smooth"]},{"name":"Lighting","reads":["sun","surface","depth","smooth"],"writes":["hdr"]},{"name":"Extract","reads":["hdr"],"writes":["hot"]},{"name":"Down4","reads":["hot"],"writes":["quarter"]},{"name":"Down8","reads":["quarter"],"writes":["eighth"]},{"name":"Down16","reads":["eighth"],"writes":["wide"]},{"name":"Spread","reads":["hot","eighth","wide"],"writes":["glow"]},{"name":"Post","reads":["hdr","glow"],"writes":["final"]}],"probe":[{"version":"original","x":"1280","y":"665","t1_r":"0.736328","t1_g":"0.554688","t1_b":"0.937012","t1_a":"1.000000","nx":"0.472826","ny":"0.109414","nz":"0.874337","angle_degrees":"0.000000","out_r":"249","out_g":"236","out_b":"180"},{"version":"mismatch","x":"1280","y":"665","t1_r":"0.662745","t1_g":"0.537255","t1_b":"0.000000","t1_a":"0.858824","nx":"0.308734","ny":"0.070674","nz":"-0.948519","angle_degrees":"132.501936","out_r":"100","out_g":"83","out_b":"74"},{"version":"corrected","x":"1280","y":"665","t1_r":"0.662745","t1_g":"0.537255","t1_b":"0.000000","t1_a":"0.858824","nx":"0.474023","ny":"0.108511","nz":"0.873801","angle_degrees":"0.091232","out_r":"249","out_g":"236","out_b":"180"}],"deferred":{"frame":[7.8208855,6.4611979999999996],"pass":[5.3258855,4.218125000000001]},"tsr":{"intel":[7.467421874999999,2.321380208,2.8733333334999998,3.3584635415],"nvidia":[1.099008,0.39027199999999995,0.516656,0.56688],"mae":[2.3327504551263503,2.12732170952691],"change":[2.2551348075481377,1.9520905753498528]},"bloom":{"frame":[6.213088,4.401168],"bloom":[1.846464,0.062224],"scene":[4.29744,4.270048],"final":[0.06833600000000001,0.067888]},"bloomRows":[[4.754208,1.947648,0.071936,6.773792,4.561472,0.062304,0.067744,4.69152],[4.398784,1.840288,0.068288,6.30736,4.4472,0.062144,0.068224,4.577568],[4.354336,1.764896,0.066656,6.185888,4.319968,0.060384,0.066336,4.446688],[4.909056,2.026304,0.0752,7.01056,4.553568,0.06864,0.073952,4.69616],[4.91376,2.026784,0.075328,7.015872,4.666208,0.065792,0.07088,4.80288],[4.66576,1.936,0.072288,6.674048,4.700736,0.066272,0.071936,4.838944],[4.326016,1.787552,0.06672,6.180288,4.2856,0.060864,0.066784,4.413248],[4.331456,1.794752,0.0672,6.193408,4.350688,0.060896,0.066208,4.477792],[4.381632,1.840288,0.067264,6.289184,4.32944,0.061376,0.066752,4.457568],[4.270016,1.784288,0.066944,6.121248,4.314688,0.060576,0.066944,4.442208],[4.429472,1.833312,0.068416,6.3312,4.412064,0.0624,0.06832,4.542784],[4.470432,1.885216,0.070624,6.426272,4.499904,0.063616,0.06896,4.63248],[4.48848,1.862496,0.068928,6.419904,4.42784,0.06288,0.068608,4.559328],[4.371136,1.80112,0.066464,6.23872,4.439616,0.062688,0.068128,4.570432],[4.286944,1.789632,0.066048,6.142624,4.245472,0.060512,0.06624,4.372224],[4.24496,1.782944,0.066816,6.09472,4.285728,0.060672,0.0664,4.4128],[4.509856,2.032288,0.074688,6.616832,4.802208,0.068544,0.073856,4.944608],[4.784992,2.0312,0.07456,6.890752,4.831584,0.068576,0.074208,4.974368],[4.503168,1.818368,0.068288,6.389824,4.342048,0.062016,0.068288,4.472352],[4.210464,1.798368,0.066784,6.075616,4.252032,0.060768,0.066272,4.379072],[4.439968,1.932288,0.072192,6.444448,4.57328,0.065664,0.07088,4.709824],[4.478912,1.910752,0.070368,6.460032,4.576768,0.065472,0.070432,4.712672],[4.488576,1.915136,0.069952,6.473664,4.4192,0.05952,0.066208,4.544928],[4.180064,1.768832,0.066688,6.015584,4.224416,0.060544,0.067072,4.352032],[4.287936,1.840288,0.068,6.196224,4.270112,0.061888,0.067584,4.399584],[4.570816,1.973536,0.072896,6.617248,4.286816,0.061664,0.067808,4.416288],[4.597824,1.979744,0.072064,6.649632,4.583264,0.0664,0.072096,4.72176],[4.350944,1.877632,0.069536,6.298112,4.522848,0.06256,0.068544,4.653952],[4.315456,1.824064,0.067552,6.207072,4.247424,0.061952,0.067488,4.376864],[4.192608,1.811616,0.06736,6.071584,4.287744,0.060864,0.066976,4.415584],[4.230912,1.800032,0.066848,6.097792,4.185472,0.061024,0.066784,4.31328],[4.192736,1.808224,0.067424,6.068384,4.235808,0.06128,0.06752,4.364608],[4.218656,1.843488,0.067424,6.129568,4.185664,0.061376,0.066976,4.314016],[4.275936,1.878304,0.068896,6.223136,4.213696,0.06288,0.06848,4.345056],[4.306944,1.871296,0.06896,6.2472,4.240256,0.060736,0.066208,4.3672],[4.144672,1.824896,0.066464,6.036032,4.199456,0.061312,0.067296,4.328064],[4.184288,1.826784,0.066848,6.07792,4.145664,0.06128,0.067104,4.274048],[4.695936,2.039744,0.076,6.81168,4.341408,0.069664,0.074592,4.485664],[4.71712,2.079168,0.075744,6.872032,4.355104,0.062304,0.068896,4.486304],[4.199456,1.836096,0.068128,6.10368,4.258976,0.06208,0.068416,4.389472],[4.158144,1.7864,0.066816,6.01136,4.113088,0.060672,0.0664,4.24016],[4.764448,2.075968,0.077184,6.9176,4.395552,0.071168,0.076352,4.543072],[4.782784,2.083104,0.076704,6.942592,4.325088,0.064512,0.070208,4.459808],[4.317504,1.90992,0.070208,6.297632,4.3384,0.064256,0.070016,4.472672],[4.112864,1.7624,0.066176,5.94144,4.069344,0.06128,0.067072,4.197696],[4.054464,1.806432,0.066176,5.927072,4.0968,0.060576,0.066208,4.223584],[4.092416,1.813568,0.06624,5.972224,4.138688,0.062112,0.067552,4.268352],[4.142592,1.850144,0.068064,6.0608,4.176032,0.061952,0.067936,4.30592],[4.085408,1.749376,0.06608,5.900864,4.053504,0.060768,0.06624,4.180512],[4.454336,1.966272,0.07296,6.493568,4.312384,0.06672,0.07136,4.450464],[4.468544,1.948448,0.070368,6.48736,4.269984,0.063776,0.068992,4.402752],[4.253152,1.89584,0.070112,6.219104,4.300192,0.064352,0.070016,4.43456],[4.189536,1.83824,0.068192,6.095968,4.154368,0.062432,0.06784,4.28464],[4.184256,1.845664,0.068672,6.098592,4.20352,0.062688,0.067712,4.33392],[4.214592,1.832896,0.067168,6.114656,4.071968,0.061216,0.066432,4.199616],[4.05328,1.782464,0.066528,5.902272,4.09264,0.061408,0.066784,4.220832],[4.063584,1.767264,0.066272,5.89712,4.026848,0.060352,0.0672,4.1544],[4.06192,1.819936,0.067392,5.949248,4.101536,0.061472,0.066688,4.229696],[4.252544,2.0296,0.075264,6.357408,4.538784,0.068544,0.07376,4.681088],[4.419232,1.828224,0.06816,6.315616,4.568928,0.069184,0.07424,4.712352],[4.110176,1.832384,0.068032,6.010592,4.093632,0.062368,0.068192,4.224192],[4.001952,1.743616,0.066944,5.812512,4.025536,0.061024,0.06656,4.15312],[4.370944,2.029088,0.075968,6.476,4.553696,0.068992,0.074176,4.696864],[4.553472,2.063328,0.076128,6.692928,4.565152,0.06992,0.074304,4.709376],[4.576704,2.05936,0.075648,6.711712,4.29712,0.064128,0.069344,4.430592],[3.978976,1.784768,0.066464,5.830208,4.017024,0.060768,0.066752,4.144544],[4.109312,1.851936,0.068384,6.029632,4.112928,0.062976,0.068288,4.244192],[4.416256,1.978976,0.073536,6.468768,4.142304,0.068192,0.072864,4.28336],[4.446656,1.987296,0.073952,6.507904,4.255616,0.062336,0.06784,4.385792],[4.04032,1.847264,0.067904,5.955488,4.069664,0.062048,0.067232,4.198944],[3.981376,1.768128,0.066144,5.815648,3.929312,0.060096,0.065248,4.054656],[4.571968,2.097024,0.077152,6.746144,4.15728,0.070496,0.0752,4.302976],[4.59104,2.092768,0.076832,6.76064,4.310432,0.065536,0.070368,4.446336],[4.244064,1.932736,0.071872,6.248672,4.283808,0.065888,0.071104,4.4208],[4.09664,1.849792,0.068544,6.014976,4.06576,0.062752,0.067936,4.196448],[4.139744,1.917952,0.070016,6.127712,4.129984,0.06384,0.06912,4.262944],[4.144288,1.857024,0.070048,6.07136,3.984288,0.06112,0.066752,4.11216],[3.916544,1.819232,0.067168,5.802944,3.948928,0.061472,0.066624,4.077024],[3.953472,1.787808,0.066784,5.808064,3.92304,0.06112,0.067712,4.051872],[4.445312,2.080928,0.075776,6.602016,4.192544,0.069536,0.074336,4.336416]],"csm":[5.179055999999999,2.252]}};</script>
+<script>const fix=(x,n=3)=>Number(x).toFixed(n), percent=(x,y,n=1)=>fix((1-y/x)*100,n)+'%'
+function mountLab(id){
+ const area=$('lab')
+ area.replaceChildren()
+ const child=(tag,text='',cls='',parent=area)=>{const c=el(tag,text);if(cls)c.className=cls;parent.append(c);return c}
+ const div=(cls,parent)=>child('div','',cls,parent)
+ const note=t=>child('p',t,'subline')
+ const formula=t=>child('p',t,'formula')
+ function intro(title,lead){child('h2',title);child('p',lead,'intro')}
+ function choose(opts,active,clicked,parent=area){
+  const list=div('switch',parent)
+  for(const [j,label] of opts.entries()){
+   const a=child('button',label,'',list);a.setAttribute('aria-pressed',String(j===active))
+   a.onclick=()=>{for(const b of list.children)b.setAttribute('aria-pressed',String(a===b));clicked(j)}
+  }
+  return list
+ }
+ function slide(title,min,max,value,step,fn){
+  const d=child('label','','range')
+  child('span',title,'',d);const inp=child('input','','',d),out=child('output','','',d);inp.type='range'
+  inp.min=min;inp.max=max;inp.step=step;inp.value=value
+  inp.oninput=()=>{out.textContent=inp.value;fn(+inp.value)}
+  return ()=>inp.oninput()
+ }
+ function paired(c,a,b,labels=['原版','新版'],n=3){
+  c.replaceChildren()
+  const high=Math.max(a,b)||1
+  for(const [j,x] of [a,b].entries()){
+   const row=div('bar',c)
+   child('span',labels[j],'',row)
+   child('b','','',child('i','','',row)).style.width=100*x/high+'%'
+   child('span',fix(x,n)+' ms','',row)
+  }
+ }
+ function refs(pairs){
+  const foot=div('refs')
+  for(const [label,path] of pairs){const a=newLink(label+' ↓','../'+path);a.download='';foot.append(a)}
+ }
+ if(id.startsWith('lights-')){
+  intro('选一个块，看它到底查几盏灯','第 6 秒，2K，1,000 盏点光源。点图选块，或先对同一块切换 128 和 64。土黄色表示灯表溢出。')
+  let option=0,cell=1073
+  choose(['沿街 · 128','沿街 · 64','集中压力测试 · 16'],0,i=>{option=i;paint()})
+  const body=div('labGrid'),left=div('',body),right=div('card',body)
+  const canvas=child('canvas','','',left);canvas.width=1200;canvas.height=675;canvas.id='heatMap'
+  canvas.setAttribute('role','img');canvas.setAttribute('aria-label','横向 80 块、纵向 45 块的灯表热图。支持用方向键选择区块。')
+  canvas.tabIndex=0
+  const legend=div('legend',left)
+  legend.innerHTML='<span></span> 查灯表　<span class="warn"></span> 回退逐灯　·　原点在左下角'
+  const selection=child('p','','tileInfo',left);selection.setAttribute('aria-live','polite')
+  const title=child('h3','','',right),bars=div('measure',right),large=div('big',right)
+  const cpu=child('p','','stat',right),counts=child('p','','stat',right),cost=child('p','','stat',right)
+  const arithmetic=formula(''),extra=note('')
+  function paint(){
+   const d=meters.lights[option],grid=meters.grids[d.crowd?1:0]
+   const g=canvas.getContext('2d')
+   g.fillStyle='#173e40';g.fillRect(0,0,1200,675)
+   grid.forEach((n,j)=>{
+    const t=Math.min(n/d.cap,1),u=Math.min(1,(n-d.cap)/450)
+    g.fillStyle=n>d.cap?'hsl('+(33-u*18)+' 65% '+(64-u*20)+'%)':'hsl('+(181-t*19)+' 49% '+(25+t*39)+'%)'
+    g.fillRect((j%80)*15,(44-Math.floor(j/80))*15,14,14)
+   })
+   const x=cell%80,y=Math.floor(cell/80),k=grid[cell],bypass=k>d.cap
+   g.lineWidth=7;g.strokeStyle='#132b30';g.strokeRect(x*15-3,(44-y)*15-3,20,20)
+   g.lineWidth=4;g.strokeStyle='#fff';g.strokeRect(x*15-3,(44-y)*15-3,20,20)
+   selection.innerHTML='块 ('+x+', '+y+') 有 <strong>'+k+' 盏</strong>候选灯。'+(bypass?'超出容量，仍查 <strong>1,000 盏</strong>。':'没有溢出，只查 <strong>'+k+' 盏</strong>。')+'仅计算有几何表面的像素。'
+   title.textContent='GPU 绘制中位数 · 24 轮'
+   paired(bars,d.all,d.tiled,['逐灯','分块'],2)
+   large.textContent='少用 '+fix(d.all-d.tiled,2)+' ms　↓ '+percent(d.all,d.tiled)
+   cpu.textContent='CPU 建表另需 '+fix(d.listBuild,2)+' ms。上传灯表 '+d.bytes/1024+' KiB。该帧 RGB 差异像素数为 '+d.changed+'。'
+   counts.textContent='平均每块 '+fix(d.avg,2)+' 盏候选灯，最多 '+d.max+' 盏。共 '+d.tiles+' 块，溢出 '+d.overflow+' 块。'
+   cost.textContent='降幅 = 1 − '+fix(d.tiled,2)+' ÷ '+fix(d.all,2)+' ≈ '+percent(d.all,d.tiled)+'。'
+   arithmetic.textContent='块编号 = '+y+' × 80 + '+x+' = '+cell+'。表头偏移 = '+cell+' × '+(d.cap+1)+' = '+cell*(d.cap+1)+'。读到 '+k+(bypass?' > ':' ≤ ')+d.cap+'，因此进入 '+(bypass?'lightCount 全量循环。':'candidates 短循环。')
+   extra.textContent=(option===2?'压力测试同时改变灯位和容量，不能只把差异归因于容量。':'两组沿街测试里，容量从 64 增至 128，少了 789 个溢出块，每次多上传 448 KiB。')+' 热图由原工程的 buildList 重新生成。耗时来自已有计时记录，点选区块只改变单块分析。'
+  }
+  canvas.onclick=e=>{const r=canvas.getBoundingClientRect();cell=Math.min(79,Math.floor((e.clientX-r.left)*80/r.width))+80*(44-Math.min(44,Math.floor((e.clientY-r.top)*45/r.height)));paint()}
+  canvas.onkeydown=e=>{const delta={ArrowRight:1,ArrowLeft:-1,ArrowUp:80,ArrowDown:-80}[e.key];if(!delta)return;e.preventDefault();cell=Math.min(3599,Math.max(0,cell+delta));paint()}
+  paint()
+  refs([['逐轮数据','1vscode-lite/advanced/measurements.json'],['建表与着色','1vscode-lite/advanced/market.js'],['计时方法','1vscode-lite/advanced/probe.js'],['溢出故障记录','1vscode-lite/advanced/fault.json']]);return
+ }
+ if(id==='graph-gpu'){
+  intro('先比毫秒，再比百分比','每张卡各做 100 对测试，分辨率为 2560 × 1440。切到几何阶段，看它原本占整帧多少。每张卡的条形按本卡耗时缩放。')
+  const controls=div('row controls')
+  let mode=0,pass=0
+  choose(['首轮','复测'],0,j=>{mode=j;draw()},controls)
+  choose(['整帧','几何','光照','滤波','SSAO','合成'],0,j=>{pass=j;draw()},controls)
+  const grid=div('labGrid'),why=formula(''),explanation=note('')
+  function draw(){
+   grid.replaceChildren()
+   const key=['frame','Geometry','Lighting','Filter','SSAO','Post'][pass]
+   for(const [j,gpu] of ['nvidia','intel'].entries()){
+    const d=meters.cards[gpu+(mode?'-repeat':'')],bound=d.frame[0]
+    const card=div('card',grid),[a,b]=d[key],more=b>a
+    child('h3',j?'Intel 核显':'RTX 5060 Laptop','',card)
+    paired(div('measure',card),a,b,['原布局','压缩后'],pass?4:3)
+    child('p',(more?'多用 ':'少用 ')+fix(Math.abs(a-b),pass?4:3)+' ms　'+(more?'↑ ':'↓ ')+fix(Math.abs(1-b/a)*100,1)+'%','big',card)
+    child('p',pass?'原先这个阶段占整帧约 '+fix(a/bound*100,1)+'%。':'原先几何阶段占比 ≈ '+fix(d.Geometry[0],4)+' ÷ '+fix(bound)+' = '+fix(100*d.Geometry[0]/bound,1)+'%。','stat',card)
+    child('p','降幅 = (原耗时 − 新耗时) ÷ 原耗时。','stat',card)
+   }
+   const r=meters.cards['nvidia'+(mode?'-repeat':'')],h=meters.cards['intel'+(mode?'-repeat':'')]
+   why.textContent=pass===0?'核显的原始整帧时间约为独显的 '+fix(h.frame[0]/r.frame[0],1)+' 倍。即便省下的毫秒更多，除以更大的基数，百分比仍可能更小。':pass===1?'用几何阶段减少的毫秒数除以原整帧时间，粗估相当于 RTX 的 '+fix((r.Geometry[0]-r.Geometry[1])/r.frame[0]*100,1)+' 个百分点、Intel 的 '+fix((h.Geometry[0]-h.Geometry[1])/h.frame[0]*100,1)+' 个百分点。分项中位数不能直接相加。':pass===2?'光照阶段仍需读取材质、法线等表面属性。它本身耗时较大，不能只看几何阶段就解释全部收益。':pass===3?'滤波仍访问 3 × 3 个邻点，还要解码法线。对照 Ambient.hlsl 第 46–55 行，检查哪些工作仍然存在。':pass===4?'遮蔽仍要从相邻深度恢复三维位置并判断遮挡。压缩法线不会减少邻域里的采样点。':'最终合成主要读 HDR 和光晕。这里的微小波动需要复测，不要把每一列差异都归因于法线压缩。'
+   explanation.textContent='整帧差值用原始数据计算后再取整。两轮各自只切换 G-buffer 布局。这里没有显存带宽、缓存命中率或频率的计数器记录。若要解释硬件机制，需补测这些指标。'
+  }
+  draw()
+  refs(['nvidia','intel','nvidia-repeat','intel-repeat'].map((s,i)=>[['RTX 首轮','Intel 首轮','RTX 复测','Intel 复测'][i],'FirstLight-III/measurements/'+s+'.csv']))
+  return
+ }
+ if(id==='first-deferred'){
+  intro('一盏灯能照到这个像素吗？','简化为灯光半径 5。拖动距离，检查哪一侧可以跳过昂贵的材质计算。')
+  const run=slide('距离',0,10,5.5,.1,d=>{
+   output.textContent='距离平方 '+fix(d*d,2)+(d>=5?' ≥ 25，跳过这盏灯。':' < 25，继续计算反射。')
+  })
+  const output=formula('');run()
+  child('h3','第二阶段 · Intel 核显 · 2K，八盏灯')
+  const bars=div('measure')
+  paired(bars,...meters.deferred.frame,['逐灯','先剔除'])
+  note('固定延迟渲染路径，只改变范围判断，100 组测试的整帧 GPU 中位数降低 '+percent(...meters.deferred.frame)+'。若要回答前向和延迟谁更快，需要把场景、光照和输出都对齐后另测。')
+  refs([['点光源计时','FirstLight-II/measurements/lights.csv'],['第 116 行的分支','FirstLight-II/shaders/Lighting.hlsl']])
+ }else if(id==='first-graph'){
+  intro('切换输出，沿依赖找回输入','点一个实际执行的 Pass，看它读了什么、写到哪里。')
+  const order=div('row'),title=child('h3','','intro'),steps=div('cascade'),out=formula('')
+  choose(['完整画面','查看法线'],0,j=>render(j),order)
+  function render(j){
+   const x=j?meters.normal:meters.graph
+   title.textContent='执行顺序 · '+x.length+' 个 Pass'
+   steps.replaceChildren()
+   const focus=i=>{out.textContent=x[i].name+'　读取 '+(x[i].reads.join('、')||'外部场景数据')+'，写入 '+x[i].writes.join('、')+'。'}
+   choose(x.map(s=>s.name),x.length-1,focus,steps);focus(x.length-1)
+  }
+  render(0);note('从 final 反查到 Post，从 debug 反查到 Inspect。两条路径共有 Geometry。调试渲染多了 Inspect，因此不能把 11 减 2 当作实际被裁剪的 Pass 数。')
+  refs([['整帧顺序','FirstLight-III/measurements/graph.json'],['查看法线','FirstLight-III/measurements/normal.json']])
+ }else if(id==='first-oct'){
+  intro('同一像素，换一种读法','读回坐标 (1280, 665)。先看后两组输入的四个数是否相同，再比较恢复出来的法线。')
+  choose(['原始布局','故意读错','正确解码'],1,j=>inspect(j))
+  const box=div('card paneltext'),sw=div('row',box),sample=div('',sw),text=div('',sw),channel=child('p','','stat',box),out=formula('')
+  function inspect(i){
+   const x=meters.probe[i],rgb=[x.out_r,x.out_g,x.out_b].join(', ')
+   sample.style.cssText='background:rgb('+rgb+');width:56px;height:56px;border-radius:4px'
+   text.textContent='像素颜色　RGB ('+rgb+')'
+   channel.textContent='纹理 RGBA　'+[x.t1_r,x.t1_g,x.t1_b,x.t1_a].join('　')
+   out.textContent='法线 ('+[x.nx,x.ny,x.nz].map(n=>fix(n,3)).join(', ')+')　与原始方向的夹角 '+fix(x.angle_degrees,3)+'°'
+  }
+  inspect(1);note('故意按旧格式去读时，B 通道的金属度 0 被映射成 Z = −1。调试层能诊断读写冲突，却无法知道这个数代表什么。')
+  refs([['像素记录','FirstLight-III/measurements/probe.csv'],['五个机位误差','FirstLight-III/measurements/nvidia-quality.csv']])
+ }else if(id==='first-motion'){
+  intro('手算上一帧的颜色能不能用','预计深度 10，其他条件通过。先把旧图深度从 10.05 拖到 10.12。')
+  const run=slide('旧图深度',9.7,10.3,10.05,.01,z=>{
+   const gap=Math.abs(z-10),dz=gap/.11,pass=Math.round(gap*100)<11
+   output.textContent='dz = '+fix(gap,2)+' ÷ 0.11 ≈ '+fix(dz,3)+'，'+(pass?'通过。':'拒绝旧颜色。')
+   note2.textContent='预设网络建议混入 80% 旧色，此时实际权重为 '+(pass?'0.8':'0')+'。阈值用严格小于，简化算例按十进制比较。'
+  })
+  const output=formula(''),note2=note('');run()
+  area.append(newLink('对照 C++ 教学算例 →','一帧入门/跟着算.html#tsr/5'))
+ }else if(id==='first-mlp'){
+  intro('增加的时间花在哪儿？','只对比相同 720p 输入、2K 输出下的手写时序和网络融合。下方的画质对照来自 RTX 另外采集的 48 帧。')
+  choose(['RTX 5060 Laptop','Intel 核显'],0,j=>show(j))
+  const box=div('measure'),output=formula('')
+  function show(j){
+   const [,,a,b]=meters.tsr[j?'intel':'nvidia']
+   paired(box,a,b,['手写','网络'])
+   output.textContent='整帧 GPU 多用 '+fix(b-a)+' ms。计时采用 144 组数据，两条路径都保留运动补偿和历史有效性判断。'
+  }
+  show(0)
+  const [a,b]=meters.tsr.mae
+  note('RTX 上的 RGB 平均绝对误差由 '+fix(a)+' 降到 '+fix(b)+' 个色阶，降低 '+percent(a,b,2)+'。44 对相邻帧的变化误差降低 '+percent(...meters.tsr.change,2)+'。两者都只针对同一场景的四条测试轨迹。')
+  refs([['RTX 计时','FirstLight-V/measurements/nvidia.csv'],['Intel 计时','FirstLight-V/measurements/intel.csv'],['逐帧误差','FirstLight-V/measurements/quality.csv']])
+ }else if(id==='csm-stability'){
+  intro('第一层的影子何时交给第二层？','为方便观察，假定第一层的可见度为 0.2，第二层为 0.8。系数和分界位置取自山门源码。')
+  const run=slide('前向深度',7,8.8,8.084,.001,z=>{
+   const t=Math.max(0,Math.min(1,(z-7.568)/(8.6-7.568))),f=t*t*(3-2*t)
+   output.textContent='第一层 '+fix(100*(1-f),1)+'%，第二层 '+fix(100*f,1)+'%。最终可见度为 '+fix(.2+.6*f)+'。'
+  })
+  const output=formula('');run()
+  note('第二层从 7.224 就开始覆盖。第一层从 7.568 开始淡出，到 8.6 结束。中间的 fade 用 smoothstep 计算，过渡两端变化较缓。')
+  refs([['级联实现','1vscode-lite/Lumen/csm/scene.js']])
+ }else if(id==='csm-pcf'){
+  intro('四个权重怎么代表七次查询？','改变像素相对纹素中心的偏移 f，观察一维的四个采样权重。')
+  const run=slide('小数偏移 f',0,1,.25,.01,f=>{
+   out.textContent=fix(2-f,2)+' + 2 + 2 + '+fix(1+f,2)+' = 7。横纵各四个位置，共 16 次查询，权重和仍是 7 × 7 = 49。'
+  })
+  const out=formula('');run()
+  child('h3','1080p · 72 帧 / 路径 · RTX 5060 Laptop')
+  paired(div('measure'),...meters.csm,['原版','联合'])
+  note('预绘和 PCF 合并查询同时开启，GPU 绘制中位数下降 '+percent(...meters.csm)+'。若要拆出各自贡献，还需要两组只开其中一项的测试。')
+  refs([['逐帧计时','1vscode-lite/Lumen/csm/gpu.csv'],['抽查画面与统计','1vscode-lite/Lumen/csm/bench.json']])
+ }else if(id==='orbit-march'){
+  intro('步子有多大，下一次在哪里采样？','用一维算例理解 march。当前已经前进 3 个单位，用滑块给出场景返回的距离。假设尚未命中，也未超出最大路程。')
+  const run=slide('距离 hit.x',.05,4,1.5,.05,d=>{
+   output.textContent='新路程 d = 3 + '+fix(d,2)+' × 0.92 = '+fix(3+d*.92)+'。下一次在 ro + rd × '+fix(3+d*.92)+' 处查距离。'
+  })
+  const output=formula('');run();note('若方向 rd 没归一化，沿着射线实际走过的长度还要乘以它的模长。0.92 只是给估计误差留余量，场景里的最细结构仍需要单独验证。')
+ }else if(id==='orbit-threshold'){
+  intro('高亮提取能和平均交换吗？','假设四次采样只返回一个亮点，其余三个值都是零。亮部阈值是 0.88。')
+  const run=slide('亮点强度',0,6,2,.02,v=>{
+   out.textContent='先平均再筛亮　max('+fix(v/4,2)+' − 0.88, 0) = '+fix(Math.max(0,v/4-.88))
+   out2.textContent='先筛亮再平均　max('+fix(v,2)+' − 0.88, 0) ÷ 4 = '+fix(Math.max(0,v-.88)/4)
+  })
+  const out=formula(''),out2=formula('');run()
+  note('这两条算式比较的是缩图次序。旧版也调用 bright。它漏采细线的原因是大半径上的采样点稀疏。')
+ }else if(id==='orbit-pyramid'){
+  intro('多占的显存是怎么算出来的？','相对旧版，这里只算新增的四张 RGBA16F 纹理，每个像素 8 字节。可以改变尺寸做估算。')
+  choose(['1920 × 1080','2560 × 1440','3840 × 2160'],1,i=>show(i))
+  const box=div('paneltext'),out=formula('')
+  function show(i){
+   box.replaceChildren()
+   const w=[1920,2560,3840][i],h=w*9/16;let sum=0
+   for(const d of [2,4,8,16]){
+    const a=Math.ceil(w/d),b=Math.ceil(h/d);sum+=a*b*8
+    child('p','1/'+d+'　'+a+' × '+b+' × 8 B　≈ '+fix(a*b*8/1048576,3)+' MiB','stat',box)
+   }
+   out.textContent='总计约 '+fix(sum/1048576,2)+' MiB。只计算纹理有效载荷，按宽高向上取整估算，不包含驱动额外开销。'
+  }
+  show(1);refs([['优化工程','Renderfolio/lab/OrbitBloom.zip']])
+ }else{
+  intro('为什么泛光省了 96.6%，整帧只省 29.2%？','2K，RTX 5060 Laptop。比较 80 组配对中位数，再挑一个样本把时间加回来。')
+  choose(['整帧','泛光','场景','合成'],0,j=>show(j))
+  const m=div('measure'),out=formula('')
+  function show(j){
+   const [a,b]=meters.bloom[['frame','bloom','scene','final'][j]]
+   paired(m,a,b,['原版','多级'],4)
+   out.textContent='新旧中位数相减，'+(a>b?'减少 ':'增加 ')+fix(Math.abs(a-b),4)+' ms，幅度为 '+fix(Math.abs(a-b)/a*100,1)+'%'+'。'
+  }
+  show(0)
+  const run=slide('配对序号',1,80,1,1,k=>{
+   const a=meters.bloomRows[k-1]
+   for(let i=0;i<2;i++)rows[i].textContent=(i?'新版':'原版')+'　'+a.slice(4*i,4*i+3).map(v=>fix(v,4)).join(' + ')+' ≈ '+fix(a[i*4+3],4)+' ms'
+  })
+  const rows=[note(''),note('')];run()
+  note('每组都按场景 + 泛光 + 合成核对。各列独立排序后，中位数通常不来自同一行，不能照搬这条加法。')
+  refs([['80 组原始记录','Renderfolio/lab/bloom.csv'],['五机位画质记录','Renderfolio/lab/bloom-quality.csv']])
+ }
+}
+
+function spotCheck(q){
+ const box=$('spot');box.replaceChildren()
+ box.hidden=!['lights-cost','graph-gpu'].includes(q.id)
+ if(box.hidden)return
+ const isLight=q.id==='lights-cost'
+ const title=el('h2',isLight?'现场判断 · 表满了，怎样写循环？':'现场判断 · 这组数据能证明什么？')
+ const text=el('p',isLight?'沿用灯市的固定容量表。假定还有 1,000 盏灯，当前块有 129 盏候选灯，最多只写入 128 个编号。哪种写法能保证不漏光，也不越界？':'RTX 整帧从 1.422 ms 降到 1.266 ms，Intel 从 12.109 ms 降到 11.292 ms。只有分段计时与画面对照，选出最有把握的结论。')
+ const options=isLight?[
+  ['只循环 min(candidates, capacity) 次','只查 128 盏不会越界，但会漏掉第 129 盏。如果它照得到这一点，画面就会变暗。'],
+  ['若 candidates > capacity，就循环 lightCount 次，直接用循环下标取灯','正确。整张场景仍保留完整的灯参数。这一块绕开短表，依次读灯号 0–999，其他未溢出的块继续查表。'],
+  ['仍循环 candidates 次，每次都读灯表','这一块只有 128 个编号槽。第 129 次读取已经越过本块边界，可能把下一块的计数当作灯号。']
+ ]:[
+  ['颜色附件减半，实际显存流量就减半','附件的格式大小可以算，实际流量还受缓存、压缩、纹理读取和其他阶段影响。当前没有带宽计数器。'],
+  ['RTX 的百分比更大，所以单帧节省的毫秒数也更多','把原始基数带回去。核显节约约 0.82 ms，RTX 约 0.16 ms。不同分母不能直接比绝对收益。'],
+  ['两边的几何阶段都缩短，核显整帧省下更多毫秒，但相对降幅更小','正确。接着回答下一步会如何验证原因。用同一场景分开测写入、解码，再把计时与实际访存计数对照。']
+ ]
+ const feedback=el('p',''),choices=el('div','')
+ feedback.className='formula';feedback.hidden=true;feedback.setAttribute('aria-live','polite')
+ options.forEach(([ans,why],i)=>{
+  const b=el('button',String.fromCharCode(65+i)+'　'+ans)
+  b.setAttribute('aria-pressed','false')
+  b.onclick=()=>{
+   for(const c of choices.children)c.setAttribute('aria-pressed',String(c===b))
+   feedback.hidden=false;feedback.textContent=why
+  }
+  choices.append(b)
+ })
+ const a=newLink(isLight?'核对 market.js 第 373 行 →':'回看整帧和分段数据 →',isLight?route(q.id,'code',3):route(q.id,'data'))
+ box.append(title,text,choices,feedback,a)
+}
+const $=s=>document.getElementById(s), qs=DB.q, meters=DB.m
+const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const el=(tag,text)=>{const x=document.createElement(tag);x.textContent=text;return x}
+const ids=qs.map(q=>q.id), num=i=>String(i+1).padStart(2,'0')
+const tabs={speak:'先试答',answer:'怎么回答',code:'代码拆解',data:'动手算',ask:'面试追问'}
+const route=(id,p='answer',n=0)=>'#'+id+(p==='answer'?'':'/'+p+(p==='code'&&n?'/'+(n+1):''))
+const params=new URLSearchParams(location.search), at=params.get('at')||'', from=params.get('from')||''
+const prevCourse=/^[\w.-]+\/[\w.-]+\/\d+$/.test(from)?'?'+encodeURIComponent(from):''
+const reader='阅读器.html'+(prevCourse?'#'+from:'#Chapter02/Common.h/20')
+const engine='实现精读.html'+prevCourse, board='../notes/选型.html'
+$('back').href=$('home').href=reader
+if(params.get('src')==='study'&&/^[a-z]+\/\d+(\/(lab|proof|quiz))?$/.test(at)){$('back').href=engine+'#'+at;$('back').textContent='← 回到刚才的代码'}
+if(params.get('src')==='board'&&/^[a-z]+(\/(choice|design|opt|issue))?$/.test(at)){$('back').href=board+'#'+at;$('back').textContent='← 回到项目看板'}
+let cur=null,idx=0,pane='answer',step=0
+const drafts={}, flags={},timeLeft=60
+let left=timeLeft,clock=null,deadline=0
+const progressKey='fr.interview.v1.done'
+let done=new Set(),remember=false
+try{const past=JSON.parse(localStorage.getItem(progressKey)||'[]');done=new Set(past.filter(id=>ids.includes(id)));remember=true}catch{}
+function labelFor(x){return x.id.startsWith('lights')?'灯市　/　分块延迟光照':x.id.startsWith('csm')?'山门　/　三级级联阴影':x.id.startsWith('orbit')?'星仪　/　HDR 泛光':'风车岛　/　FirstLight'}
+function newLink(caption,url){const a=el('a',caption);a.href=url;return a}
+function nav(){
+ const menu=$('menu'),choice=$('jump')
+ menu.replaceChildren();choice.replaceChildren()
+ const groups={0:'两道重点题',2:'01　风车岛',7:'02　灯市与山门',11:'03　星仪光环'}
+ let group
+ for(const [i,q] of qs.entries()){
+  if(groups[i]){
+   const heading=el('div',groups[i]);heading.className='heading';menu.append(heading);group=document.createElement('optgroup');group.label=groups[i];choice.append(group)
+  }
+  const a=newLink(q.label,route(q.id,pane==='speak'?'speak':'answer'))
+  a.prepend(el('i',done.has(q.id)?'✓':num(i)))
+  if(q===cur){a.classList.add('current');a.setAttribute('aria-current','page')}
+  if(done.has(q.id))a.classList.add('done')
+  menu.append(a)
+  group.append(new Option((done.has(q.id)?'✓ ':'')+num(i)+'　'+q.label,q.id))
+ }
+ choice.value=cur.id
+ $('progress').textContent='已练 '+done.size+' / '+qs.length
+ $('mark').textContent=done.has(cur.id)?'✓ 已练过':'标为已练'
+ $('mark').setAttribute('aria-pressed',String(done.has(cur.id)))
+ $('prev').href=route(qs[(idx+qs.length-1)%qs.length].id,pane==='speak'?'speak':'answer')
+ $('prev').textContent=idx?'← 上一题':'← 最后一题'
+ $('next').href=route(qs[(idx+1)%qs.length].id,pane==='speak'?'speak':'answer')
+ $('next').textContent=idx===qs.length-1?'回到首题 ↑':(idx===0?'双卡对比 →':'下一题 →')
+}
+function syntax(str){
+ const regex=/(\/\/.*|#\s.*|".*?"|'.*?'|\b(?:def|float[234]?|bool|int[234]?|ivec[234]|vec[234]|void|auto|return|if|else|for|let|var|function|const|continue|break|while|true|false|struct|in|out|unsigned|uint[234]?)\b|\b\d+(?:\.\d+)?f?\b|\b\w+(?=\())/g
+ let rev='',i=0
+ for(const m of str.matchAll(regex)){
+  const t=m[0],cls=/^(\/\/|#\s)/.test(t)?'com':/^\d/.test(t)?'num':str[m.index+t.length]==='('?'method':'kw'
+  rev+=escape(str.slice(i,m.index))+'<span class="'+cls+'">'+escape(t)+'</span>';i=m.index+t.length
+ }
+ return rev+escape(str.slice(i))
+}
+function showStep(){
+ const [file,first,end,hot,desc,lines,origin]=cur.steps[step]
+ $('stepbar').replaceChildren();$('stepTitle').textContent='第 '+(step+1)+' / '+cur.steps.length+' 段'
+ cur.steps.forEach(([path,a,b,n],i)=>{
+  const button=el('button',String(i+1))
+  button.title=path+' 第 '+n+' 行';button.setAttribute('aria-label','第 '+(i+1)+' 段 '+button.title)
+  button.setAttribute('aria-pressed',String(i===step))
+  button.onclick=()=>location.hash=route(cur.id,'code',i)
+  $('stepbar').append(button)
+ })
+ $('file').textContent=file+'　'+first+'–'+end+' 行'
+ $('raw').href='../'+origin;$('raw').textContent=origin.endsWith('.zip')?'工程源码 ↓':'源文件 ↓'
+ const indent=Math.min(...lines.filter(s=>s.trim()).map(s=>s.search(/\S/)))
+ $('source').replaceChildren()
+ lines.forEach((s,i)=>{
+  const l=el('div',''),n=i+first,c=el('code','')
+  l.className='line'+(n===hot?' key':'')
+  c.innerHTML=syntax(s.slice(indent))||' '
+  l.append(el('i',n),c);$('source').append(l)
+ })
+ const box=$('source'),line=box.querySelector('.key')
+ box.scrollTop=0;box.scrollTop=line.getBoundingClientRect().top-box.getBoundingClientRect().top-(box.clientHeight-line.clientHeight)/2
+ $('which').textContent='先看第 '+hot+' 行';$('explain').textContent=desc
+ $('more').textContent=step===cur.steps.length-1?'用数据验证 →':'下一段 →'
+ $('less').disabled=!step
+}
+function resetClock(){
+ clearInterval(clock);clock=null;left=timeLeft;$('timer').textContent='01:00';$('start').textContent='开始计时'
+}
+function tick(){
+ left=Math.max(0,Math.ceil((deadline-Date.now())/1000))
+ $('timer').textContent=left===60?'01:00':'00:'+String(left).padStart(2,'0')
+ if(!left){clearInterval(clock);clock=null;$('start').textContent='再练一次'}
+}
+$('start').onclick=()=>{
+ if(clock){clearInterval(clock);clock=null;$('start').textContent='继续';return}
+ if(!left)resetClock()
+ deadline=Date.now()+left*1000;clock=setInterval(tick,180);$('start').textContent='暂停';tick()
+}
+$('reset').onclick=resetClock
+$('draft').oninput=()=>{drafts[cur.id]=$('draft').value}
+$('mark').onclick=()=>{if(done.has(cur.id))done.delete(cur.id);else done.add(cur.id);if(remember)try{localStorage.setItem(progressKey,JSON.stringify([...done]))}catch{remember=false}nav()}
+$('jump').onchange=e=>location.hash=route(e.target.value,pane==='speak'?'speak':'answer')
+$('less').onclick=()=>{if(step)location.hash=route(cur.id,'code',step-1)}
+$('more').onclick=()=>location.hash=step+1<cur.steps.length?route(cur.id,'code',step+1):route(cur.id,'data')
+function fillQ(){
+ const q=cur
+ const [chapter,point]=q.lesson.split('/')
+ $('title').textContent=q.q
+ if(idx<2){const first=q.q.indexOf('，')+1;$('title').replaceChildren(q.q.slice(0,first),el('br',''),q.q.slice(first))}
+ $('saveText').textContent=remember?'草稿只留在本页，仅保存已练标记。':'本次练习只在当前页面保留。'
+ spotCheck(q)
+ $('eyebrow').textContent=num(idx)+'　'+labelFor(q)
+ $('board').href=$('resumePage').href=board+'#'+chapter
+ $('play').href='../'+(q.film==='../videos/csm.mp4'?'../videos/csm.mp4':q.film);$('pic').src='../'+q.img;$('pic').alt=q.label+'项目画面'
+ $('classLink').href=$('deeper').href=engine+'#'+q.lesson
+ $('classLink').textContent='精读第 '+point+' 步 →'
+ $('tryLink').href='../'+q.live;$('reveal').href=route(q.id)
+ $('draft').value=drafts[q.id]||''
+ $('speech').replaceChildren()
+ const pieces=q.answer.split(/(?<=。)/).filter(Boolean)
+ let middle=1
+ for(let i=2;i<pieces.length;i++)if(Math.abs(pieces.slice(0,i).join('').length-q.answer.length/2)<Math.abs(pieces.slice(0,middle).join('').length-q.answer.length/2))middle=i
+ for(const part of [pieces.slice(0,middle),pieces.slice(middle)]){
+  if(!part.length)continue
+  const p=el('p','');p.innerHTML=escape(part.join('')).replace(/(\d+(?:\.\d+)?(?:%|°| ms| 毫秒| MiB))/g,'<strong>$1</strong>');$('speech').append(p)
+ }
+ $('trap').textContent=q.trap
+ $('related').replaceChildren(newLink('逐段看实现 →',route(q.id,'code')),newLink(idx===0?'点灯表看分支 →':idx===1?'对照两张显卡 →':'用数据验证 →',route(q.id,'data')),newLink('练 '+q.follow.length+' 道追问 →',route(q.id,'ask')))
+ $('follow').replaceChildren()
+ for(const [i,[question,ans]] of q.follow.entries()){
+  const entry=el('details','');entry.append(el('summary',num(i)+'　'+question),el('p',ans));$('follow').append(entry)
+ }
+ $('check').replaceChildren()
+ flags[q.id]??=[]
+ for(const [i,text] of q.check.entries()){
+  const label=el('label',''),box=document.createElement('input')
+  box.type='checkbox';box.checked=!!flags[q.id][i];box.onchange=()=>{flags[q.id][i]=box.checked}
+  label.append(box,el('span',text));$('check').append(label)
+ }
+}
+function draw(){
+ let [id,p,n]=location.hash.slice(1).split('/')
+ const newQ=qs.find(q=>q.id===id)||qs[0],changed=cur!==newQ
+ const prior=pane
+ pane=Object.hasOwn(tabs,p)?p:'answer'
+ cur=newQ;idx=qs.indexOf(cur)
+ if(changed||prior!==pane)resetClock()
+ step=Number.isInteger(+n)&&n>=1&&n<=cur.steps.length?+n-1:0
+ document.title=cur.label+' · 渲染开发面试'
+ if(changed)fillQ()
+ if(pane==='speak'){for(const d of $('follow').children)d.open=false;spotCheck(cur)}
+ nav()
+ $('modes').replaceChildren()
+ for(const [k,title] of Object.entries(tabs)){
+  const a=newLink(title,route(cur.id,k))
+  $(k).hidden=k!==pane
+  if(pane===k)a.setAttribute('aria-current','page')
+  $('modes').append(a)
+ }
+ if(pane==='code')showStep()
+ if(pane==='data')mountLab(cur.id)
+ if(changed||pane!==prior)scrollTo(0,0)
+ else if(pane==='code'&&$('stepTitle').getBoundingClientRect().top<0)$('modes').scrollIntoView({block:'start'})
+}
+addEventListener('hashchange',draw);draw()
+</script>
+<script>
+(()=>{
+const {page,files}={"page":"i","files":{"r":"阅读器.html","s":"实现精读.html","i":"项目面试.html","b":"../notes/选型.html","a":"进阶课.html","m":"项目架构.html"}}, $=id=>document.getElementById(id);
+const names={r:'原课',s:'精读',i:'面试题',m:'架构',b:'技术详解',a:'进阶课'};
+const urlOf=(k)=>new URL((page==='b'?'../1vscode-lite/':'')+files[k],location.href);
+const clean=s=>{try{return decodeURIComponent(s||'')}catch{return ''}};
+const hash=()=>clean(location.hash.slice(1))||{m:'island',b:'first',i:'lights-cost',s:'first/1',a:'lights',r:'Chapter02/main.cpp/6'}[page];
+const par=new URLSearchParams(location.search),path=/^[\w.-]+(?:\/[\w.-]+){0,3}$/,chapter=/^[\w.-]+\/[\w.-]+\/\d+$/;
+let orig=par.get('from')||clean(location.search.slice(1));
+if(!chapter.test(orig))orig='';
+const stack=(par.get('via')||'').slice(0,960).split('~').map(s=>s.split('!')).filter(([p,h])=>Object.hasOwn(names,p)&&path.test(h||'')).slice(-8);
+const prev=stack.at(-1);
+function route(k,h,trail){
+ const url=urlOf(k),from=page==='r'?hash():orig;
+ if(k!=='r'&&chapter.test(from))url.searchParams.set('from',from);
+ if(trail.length)url.searchParams.set('via',trail.slice(-8).map(t=>t.join('!')).join('~'));
+ url.hash=h;
+ return url.href
+}
+function forward(k,h){
+ const trail=stack.slice(),here=hash();
+ if(prev&&prev[0]===k&&prev[1]===h)return route(k,h,trail.slice(0,-1));
+ if(path.test(here))trail.push([page,here]);
+ return route(k,h,trail)
+}
+function topic(){
+ const [id,n]=hash().split('/');
+ if(page==='r'){
+  if(/^(Chapter04|Chapter25|reel)$/i.test(id))return ['orbit','orbit/1','orbit-march'];
+  if(id==='Chapter07')return ['gate','csm/1','csm-stability'];
+  if(id==='Chapter08')return ['market','lights/1','lights-cost'];
+  if(id==='Chapter17')return ['island','graph/7','graph-gpu'];
+  if(id==='Chapter18')return ['island','defer/8','first-deferred'];
+  if(id==='Chapter24')return ['island','base/1','first-graph'];
+  if(id==='Chapter03')return ['island','base/4','first-motion'];
+  return ['island','first/1','first-graph']
+ }
+ if(page==='m')return [id];
+ if(page==='a')return [{lights:'market',csm:'gate',ray:'orbit',ao:'island',ai:'island'}[id]||'island'];
+ const root=/^(lights|lights-)/.test(id)?'market':/^(csm|csm-)/.test(id)?'gate':/^(orbit|orbit-)/.test(id)?'orbit':'island';
+ let point='';
+ if(page==='i')point=({'lights-project':'list','lights-overflow':'list','lights-cost':'shade','csm-stability':'maps','csm-pcf':'pcf','first-graph':'frame','graph-gpu':'surface','first-deferred':'light','first-oct':'surface','first-motion':'output','first-mlp':'output','orbit-march':'trace','orbit-threshold':'surface','orbit-pyramid':'glow','orbit-bench':'merge'})[id];
+ if(page==='s'){
+  const paths={first:'frame frame frame frame surface bloom output',base:'frame output surface frame sun sun sun sun bloom',defer:'surface surface light light light light light light',graph:'frame frame frame frame surface surface surface surface surface',orbit:'trace glow glow merge',lights:'list street shade shade',csm:'maps pre blend pcf'};
+  point=paths[id]?.split(' ')[+n-1]||({ao:'light',tsr:'output'})[id]
+ }
+ return [root,point]
+}
+const back=$(({m:'backlink',i:'back',s:'return',a:'trailBack',b:'last',r:'trailBack'})[page]);
+function sync(){
+ const [root,point,q]=topic();
+ if(page==='r'){
+  $('deepOpen').href=forward('s',point);$('interviewLink').href=forward('i',q);
+  if($('contextJump')){
+   $('contextJump').hidden=!hash().startsWith('Chapter04/Sphere.cpp/');
+   $('contextJump').href=forward('m','orbit')
+  }
+ }
+ if($('mapLink')){
+  $('mapLink').href=forward('m',root);
+  if($('where')){
+   $('where').hidden=!point;
+   if(point){
+    $('where').textContent={"island/frame":"风车岛实时渲染器 · 安排一帧","island/sun":"风车岛实时渲染器 · 从太阳看","island/surface":"风车岛实时渲染器 · 从相机看","island/light":"风车岛实时渲染器 · 计算光照","island/bloom":"风车岛实时渲染器 · 处理亮部","island/output":"风车岛实时渲染器 · 重建与显示","market/scene":"灯市的千灯光照 · 准备场景","market/list":"灯市的千灯光照 · 给灯分块","market/street":"灯市的千灯光照 · 画街道表面","market/shade":"灯市的千灯光照 · 按块查灯","market/finish":"灯市的千灯光照 · 合成街景","gate/view":"山门的级联阴影 · 确定观察范围","gate/maps":"山门的级联阴影 · 从太阳画三层","gate/pre":"山门的级联阴影 · 从相机预绘","gate/pcf":"山门的级联阴影 · 选层与过滤","gate/blend":"山门的级联阴影 · 混合接缝","orbit/trace":"星仪光环与泛光 · 沿视线求交","orbit/surface":"星仪光环与泛光 · 计算表面颜色","orbit/glow":"星仪光环与泛光 · 扩散亮部","orbit/merge":"星仪光环与泛光 · 叠回原图"}[root+'/'+point]+' ↗';
+    $('where').href=forward('m',root+'/'+point)
+   }
+  }
+ }
+ if(prev){
+  back.hidden=false;back.textContent='← 回到'+(prev[0]==='m'&&prev[1].includes('/')?'刚才的模块':names[prev[0]]);
+  back.href=route(prev[0],prev[1],stack.slice(0,-1));
+  back.title='回到'+names[prev[0]]+' · '+prev[1];
+  document.body.classList.add('hasBack')
+ }else if(page==='m'&&orig){
+  back.href=route('r',orig,[]);back.textContent='← 回到原课'
+ }
+ if(page==='m'&&orig)$('logo').href=route('r',orig,[]);
+ if(page==='a'){
+  const id=hash().split('/')[0];
+  const target={lights:['lights/4','lights-cost'],csm:['csm/1','csm-stability'],ao:['ao/1','first-deferred'],ai:['tsr/6','first-mlp'],pixel:['base/1','first-graph'],ray:['orbit/1','orbit-march'],ink:['ink/1','first-deferred']}[id];
+  if(target){$('deepLink').href=forward('s',target[0]);$('interviewLink').href=forward('i',target[1]);$('interviewLink').textContent='面试练习'}
+ }
+}
+function update(e){
+ const a=e.target.closest('a[href]');
+ if(!a||a.hasAttribute('download')||a===back||a.target==='_blank')return;
+ const u=new URL(a.href),k=Object.keys(files).find(k=>urlOf(k).pathname===u.pathname);
+ if(!k||k===page||u.protocol!==location.protocol||u.host!==location.host)return;
+ const h=clean(u.hash.slice(1))||(k==='r'&&(orig||'Chapter02/main.cpp/6'));
+ if(!h||!path.test(h))return;
+ a.href=forward(k,h)
+}
+document.addEventListener('click',update,true);
+document.addEventListener('auxclick',update,true);
+document.addEventListener('contextmenu',update,true);
+addEventListener('hashchange',sync);
+addEventListener('pageshow',sync);
+if(page==='r')window.updateArchitecture=sync;
+sync()
+})();
+
+</script><a style="position:fixed;z-index:80;bottom:8px;right:9px;display:inline-flex;padding:5px 10px;border-radius:4px;background:#faf9f6f2;box-shadow:0 0 0 1px #0002;color:#643522;font:13px/1.5 system-ui;text-decoration:none" href="../index.html" title="回到学习首页">↖ 自习室</a></body></html>

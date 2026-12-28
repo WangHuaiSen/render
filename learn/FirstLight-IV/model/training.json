@@ -1,0 +1,168 @@
+{
+  "train": 576000,
+  "validation": 144000,
+  "curve": [
+    {
+      "epoch": 1,
+      "validation": 8.462157249450684
+    },
+    {
+      "epoch": 2,
+      "validation": 8.286969184875488
+    },
+    {
+      "epoch": 3,
+      "validation": 8.244017601013184
+    },
+    {
+      "epoch": 4,
+      "validation": 8.260804176330566
+    },
+    {
+      "epoch": 5,
+      "validation": 8.221158981323242
+    },
+    {
+      "epoch": 6,
+      "validation": 8.280532836914062
+    },
+    {
+      "epoch": 7,
+      "validation": 8.221659660339355
+    },
+    {
+      "epoch": 8,
+      "validation": 8.234031677246094
+    },
+    {
+      "epoch": 9,
+      "validation": 8.274066925048828
+    },
+    {
+      "epoch": 10,
+      "validation": 8.231006622314453
+    },
+    {
+      "epoch": 11,
+      "validation": 8.25699520111084
+    },
+    {
+      "epoch": 12,
+      "validation": 8.20278549194336
+    },
+    {
+      "epoch": 13,
+      "validation": 8.211238861083984
+    },
+    {
+      "epoch": 14,
+      "validation": 8.19642162322998
+    },
+    {
+      "epoch": 15,
+      "validation": 8.204010009765625
+    },
+    {
+      "epoch": 16,
+      "validation": 8.20426082611084
+    },
+    {
+      "epoch": 17,
+      "validation": 8.206683158874512
+    },
+    {
+      "epoch": 18,
+      "validation": 8.220267295837402
+    },
+    {
+      "epoch": 19,
+      "validation": 8.19762897491455
+    },
+    {
+      "epoch": 20,
+      "validation": 8.208952903747559
+    },
+    {
+      "epoch": 21,
+      "validation": 8.229865074157715
+    },
+    {
+      "epoch": 22,
+      "validation": 8.213910102844238
+    },
+    {
+      "epoch": 23,
+      "validation": 8.202868461608887
+    },
+    {
+      "epoch": 24,
+      "validation": 8.208147048950195
+    },
+    {
+      "epoch": 25,
+      "validation": 8.192582130432129
+    },
+    {
+      "epoch": 26,
+      "validation": 8.196038246154785
+    },
+    {
+      "epoch": 27,
+      "validation": 8.184786796569824
+    },
+    {
+      "epoch": 28,
+      "validation": 8.207833290100098
+    },
+    {
+      "epoch": 29,
+      "validation": 8.193164825439453
+    },
+    {
+      "epoch": 30,
+      "validation": 8.186104774475098
+    },
+    {
+      "epoch": 31,
+      "validation": 8.2125825881958
+    },
+    {
+      "epoch": 32,
+      "validation": 8.19821834564209
+    },
+    {
+      "epoch": 33,
+      "validation": 8.204858779907227
+    },
+    {
+      "epoch": 34,
+      "validation": 8.194522857666016
+    },
+    {
+      "epoch": 35,
+      "validation": 8.183695793151855
+    },
+    {
+      "epoch": 36,
+      "validation": 8.194779396057129
+    },
+    {
+      "epoch": 37,
+      "validation": 8.18734073638916
+    },
+    {
+      "epoch": 38,
+      "validation": 8.179811477661133
+    },
+    {
+      "epoch": 39,
+      "validation": 8.181635856628418
+    },
+    {
+      "epoch": 40,
+      "validation": 8.188518524169922
+    }
+  ],
+  "before": 10.86599349975586,
+  "after": 8.179811477661133
+}

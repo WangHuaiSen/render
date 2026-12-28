@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>一帧入门 · 旧颜色还能用吗？</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f3;color:#153537;font:16px/1.75 "Microsoft YaHei UI","Microsoft YaHei",sans-serif}header{background:#fff;border-bottom:1px solid #d5e0da}main,header div{width:min(92%,1160px);margin:auto}header div,footer,.row{display:flex;gap:12px 22px;align-items:center;flex-wrap:wrap}header div{min-height:68px;font-size:14px}header strong{font-size:18px}.right{margin-left:auto}button,a{font:inherit;color:#076553;text-decoration:none;cursor:pointer}button{background:white;border:1px solid #b9cfc5;border-radius:5px;padding:7px 15px}button[aria-pressed=true],.main{background:#0a6455;color:#fff;border-color:#0a6455}button:disabled{opacity:.48;cursor:default}button:hover:not(:disabled){border-color:#a7542a}a:hover{color:#a7542a}h1,h2,p{margin:0}h1{text-wrap:balance;font-size:clamp(23px,3vw,35px);line-height:1.4}h2{font-size:21px}small{color:#925126;letter-spacing:.07em;font-weight:600}section{padding:28px 0 20px}section p{margin:8px 0 0;color:#415d61}.row{gap:8px 14px}
+#opts{background:white;border:1px solid #d7e2de;border-radius:9px;padding:14px 24px;display:grid;grid-template-columns:1fr 1.2fr;gap:30px;align-items:center}#opts p{font-size:15px;margin-bottom:8px}#opts .row{gap:10px}.axis{height:83px;position:relative;font-size:14px;color:#425d60;margin:0 21px}.axis:before{content:'';height:2px;position:absolute;top:39px;left:0;right:0;background:#d1dfda}.zone{position:absolute;left:22.5%;width:55%;top:34px;height:12px;border-radius:4px;background:#b0dfce}.axis span,.axis strong{position:absolute;top:48px;transform:translateX(-50%);white-space:nowrap}.axis span:before{content:'';width:1px;height:11px;background:#406759;position:absolute;left:50%;bottom:27px}.axis strong{top:0;color:#9f4c22}.axis strong:after{content:'';position:absolute;top:33px;left:calc(50% - 6px);width:12px;height:12px;border-radius:50%;background:#b86527;border:1px solid white}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:20px 0}nav button{background:transparent;border:none;border-bottom:3px solid #d6e3de;border-radius:0;text-align:left;color:#526c69;font-size:15px;padding:8px 0}nav button[aria-current]{font-weight:700;border-color:#00735c;color:#076754}nav button span{margin-right:10px;font:14px Consolas;color:#936137}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:4%;align-items:start}.editor{border-radius:9px;overflow:hidden;background:#10242b;color:#e6f0ee}.editor .row{font:14px Consolas,"Microsoft YaHei",monospace;border-bottom:1px solid #365456;padding:12px 16px}.editor a{color:#abe5d2}#lines{padding:15px 0;min-height:196px}.line{display:flex;gap:16px;padding:4px 12px 4px 0;font:15px/1.65 Consolas,"Microsoft YaHei",monospace;border-left:3px solid transparent}.line i{color:#94b5b6;text-align:right;flex:0 0 2.6em;font-style:normal}.line code{font:inherit;overflow-wrap:anywhere;white-space:pre-wrap}.line.pick{border-color:#f9bc6b;background:#3a4139;color:#ffdbac}.line.pick i{color:#ffcb8c}
+#reason{margin:9px 0 10px}output{display:block;background:#e3f1ea;border-radius:5px;padding:11px 15px;color:#055746;font-weight:600;overflow-wrap:anywhere}#hand{margin:11px 0 13px;color:#496665;font-size:15px}.pager{font-size:15px}.muted{color:#51706a;font-size:14px;margin-top:13px}details{border-top:1px solid #cfddd8;padding:13px 0;margin-top:24px}summary{cursor:pointer;color:#006552}details p{font-size:15px;margin:8px 0}footer{border-top:1px solid #cfddd8;font-size:14px;padding:16px 0 30px}
+@media(max-width:830px){#opts{grid-template-columns:1fr;gap:8px;padding:13px 16px}.grid{grid-template-columns:1fr;gap:14px}#lines{min-height:100px}nav{margin:10px 0 15px}section{padding:18px 0 15px}.axis{height:70px;font-size:13px}.line{font-size:14px}header div{gap:9px;font-size:13px}h2{font-size:19px}nav button span{display:none}nav button{text-align:center;font-size:14px}nav{gap:4px}#opts button{font-size:14px}.line{gap:9px}.line i{flex-basis:2em}header strong{font-size:15px}.muted{margin-top:6px}footer{gap:10px 16px}}@media(max-width:470px){header div a:last-child{display:none}.axis{margin:0 10px}.line{font-size:13px}#opts button{padding:5px 11px}nav button{font-size:13px}header div{min-height:54px}.editor .row{padding:9px 12px}#lines{padding:9px 0}body{font-size:15px}}
+</style></head>
+<body><header><div><strong>一帧入门</strong><a class="right" id="back" href="../实现精读.html#tsr/5">← 回到实现精读</a><a href="frame.cpp" download>下载 C++ 源码 ↓</a></div></header>
+<main>
+<section><small>时序重建　/　只算一个像素</small>
+<h1>叶片移开了，旧颜色还能用吗？</h1>
+<p>这次看见的是墙。把墙上的点投回旧画面，预计深度是 10。如果旧图上这个位置的深度差得太多，看到的可能是叶片。</p></section>
+<div id="opts"><div><p>只换旧图里读到的深度 <b>saved</b></p><div class="row"><button id="a" aria-pressed="true">A　10.05</button><button id="b" aria-pressed="false">B　10.12</button></div></div>
+<div class="axis" role="img" id="axis"><div class="zone"></div><span style="left:22.5%">9.89</span><span style="left:50%">预计 10</span><span style="left:77.5%">10.11</span><strong id="marker"></strong></div></div>
+<nav aria-label="分步计算"></nav>
+<div class="grid">
+<div><div class="editor"><div class="row"><span id="filename"></span><a class="right" id="raw" href="frame.cpp" download>源码 ↓</a></div>
+<div id="lines"></div></div><p class="muted">黄色行是这一步的关键。网页按同一公式演算，实际的 C++ 程序会连续运行 A 和 B。</p></div>
+<div aria-live="polite"><h2 id="name"></h2><p id="reason"></p><output id="value"></output><p id="hand"></p>
+<div class="row pager"><button id="prev">← 上一步</button><button id="next" class="right main">下一步 →</button></div></div></div>
+<details><summary>在 VS Code 里跑一遍，再对照真实着色器</summary>
+<p>打开「一帧入门」文件夹，在 frame.cpp 第 21 行设断点，按 F5。第一次停住时看 saved、accept、history、color，再按 F5 看第二次的值。<a href="README.md" download>运行说明 ↓</a></p>
+<p>这里只有一个亮度通道。为了单独研究深度，假设画面没有切镜、坐标在屏幕内、像素属于物体，旧颜色已经过限制。模型给出的两个数也先固定下来。真实工程还会检查其他条件，用当前画面的邻居限制旧颜色。</p></details>
+<footer><strong>对照 Temporal.hlsl</strong><a id="five" href="../实现精读.html#tsr/5">第 56–60 行 · 深度判断 →</a><a id="seven" href="../实现精读.html#tsr/7">第 83–87 行 · 融合颜色 →</a><a id="tune" href="../实现精读.html#tsr/5/lab">自由调参数 →</a></footer></main>
+<script>
+const src=["#include <algorithm>","#include <cmath>","#include <cstdio>","","void resolve(float saved)","{","    const float expected = 10.0f;","    const float tol = std::max(0.02f, 0.011f * expected);","    const float dz = std::abs(saved - expected) / tol;","    const bool accept = dz < 1.0f;","","    const float suggested = 0.8f;","    const float history = accept ? std::clamp(suggested, 0.0f, 0.92f) : 0.0f;","    const float gain = std::clamp(0.2f, -0.2f, 0.9f);","","    // 即使丢弃旧颜色，当前帧的细节仍然保留。","    const float now = 100.0f, old = 120.0f, detail = 5.0f;","    const float mixed = now + history * (old - now);","    const float color = std::clamp(mixed + gain * detail, 0.0f, 255.0f);","","    std::printf(\"saved=%.2f  dz=%.3f  accept=%d  history=%.2f  color=%.1f\\n\",","                saved, dz, accept, history, color);","}","","int main()","{","    resolve(10.05f);","    resolve(10.12f);","}"], $=id=>document.getElementById(id)
+const parent='../实现精读.html'+location.search
+if(/^#[a-z]+\/\d+(\/(lab|quiz|proof))?$/.test(location.hash))$('back').href=parent+location.hash
+for(const [id,path] of [['five','5'],['seven','7'],['tune','5/lab']])$(id).href=parent+'#tsr/'+path
+let stage=0, second=false
+const keys=['算容差','比深度','选权重','算亮度'],ranges=[[7,8,8],[8,10,10],[12,14,13],[17,19,19]]
+for(const [i,key] of keys.entries()){
+ const b=document.createElement('button'), n=document.createElement('span')
+ n.textContent='0'+(i+1);b.append(n,key);b.onclick=()=>{stage=i;show()};document.querySelector('nav').append(b)
+}
+function show(){
+ const saved=second?10.12:10.05, expected=10, tol=Math.max(.02,.011*expected), diff=Math.abs(saved-expected), dz=diff/tol
+ const accept=dz<1, history=accept?Math.min(.92,Math.max(0,.8)):0, mixed=100+history*(120-100), color=Math.max(0,Math.min(255,mixed+.2*5))
+ const steps=[
+ ['可以容许多大的深度差？','重新投影会有小误差。用预计深度的 1.1% 作容差，离得很近时也至少留 0.02。','tol = max(0.02, 10 × 0.011) = '+tol.toFixed(2),'绿色段标出容许范围。下一步用旧图的读数判断有没有落在里面。刚好碰到边界也会被拒绝。'],
+ ['旧图里可能是同一面墙吗？','把深度差除以容差。结果小于 1，才让旧颜色参与后面的计算。','dz = '+diff.toFixed(2)+' ÷ 0.11 ≈ '+dz.toFixed(3)+'　'+(accept?'通过':'拒绝'),accept?'accept 为真。还要决定用多少旧颜色。':'accept 为假。即使模型建议混入旧颜色，程序也要拒绝。'],
+ ['模型建议用八成，能照做吗？','suggested 是模型的建议。通过检查后，程序把它限制在 0 到 0.92 之间。检查失败就直接取 0。','history = '+history.toFixed(2)+'　旧颜色占 '+Math.round(history*100)+'%',accept?'用八成旧颜色和两成当前颜色。gain 另外控制补多少细节。':'旧颜色占比归零。下一步仍会补回当前画面的细节。'],
+ ['最后显示多亮？','当前亮度是 100，旧亮度是 120。先加上两者差值的 '+Math.round(history*100)+'%，再补一点当前细节，0.2 × 5 = 1。','100 + '+history.toFixed(1)+' × (120 − 100) + 1 = '+color,accept?'旧颜色让结果增加了 16。换成 B，看看这 16 去了哪里。':'旧颜色的贡献变为 0。多出的 1 来自当前细节，换成 A 对照一下。']
+ ]
+ $('a').setAttribute('aria-pressed',String(!second));$('b').setAttribute('aria-pressed',String(second))
+ $('marker').textContent='旧图 '+saved.toFixed(2);$('marker').style.left=((saved-9.8)/.4*100)+'%'
+ $('axis').setAttribute('aria-label','容许范围在 9.89 与 10.11 之间，当前读到 '+saved)
+ Array.from(document.querySelectorAll('nav button')).forEach((b,i)=>{if(i===stage)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')})
+ const [a,b,n]=ranges[stage]
+ $('filename').textContent='frame.cpp　'+a+'–'+b+' 行'
+ $('lines').replaceChildren()
+ for(let j=a;j<=b;j++){
+  const line=document.createElement('div'),number=document.createElement('i'),code=document.createElement('code')
+  line.className='line'+(j===n?' pick':'');number.textContent=j;code.textContent=src[j-1].trim();line.append(number,code);$('lines').append(line)
+ }
+ ;['name','reason','value','hand'].forEach((k,i)=>$(k).textContent=steps[stage][i])
+ $('prev').disabled=!stage
+ $('next').textContent=stage===3?'换成 '+(second?'A':'B')+' 对照':'下一步 →'
+}
+$('prev').onclick=()=>{if(stage)stage--;show()}
+$('next').onclick=()=>{if(stage<3)stage++;else second=!second;show()}
+$('a').onclick=()=>{second=false;show()};$('b').onclick=()=>{second=true;show()}
+show()
+</script></body></html>

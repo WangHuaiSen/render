@@ -1,0 +1,1135 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>进阶课 · FortuneRenderer</title>
+<style>*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:dark;--bg:#0b1419;--panel:#142229;--ink:#ecf0ed;--dim:#a3b8bb;--line:#283a42;--mint:#9be1cc;--gold:#fcce90;--red:#f6a39e}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.72 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+.wrap{width:min(93%,1650px);margin:auto}
+header{border-bottom:1px solid var(--line)}header .wrap{height:68px}
+.between,.brand,.headlinks,.footlinks,.tabs,.scrub,.modes,.srcButtons,.numbers{display:flex;align-items:center;gap:14px}
+.between{justify-content:space-between}
+.brand{font-weight:600;letter-spacing:-.45px;font-size:19px;gap:9px}
+.brand span{color:var(--dim);border-left:1px solid #38505b;margin-left:9px;padding-left:18px;font-size:14px;font-weight:400}
+a,button,select{font:inherit;color:inherit;cursor:pointer}button,a{background:none;border:0;text-decoration:none;padding:0}
+a:hover,button:hover,button.active{color:var(--mint)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.headlinks,.footlinks{font-size:14px;color:var(--dim);gap:23px;flex-wrap:wrap}
+.headlinks a:first-child{color:var(--mint)}
+nav{display:flex;gap:8px;overflow:auto;padding:24px 0 0;scrollbar-width:thin}
+nav a{display:block;flex:none;color:var(--dim);font-size:14px;border-radius:6px;padding:6px 13px}
+nav a:first-child{margin-left:0}nav a.active{background:#203c3a;color:var(--mint)}
+.heading{margin:22px 0 20px}h1,h2,h3,p{margin:0}
+h1{font:500 clamp(26px,2.5vw,40px)/1.3 "Songti SC",SimSun,serif;letter-spacing:1px}
+h2{font-size:22px;line-height:1.4;font-weight:500}h3{font-size:18px;font-weight:500}
+p{color:#c4d3d4;margin-bottom:14px;overflow-wrap:anywhere}
+#bridge,.text,.pane a,#srcBody a,.othertext a{color:var(--mint);font-size:14px}
+#bridge{flex:none}article{display:grid;grid-template-columns:minmax(0,1fr) clamp(355px,29vw,448px);gap:clamp(24px,2.7vw,52px);align-items:start}
+.stage{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#060e12;isolation:isolate}
+.stage img,.stage video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stage:fullscreen{aspect-ratio:auto}#flag,#full{position:absolute;top:14px;color:#f6f4ea;background:#0a131bd9;border:1px solid #e5efe630;border-radius:6px}
+#flag{left:15px;font-size:13px;padding:4px 11px}#full{right:15px;width:34px;height:33px;font:23px/1 Arial}
+.modes{gap:7px;margin:16px 0 13px;flex-wrap:wrap}
+.modes button,.outline,.warn,.srcButtons button{border:1px solid #344950;border-radius:6px;padding:6px 14px;color:#c3d0d0;font-size:14px}
+.modes .active{border-color:#93cfbd;color:var(--mint);background:#162f31}
+.scrub,.hint,.mini,footer,#notice,#diagnosis{font-size:13px;color:var(--dim)}
+.scrub input{min-width:0;flex:1;accent-color:var(--mint);cursor:pointer}.scrub output{font:14px Consolas,monospace;width:52px;text-align:center}
+#caption{margin:10px 0 0}#error{color:var(--red);margin:8px 0 0}
+.tabs{border-bottom:1px solid var(--line);gap:22px;margin:0 0 17px}
+.tabs button{font-size:15px;color:var(--dim);border-bottom:2px solid transparent;white-space:nowrap;padding:0 0 9px}
+.tabs button.active{color:var(--mint);border-color:var(--mint)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:11px}
+label{font-size:13px;color:var(--dim)}
+select{display:block;background:var(--panel);padding:8px 11px;width:100%;margin-top:5px;color:var(--ink);border:1px solid #32464f;border-radius:6px;font-size:15px}
+.numbers{justify-content:space-between;margin:19px 0;padding:15px 0;border-block:1px solid var(--line)}
+.numbers div{color:var(--dim);font-size:13px}
+.numbers b{display:block;color:var(--ink);font:500 21px/1.5 Consolas,monospace;margin-top:2px}
+#over{color:var(--gold)}
+.call{margin:0 0 19px}.call small,#perfTag{font-size:13px;color:var(--dim)}
+.call h2{font:500 clamp(21px,1.8vw,28px)/1.6 Consolas,"Microsoft YaHei",sans-serif;color:var(--gold)}
+.primary{width:100%;padding:9px;border-radius:6px;background:var(--mint);color:#10232a;font-weight:600;font-size:14px}.primary:hover{background:#b8f2e0;color:var(--bg)}
+.warn{color:var(--red);border-color:#854d4a}.warn.active{color:#151d1b;background:var(--red)}
+.compact{margin:14px 0}
+details{border-top:1px solid var(--line);padding:11px 0;margin-top:4px}
+summary{cursor:pointer;color:var(--gold);font-size:14px}
+details p, #ask p{font-size:14px;margin:9px 0 10px}
+#ask .text{margin:0 0 11px}
+#chapters button,.step{display:flex;align-items:baseline;text-align:left;width:100%;gap:12px;padding:9px 3px;border-bottom:1px solid var(--line);font-size:14px}
+#chapters button:first-child{border-top:1px solid var(--line)}
+#chapters span,.step span{font:13px/1.5 Consolas,monospace;color:var(--gold);flex:none}
+#chapters button:after,.step:after{content:"↗";margin-left:auto;color:var(--dim)}
+#read .footlinks,.othertext .footlinks{margin:16px 0}
+#perfTag{margin:5px 0 17px}
+.unit{margin:11px 0 16px}.unit .between,.dataRow{font-size:14px}.unit b,.dataRow b{font:16px Consolas,monospace;color:var(--gold)}
+.bar{margin-top:8px;background:var(--line);height:6px;border-radius:3px;overflow:hidden}.bar i{height:100%;display:block;background:#91a8ae}.unit:nth-child(2) i{background:var(--mint)}
+.dataRow{display:flex;gap:10px;justify-content:space-between;align-items:center;color:var(--dim);margin:6px 0}.dataRow b{color:var(--ink);font-size:14px}
+#notice{margin-bottom:5px}#export{display:block;margin:0 0 12px}
+footer{border-top:1px solid var(--line);padding:16px 0 30px;margin-top:29px}
+footer .footlinks{font-size:13px}
+dialog{border:1px solid #40575f;color:var(--ink);background:#101c22;border-radius:14px;padding:23px 27px;width:min(860px,94%);max-height:92dvh;scrollbar-width:thin}
+dialog::backdrop{background:#020708c9}
+dialog [data-close]{font-size:25px;color:var(--dim);width:32px}
+.srcButtons{gap:9px;margin:10px 0 18px}.srcButtons button{height:39px}.srcButtons select{margin:0;min-width:0}
+pre{background:#081116;overflow-x:auto;margin:11px 0 17px;padding:15px 16px;border-radius:7px;white-space:pre;line-height:1.8;font:14px/1.8 Consolas,monospace;color:#ebddbd}
+pre span{user-select:none;color:#749398;font-size:13px}
+#srcBody p{font-size:15px}#srcBody p b,.othertext b{color:var(--mint);font-weight:500;margin-right:12px}
+.scroll{overflow:auto}table{border-collapse:collapse;font-size:14px;width:100%;white-space:nowrap}td,th{padding:8px 9px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}th{color:var(--gold);font-weight:500}td:first-child,th:first-child{text-align:left}tbody tr{cursor:pointer}tbody tr:hover{background:#22383e}
+#table p{font-size:14px;margin:9px 0}
+#other .explain{margin:15px 0}.step{display:block;padding:11px 1px}.step span{margin-right:12px}.step small{display:block;font-size:13px;color:var(--dim);margin:3px 0 0 30px}.step:after{content:none}.step:hover{color:var(--mint)}
+.othertext h3{margin-top:14px}.othertext p{margin:10px 0 15px}
+@media(max-width:1040px){.wrap{width:94%}.tabs{gap:15px}nav{gap:2px}nav a{padding:6px 10px}}
+@media(max-width:900px){article{grid-template-columns:1fr;gap:14px}.heading{margin-top:16px}.view{max-width:100%;min-width:0}.wrap{width:92%}nav{padding-top:16px}.wide{display:none}.tabs{justify-content:space-between}.heading a{display:none}.numbers{justify-content:space-around}.call{margin:8px 0}.pane{padding-top:0}}
+@media(max-width:540px){header .wrap{height:58px}.brand{font-size:15px;gap:6px}.brand span{font-size:12px;padding-left:8px;margin-left:1px}.brand svg{width:21px}.headlinks,.footlinks{font-size:12px;gap:12px}h1{font-size:24px;letter-spacing:0}.modes{gap:6px;margin:12px 0}.modes button{font-size:12px;padding:6px 9px}nav a{font-size:13px}.heading{margin:14px 0 16px}.scrub{gap:8px}#flag{left:9px;top:9px;font-size:11px}#full{top:9px;right:9px}.tabs button{font-size:14px}body{font-size:14px}footer.between{flex-wrap:wrap}.numbers div{font-size:12px}dialog{padding:15px}h2{font-size:19px}}
+
+
+#seeFilm{margin-left:auto;color:var(--gold);border-color:transparent;padding-inline:0}
+#movie{width:min(1200px,94vw);padding:13px 19px 19px}
+#movie video{display:block;width:100%;aspect-ratio:16/9;max-height:75vh;margin-top:9px}
+#movie h2{font-size:17px}
+@media(max-width:540px){.modes{gap:4px}.modes button{font-size:12px;padding-inline:6px}.modes #seeFilm{padding-right:0;font-size:12px}nav{scrollbar-width:none}}
+@media(max-width:720px){.headlinks{gap:9px}.headlinks .wide{display:none}header .brand span{display:none}}@media(max-width:413px){header .brand svg{display:none}header .wrap{gap:4px}.headlinks a{font-size:12px}.headlinks{gap:5px}}@media(max-width:365px){.headlinks #original{display:none}}@media(max-width:1100px){header .headlinks{flex-wrap:wrap;gap:7px 14px}header .between{flex-wrap:wrap;gap:7px 15px;padding-block:10px}}@media(max-width:510px){#interviewLink{font-size:13px}}
+</style><style>
+@media(max-width:1000px){.headlinks .wide{display:none}.hasBack .headlinks #original{display:none}}@media(max-width:780px){header .brand{display:none}.headlinks{width:100%;justify-content:space-between}}@media(max-width:430px){.headlinks #original{display:none}}
+</style><style>#mapLink,#trailBack{color:#086451;font-weight:600;white-space:nowrap;text-decoration:none}#mapLink{background:#e4f0e9;border-radius:6px;padding:6px 10px}#mapLink:hover,#trailBack:hover{text-decoration:underline}#trailBack[hidden],#where[hidden]{display:none!important}</style></head>
+<body>
+<header><div class="wrap between">
+ <div class="brand"><svg aria-hidden="true" viewBox="0 0 32 32" width="28" height="28"><path fill="#62baaa" d="M16 2 29 9 16 16 3 9Z"/><path fill="#2b796f" d="M3 11 15 18V31L3 23Z"/><path fill="#bceedc" d="M29 11 17 18V31L29 23Z"/></svg>FortuneRenderer <span>进阶课</span></div>
+ <div class="headlinks"><a href="项目架构.html" id="mapLink">项目架构</a><a id="trailBack" hidden></a><a id="interviewLink" href="项目面试.html#lights-cost">千灯面试 →</a><a href="实现精读.html#lights/4" id="deepLink">实现精读 ↗</a><a href="阅读器.html#Chapter02/Common.h/18" id="original">基础课阅读器 ↗</a><a href="Lumen/放映厅.html" class="wide" target="_blank" rel="noopener">作品放映厅 ↗</a></div>
+</div></header>
+<main class="wrap">
+ <nav id="routes" aria-label="选课"></nav>
+ <div class="heading between"><h1 id="title"></h1><a id="bridge" href="阅读器.html#Chapter02/Renderer.cpp/65" target="_blank" rel="noopener">从像素编号开始 ↗</a></div>
+ <article id="market">
+  <section class="view">
+   <div class="stage" id="stage"><img id="cover" src="Lumen/deferred/cover.jpg" alt="灯市原场景"><canvas id="screen" width="2560" height="1440" aria-label="分块光照实验"></canvas><div id="flag">正在载入</div><button id="full" aria-label="全屏对比" title="全屏">⛶</button></div>
+   <div class="modes" id="modes"><button data-mode="tile">分块照明</button><button data-mode="all">逐灯对照</button><button data-mode="heat">热力图</button><button data-mode="normal">法线</button><button id="seeFilm">▷ 2K 短片</button></div>
+   <div class="scrub"><label for="time">镜头</label><input type="range" min="0" max="16" step="0.1" value="6" id="time"><output id="clock">6.0 s</output><button id="reset">恢复初始</button></div>
+   <p class="hint" id="caption"></p>
+   <p id="error" role="alert"></p>
+  </section>
+  <aside>
+   <div class="tabs" id="tabs"><button data-tab="try">动手试</button><button data-tab="read">读代码</button><button data-tab="perf">性能</button><button data-tab="ask">排错与追问</button></div>
+   <section id="try" class="pane">
+    <p>点“热力图”，看哪些灯可能照到同一块街面。块越小，每个像素要查的灯通常越少，CPU 要整理的表却更大。</p>
+    <div id="config">
+     <div class="pair"><label>灯光数量<select id="count"><option>8</option><option selected>88</option><option>256</option><option>1000</option></select></label><label>灯光分布<select id="layout"><option value="street">沿街分布</option><option value="dense">集中到街心</option></select></label></div>
+     <div class="pair"><label>块边长<select id="tile"><option value="8">8 像素</option><option value="16">16 像素</option><option value="32" selected>32 像素</option><option value="64">64 像素</option></select></label><label>每块容量<select id="cap"><option value="16">16 盏</option><option value="32">32 盏</option><option value="64" selected>64 盏</option><option value="128">128 盏</option></select></label></div>
+    </div>
+    <div class="numbers"><div>每块平均候选<b id="avg">—</b></div><div>最多候选<b id="peak">—</b></div><div>超出容量的块<b id="over">—</b></div></div>
+    <div class="call"><small id="quickName">GPU 绘制时间</small><h2 id="quick"></h2><button class="text" id="toPerf">查看实测与画面误差 →</button></div>
+    <button class="primary" id="fault">试试灯表装不下会怎样</button>
+   </section>
+   <section id="read" class="pane" hidden>
+    <p>从一排 4 个像素开始，先用 C++ 判断灯照到哪一块，再看显卡怎么找灯。</p>
+    <div id="chapters"></div>
+    <div class="footlinks"><a href="阅读器.html#deferred/scene.js/494" target="_blank">读原版灯市 ↗</a><a href="advanced/native/TileLights.cpp" download>下载 C++ 文件 ↓</a></div>
+    <details><summary>怎样自己运行 C++ 练习？</summary><p>用 VS Code 单独打开 advanced/native 文件夹。按 Ctrl + Shift + B 编译，在任务里运行自测。Windows x64 也可以在该目录的终端运行 <code>.\TileLights.exe</code>。实验只检查矩形范围内哪些灯可能照到像素。</p></details>
+   </section>
+   <section id="perf" class="pane" hidden>
+    <div class="between"><h3>同一机位，两种算法</h3><button id="records" class="text">15 组记录 ↗</button></div>
+    <p class="hint" id="perfTag"></p>
+    <div id="compare"></div>
+    <div class="pair compact"><button id="run" class="primary">本机测量</button><button id="check" class="outline">核对像素</button></div>
+    <p id="notice" role="status"></p><a hidden id="export" download="灯市-单次测试.json" class="text">下载本次记录 ↓</a>
+    <details><summary>这些时间是怎么测的？</summary><p>固定一帧，先各预热 6 次，交替顺序画 24 轮。每次都先画几何，再算光照。分块路径还会上传灯表。表中同时给出中位数和第 95 百分位，后者取排序后第 23 个值。</p><p>GPU 查询覆盖一次绘制的命令区间，可能受提交间隙影响。CPU 建表在同机位另跑 7 组，每组取多次均值，再取中位数。两项不能简单相加。像素读回、浏览器合成和显示不计入 GPU 数据。</p><p>浏览器未开放 GPU 计时时，改为计量提交绘制到读回一个像素的往返时间，含 CPU 等待，单独标记。原始记录使用 RTX 5060 Laptop、WebGL 2 和 D3D11。</p><a href="advanced/measurements.json" download>原始逐轮数据 ↓</a></details>
+   </section>
+   <section id="ask" class="pane" hidden>
+    <h3>街角为什么突然暗了一块？</h3><p>一块里有 40 盏候选灯，表却只能存 16 个编号。直接丢弃后面的灯，有些本该亮的墙面就会变暗。</p>
+    <div class="pair compact"><button id="breakIt" class="warn">模拟漏灯</button><button id="repair" class="outline">恢复回退</button></div>
+    <p id="diagnosis" role="status">试验固定为 88 盏灯、32 像素分块、容量 16。点击按钮后看路面和屋檐，再对照误差。</p>
+    <button class="text" id="faultSource">看修复代码 →</button>
+    <details><summary>面试追问　灯越少，分块越划算吗？</summary><p>先试 8 盏，再试 88 盏。分块节省了像素遍历，却多了建表、上传和读表。灯本来就很少时，省下的计算可能抵不上这些开销。</p></details>
+    <details><summary>1000 盏灯挤在一起怎么办？</summary><p>灯号可能超过 255，新表用 16 位无符号整数。数量超出容量的块会重新检查全部灯，其他块继续用表。还可以按深度拆分拥挤区域，再测额外开销。</p></details>
+    <details><summary>怎样证明优化没把画面算错？</summary><p>固定相机、材质和灯光，只换算法。读回两幅图的 RGB，统计不同像素数和最大通道差。这里的检查只证明所测帧，还要测相机穿过光球、贴近屏幕边缘等情况。</p></details>
+   </section>
+  </aside>
+ </article>
+ <article id="other" hidden></article>
+ <footer class="between"><span>FortuneRenderer　/　渲染练习</span><div class="footlinks"><a href="阅读器.html#Chapter02/main.cpp/5">从 main 开始 ↗</a><a href="阅读器.html#Chapter02/Common.h/20">回到打印示例 ↗</a></div></footer>
+</main>
+<dialog id="movie"><div class="between"><h2>灯市 · 分块光照</h2><button data-close aria-label="关闭视频">×</button></div><video muted controls playsinline preload="none" src="../../videos/lights.mp4" id="film"></video></dialog>
+<dialog id="source"><div class="between"><h2 id="srcHead"></h2><button data-close aria-label="关闭代码">×</button></div>
+ <div class="srcButtons"><button id="back">←</button><select id="selectStep" aria-label="选择代码段"></select><button id="next">→</button></div>
+ <div id="srcBody"><p id="srcWhy"></p><pre id="code"></pre><p id="srcHow"></p><p id="srcThen"></p><div class="footlinks"><a id="download" download>下载这份源码 ↓</a><a href="阅读器.html#Chapter02/Renderer.cpp/69" target="_blank">对照最初的像素编号 ↗</a></div></div>
+</dialog>
+<dialog id="table"><div class="between"><h2>2K 实测记录</h2><button data-close aria-label="关闭实测记录">×</button></div>
+ <p>点一行加载该组参数。表中单位为毫秒，每组核对 3,686,400 个像素。各组按各自的逐灯结果比较。</p>
+ <div class="scroll"><table><thead><tr><th>分布</th><th>灯数</th><th>块边长</th><th>容量</th><th>逐灯 GPU</th><th>分块 GPU</th><th>CPU 建表</th><th>差异像素</th></tr></thead><tbody id="rows"></tbody></table></div>
+ <p class="hint">计时会随系统负载变化。新增灯使用固定布局，集中分布用于施加压力。这里与原版灯市的分辨率和数据格式都有区别。</p>
+</dialog>
+<script id="marketSource">// 灯市  /  WebGL 2
+// 手工搭出的网格一次写入颜色、发光强度、法线与粗糙度。光照阶段只读这些面和深度。
+window.createMarket = function createMarket(gl) {
+  const {PI,sin,cos,sqrt,abs,min,max,floor,pow}=Math, tau=PI*2;
+  const norm=v=>{const s=Math.hypot(...v);return v.map(n=>n/s)};
+  const cross=([a,b,c],[u,v,w])=>[b*w-c*v,c*u-a*w,a*v-b*u];
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const sub=(a,b)=>a.map((k,i)=>k-b[i]);
+  let seed=2195;
+  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  const data=[],lights=[];
+  const light=(x,y,z,r,color)=>lights.push([x,y,z,r,...color,0]);
+  const paint=(r,g,b,kind=0,power=0)=>[r,g,b,kind,power];
+  const dark=paint(.145,.111,.12,1),beam=paint(.37,.178,.116,1), ochre=paint(.75,.202,.084,1);
+  const tile=paint(.17,.21,.25,2), slate=paint(.39,.395,.42,8);
+  const red=paint(.98,.16,.046,4,2.1), honey=paint(1,.59,.19,4,2.4), metal=paint(.9,.63,.246,0);
+  const silk=paint(.97,.53,.215,6,.74);
+  function face(a,b,c,d,n,m) {
+    data.push(...a,...n,...m,0,0,...b,...n,...m,1,0,...c,...n,...m,1,1,
+              ...a,...n,...m,0,0,...c,...n,...m,1,1,...d,...n,...m,0,1);
+  }
+  function box(x,y,z,w,h,d,m){
+    const a=x-w*.5,b=x+w*.5,c=y-h*.5,e=y+h*.5,f=z-d*.5,g=z+d*.5;
+    face([a,c,f],[b,c,f],[b,e,f],[a,e,f],[0,0,-1],m);
+    face([b,c,g],[a,c,g],[a,e,g],[b,e,g],[0,0,1],m);
+    face([b,c,f],[b,c,g],[b,e,g],[b,e,f],[1,0,0],m);
+    face([a,c,g],[a,c,f],[a,e,f],[a,e,g],[-1,0,0],m);
+    face([a,e,f],[b,e,f],[b,e,g],[a,e,g],[0,1,0],m);
+    face([b,c,f],[a,c,f],[a,c,g],[b,c,g],[0,-1,0],m);
+  }
+  function rod(a,b,r,m,k=4){
+    const v=norm(sub(b,a)), u=norm(cross(v,abs(v[1])>.98?[1,0,0]:[0,1,0])), w=cross(u,v);
+    const point=(p,ang)=>p.map((x,i)=>x+r*(u[i]*cos(ang)+w[i]*sin(ang)));
+    for(let i=0;i<k;i++){
+      const ai=tau*i/k, aj=tau*(i+1)/k;
+      face(point(a,ai),point(a,aj),point(b,aj),point(b,ai),norm(sub(point(a,(ai+aj)/2),a)),m);
+    }
+  }
+  function lantern(x,y,z,r,m) {
+    const k=r>.2?18:14,t=r>.2?15:9;
+    for(let i=0;i<k;i++)for(let j=0;j<t;j++){
+      const a=tau*i/k,b=tau*(i+1)/k,c=PI*(j/t-.5),d=PI*((j+1)/t-.5);
+      const p=(u,v)=>[x+r*cos(u)*cos(v),y+r*sin(v)*1.28,z+r*sin(u)*cos(v)];
+      const push=(u,v)=>data.push(...p(u,v),cos(u)*cos(v),sin(v),sin(u)*cos(v),...m,u,v);
+      push(a,c);push(b,c);push(b,d);push(a,c);push(b,d);push(a,d);
+    }
+    for(const s of [-1,1])box(x,y+s*1.20*r,z,r*.83,r*.19,r*.83,dark);
+    rod([x,y-1.2*r,z],[x,y-1.85*r,z],r*.054,ochre);
+  }
+  // 石板的水迹和缝隙在材质阶段生成，几何只留路沿和台阶。
+  face([-8,0,-5],[8,0,-5],[8,0,60],[-8,0,60],[0,1,0],paint(.39,.425,.47,3));
+  const labels=['松風茶寮','三日月','山海酒肆','花見茶屋','深夜食堂','雨巷','夜食麵館','白梅','朝霧','玉露'];
+  const atlas=document.createElement('canvas');atlas.width=labels.length*128;atlas.height=512;
+  const ink=atlas.getContext('2d');
+  ink.fillStyle='#000'; ink.fillRect(0,0,atlas.width,atlas.height);
+  ink.fillStyle='#fff'; ink.font='bold 93px KaiTi,STKaiti,SimSun,serif'; ink.textAlign='center';ink.textBaseline='middle';
+  labels.forEach((s,i)=>Array.from(s).forEach((c,j)=>ink.fillText(c,128*i+64,256+(j-(s.length-1)*.5)*109)));
+  for(const s of [-1,1]){
+    for(let j=0;j<9;j++) {
+      const z=2.1+j*4.22+(s<0?.28:0);
+      const x=3.54+random()*.19;
+      const y=5.23+random()*1.2;
+      const c=paint(.41+.12*random(),.22+.10*random(),.17,1);
+      box(s*(x+1.5),y/2,z,3,y,4.21,c);
+      box(s*(x-.36),.1,z,.97,.20,4.21,slate);
+      box(s*(x-.76),.047,z,.49,.094,4.21,slate);
+      const style=(j*5+(s>0?1:0))%3;
+      const windowColor=style===0?paint(.22,.85,1,6,.41):style===1?paint(1,.49,.178,6,.72):paint(.98,.34,.12,6,.45);
+      for (const level of [0,1]){
+        const bottom=level?3.35:.42,top=level?y-.38:2.42;
+        const center=(bottom+top)*.5,h=top-bottom;
+        box(s*(x-.035),center,z,.048,h,3.71,level&&j%3===0?dark:windowColor);
+        for(let k=0;k<=16;k++){
+          const width = k%4===0?.094:.022;
+          box(s*(x-.094),center,z-1.88+k*.235,.105,h+.108,width,k%4===0?beam:dark);
+        }
+        for(let k=0;k<=5;k++) box(s*(x-.119),bottom+k*h/5,z,.07,k%5===0?.095:.033,3.96,dark);
+        for(const q of [-1,1])box(s*(x-.135),center,z+q*2.03,.174,h+.72,.18,beam);
+        const lip=top+.22, reach=level?1.18:.93;
+        box(s*(x-.395),lip,z,1.16,.19,4.35,dark);
+        face([s*(x-reach),lip+.06,z-2.23],[s*(x+.3),lip+.61,z-2.23],
+             [s*(x+.3),lip+.61,z+2.23],[s*(x-reach),lip+.06,z+2.23],norm([-s*.42,1,0]),tile);
+        box(s*(x-reach),lip+.034,z,.108,.124,4.51,beam);
+        for(let k=-6;k<=6;k++){
+          const zz=z+k*.317;
+          box(s*(x-.44),lip-.13,zz,1.12,.1,.094,beam);
+        }
+      }
+      if(j%2===0) {
+        box(s*(x-.365),3.3,z,.68,.145,4.25,dark);
+        box(s*(x-.693),3.91,z,.104,.109,4.22,beam);
+        for(let k=-8;k<=8;k++)box(s*(x-.687),3.62,z+k*.24,.065,.62,.048,beam);
+      }
+      const sz=z+.91;
+      const sx=s*(x-1.01), sy=3.95;
+      const mode=(2*j+(s>0?1:0))%labels.length;
+      const sign=mode%3===0?paint(.22,.89,1,5,mode):mode%3===1?paint(1,.275,.11,5,mode):paint(1,.79,.46,5,mode);
+      box(s*(x-.56),sy+1.04,sz,1.48,.07,.079,dark);
+      box(sx,sy,sz,.64,2.02,.205,dark);
+      face([sx-.276,sy-.96,sz-.105],[sx+.276,sy-.96,sz-.105],[sx+.276,sy+.96,sz-.105],[sx-.276,sy+.96,sz-.105],[0,0,-1],sign);
+      const tint=sign.slice(0,3).map(k=>k*k*1.91);
+      light(sx-s*.215,sy,sz-.22,2.76,tint);
+      for(let k=0;k<2;k++){
+        const lz=z+(k?1.55:-1.07),lx=s*(x-1.095),ly=2.07+random()*.125;
+        rod([lx,ly,lz],[lx,2.7,lz],.018,dark);
+        const lamp=(j+2*k+(s>0?1:0))%4?red:honey;
+        lantern(lx,ly,lz,k?.195:.253,lamp);
+        light(lx,ly,lz,4.32,lamp===red?[4.83,.32,.09]:[5.8,2.67,.65]);
+      }
+      // 小井灯、堆叠木箱与店铺脚下的阴影面。
+      const fz=z-.45, fx=s*(x-.95);
+      if((j+(s>0?1:0))%2===0){
+        box(fx,.49,fz,.43,.69,.42,silk);
+        for(const q of [.16,.814])box(fx,q,fz,.58,.093,.59,dark);
+        for(const a of [-1,1])for(const b of [-1,1])box(fx+a*.219,.49,fz+b*.21,.039,.69,.036,dark);
+        light(fx-s*.155,.491,fz,2.23,[2.9,1.12,.34]);
+      }else{
+        box(fx,.27,fz,.42,.36,.64,c);
+        for(const q of [.135,.425])box(fx,q,fz,.47,.04,.68,beam);
+      }
+      box(s*2.55,.003,z,.12,.016,4.19,dark);
+    }
+  }
+  for(let j=0;j<5;j++){
+    const z=6.63+j*6.38,high=5.14+(j%3)*.42;
+    for(let k=0;k<3;k++){
+      const path=i=>{const u=i/18;return [(u-.5)*7.3,high+k*.53-((k===0?1.31:.54)+j%2*.21)*sin(u*PI),z+k*.29+u*.52]};
+      for(let i=0;i<18;i++)rod(path(i),path(i+1),k?.009:.018,dark);
+      if(k===0)for(const i of [3,6,9,12,15]){
+        const [x,y,lz]=path(i), lamp=(i/3+j)%3===0?honey:red;
+        rod([x,y,lz],[x,y-.29,lz],.012,dark);
+        lantern(x,y-.367,lz,.19,lamp);
+        light(x,y-.367,lz,6.75,lamp===red?[3.4,.337,.094]:[4.66,1.69,.32]);
+      }
+    }
+  }
+  // 远塔出檐由逐段抬高的曲面描边。
+  function tower(X,Z,Y,scale){
+    const b=(x,y,z,w,h,d,c)=>box(X+x*scale,Y+y*scale,Z+z*scale,w*scale,h*scale,d*scale,c);
+    const p=(x,y,z)=>[X+scale*x,Y+scale*y,Z+scale*z];
+    b(0,2,0,5.8,4,5,ochre);
+    for(let l=0;l<5;l++){
+      const r=4.7-l*.56,y=4.4+l*2.59;
+      b(0,y-.25,0,r*1.13,2.4,r*1.13,ochre);
+      b(0,y,0,r*1.14,.97,r*1.14,silk);
+      for(let k=-6;k<=6;k++)b(r*k*.09,y,-r*.59,.092,1.26,.17,beam);
+      b(0,y-.68,0,r*1.39,.23,r*1.39,ochre);
+      for(let k=0;k<4;k++){
+        const q=(u,v)=>{const d=r*(1-v*.55),h=y+.57+.58*pow(abs(u),3)*(1-v)+1.66*v;
+          return p(d*(u*cos(k*PI*.5)+sin(k*PI*.5)),h,d*(u*sin(k*PI*.5)-cos(k*PI*.5)))};
+        for(let i=-12;i<12;i++){
+          let a=q(i/12,0),d=q((i+1)/12,0);
+          face(a,d,q((i+1)/12,1),q(i/12,1),[0,1,0],tile);
+          rod(a,d,.095*scale,ochre);
+        }
+      }
+    }
+    rod(p(0,15,0),p(0,20,0),scale*.094,metal);
+    for(let i=0;i<6;i++)b(0,17+i*.36,0,.12*(6-i),.104,.12*(6-i),metal);
+  }
+  tower(.32,43,0,1.085);
+  for(let i=0;i<40;i++){
+    const x=(random()-.5)*52,h=1.6+random()*7;
+    box(x,h*.5,44+random()*9,2.1,h,1.8,tile);
+  }
+  const vert = `#version 300 es
+  layout(location=0) in vec3 position;
+  layout(location=1) in vec3 normal;
+  layout(location=2) in vec3 albedo;
+  layout(location=3) in vec2 props;
+  layout(location=4) in vec2 uv;
+  uniform vec3 eye;
+  uniform mat3 basis;
+  uniform vec4 lens;
+  out vec3 P,N,C;
+  flat out vec2 K;
+  out vec2 tex;
+  void main(){
+    P=position;N=normal;C=albedo;K=props;tex=uv;
+    vec3 q=(position-eye)*basis;
+    gl_Position=vec4(q.xy*lens.xy, q.z*lens.z-lens.w, q.z);
+  }`;
+  const noiseCode=`
+  float hash(vec2 p) {
+    vec3 q=fract(p.xyx*vec3(.1031,.103,.0973));
+    q+=dot(q,q.yzx+33.33);
+    return fract((q.x+q.y)*q.z);
+  }
+  float noise(vec2 p){
+    vec2 f=fract(p),i=floor(p);
+    f=f*f*(3.-2.*f);
+    return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
+      mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+  }`;
+  const geom=`#version 300 es
+  precision highp float;
+  in vec3 P,N,C;
+  flat in vec2 K;
+  in vec2 tex;
+  uniform sampler2D wording;
+  uniform float time;
+  layout(location=0) out vec4 baseGlow;
+  layout(location=1) out vec4 normalRough;
+  ${noiseCode}
+  void main(){
+    int type=int(K.x+.5);
+    float rough=.83,glow=K.y;
+    vec3 base=C,n=normalize(N);
+    vec2 uv=P.xz+P.y*vec2(.58,.16);
+    if(type==1){
+      vec2 q=vec2(P.z+P.x,P.y);
+      float vein=noise(q*vec2(36.,2.4)+.72*noise(q*2.2));
+      base*=.74+vein*.41+noise(q*82.)*.088;
+    }else if(type==2){
+      float roof=.5+.5*cos((P.x+P.z)*41.);
+      base*=.74+.42*roof;
+      rough=.49;
+    }else if(type==3){
+      vec2 block=P.xz*vec2(1.26,2.32);
+      block.x+=.5*mod(floor(block.y),2.);
+      block+=vec2(noise(P.xz*10.),noise(P.xz*17.))*.022;
+      vec2 edge=(.5-abs(fract(block)-.5))*vec2(.79,.43);
+      vec2 cell=floor(block);
+      float margin=min(edge.x,edge.y);
+      float groove=smoothstep(.002,.018,margin);
+      float stain=noise(P.xz*1.62)*.63+noise(P.xz*7.4)*.29+noise(P.xz*38.)*.08;
+      float water=smoothstep(.29,.54,stain);
+      base*=mix(.39,.81,groove)*(.68+.46*hash(cell)+noise(P.xz*49.)*.13);
+      base*=1.-.24*water;
+      base*=1.-smoothstep(1.9,3.5,abs(P.x))*.58;
+      float ripple=noise(P.xz*vec2(18.,118.)+vec2(0.,time*1.3));
+      float ridges=noise(P.xz*vec2(5.,37.));
+      float rim=(1.-smoothstep(.003,.026,margin))*.22;
+      vec2 nxy=vec2(hash(cell),hash(cell+12.))-.5;
+      nxy*=.096*(1.-.71*water);
+      nxy+=vec2(ripple-.5,ridges-.5)*vec2(.053,.152);
+      nxy+=rim*sign(fract(block)-.5);
+      n=normalize(vec3(nxy.x,1.,nxy.y));
+      rough=mix(.62,.24,water)*(.84+.3*ripple);
+    }else if(type==4){
+      float ribs=sin(tex.y*24.);
+      float weave=noise(tex*32.);
+      float hem=smoothstep(.01,.04,abs(abs(tex.y)-.88));
+      float falloff=1.-N.y*N.y;
+      base*=(.911+.079*ribs+.084*(weave-.5))*(.49+.51*hem);
+      base.g+=.113*falloff*falloff;
+      base.b+=.046*falloff;
+      glow*=.032+1.32*falloff*falloff;
+    }else if(type==5){
+      float ink=texture(wording,vec2((K.y+tex.x)/10.,1.-tex.y)).r;
+      float border=step(.431,abs(tex.x-.5))+step(.479,abs(tex.y-.5));
+      bool negative=mod(K.y,3.)<.5;
+      float lit=negative?max(ink,min(1.,border)):1.-max(ink,min(1.,border));
+      base=mix(vec3(.077,.063,.059),C,lit);
+      glow=lit*(negative?2.83:1.39);
+    }else if(type==6){
+      float cloud=noise(uv*1.54);
+      base*=.85+.15*noise(uv*92.);
+      glow*=.54+cloud*.88;
+    }else if(type==8){
+      base*=.64+.26*noise(uv*4.)+.16*noise(uv*84.);
+    }
+    baseGlow=vec4(base,glow*.25);
+    normalRough=vec4(n*.5+.5,rough);
+  }`;
+  const screenVS=`#version 300 es
+  void main() {
+    vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
+    gl_Position=vec4(p*2.-1.,0.,1.);
+  }`;
+  const snippets=[
+    {label:'灯光衰减',source:'float edge = max(1.0 - d2 / (radius * radius), 0.0);\nfloat falloff = edge * edge / (0.36 + d2);',
+     why:'d2 是灯与表面距离的平方。用平滑权重把光强压到零，分块剔除半径之外的灯时就不会出现亮度断层。',
+     try:'把 edge * edge 改成 edge，让暖光覆盖更大范围。观察路沿和灯笼下方。'},
+    {label:'雨后石板',source:'float exponent = mix(224.0, 10.0, rough);\nfloat shine = pow(max(dot(n, H), 0.0), exponent);',
+     why:'高光由法线和半程向量的夹角决定。水迹区域更平整，亮片更集中，石缝和干燥处更粗糙。',
+     try:'把 224.0 改为 32.0，观察石板上的反光如何变宽。'},
+    {label:'远处的雾',source:'float fog = 1.0 - exp(-0.024 * distanceToEye);',
+     why:'用观察距离衰减直达镜头的光。远处的屋檐混入夜空颜色，近处的灯笼保留对比度。',
+     try:'把 0.024 改为 0.063，观察塔楼和街巷尽头。'}
+  ];
+  const lightFS=(sources)=>`#version 300 es
+  precision highp float;
+  precision highp sampler2D;
+  precision highp usampler2D;
+  precision highp int;
+  uniform int lightCount,tileSide,capacity;
+  uniform vec3 eye;
+  uniform mat3 basis;
+  uniform vec4 lens;
+  uniform vec2 sizePx;
+  uniform int mode,nx;
+  uniform sampler2D albedoBuf;
+  uniform sampler2D normalBuf;
+  uniform sampler2D depthBuf;
+  uniform usampler2D lightList;
+  uniform sampler2D lampTable;
+  // 一行 2048 个整数。取余得到列，整除得到行。
+  int readList(int offset){
+    return int(texelFetch(lightList,ivec2(offset % 2048,offset / 2048),0).r);
+  }
+  uniform bool fast;
+  uniform float time;
+  out vec4 outColor;
+  ${noiseCode}
+  vec3 sky(vec3 dir){
+    vec3 tint=mix(vec3(.082,.27,.46),vec3(.003,.021,.088),smoothstep(.014,.492,dir.y));
+    float d=length(dir-normalize(vec3(.124,.441,1.)));
+    vec2 p=dir.xy*vec2(3.,18.)+vec2(time*.02,0.);
+    float clouds=noise(p)*.63+noise(p*2.15)*.25+noise(p*4.11)*.12;
+    return tint*(.56+.87*clouds)+vec3(.89,.93,.99)*(.45*exp(-10.*d)+1.8*(1.-smoothstep(.049,.05,d)));
+  }
+  vec3 lightPoint(vec3 position,vec3 n,vec3 V,vec3 diffuse,float rough,int id){
+    vec4 lamp=texelFetch(lampTable,ivec2(0,id),0);
+    vec3 delta=lamp.xyz-position;
+    float d2=dot(delta,delta),radius=lamp.w;
+    ${sources[0]}
+    vec3 L=delta*inversesqrt(max(d2,.00001));
+    vec3 H=normalize(L+V);
+    float nl=max(dot(n,L),0.0);
+    ${sources[1]}
+    float grazing=1.-max(dot(n,V),0.);
+    float specGain=mix(67.,.017,smoothstep(.15,.74,rough))*(.41+.72*grazing*grazing);
+    float rayD=max(0.,dot(delta,V));
+    vec3 offRay=delta-rayD*V;
+    float axisD2=dot(offRay,offRay);
+    float soft=max(0.,1.-axisD2/(radius*radius));
+    float halo=.00178*soft*soft/(.054+axisD2);
+    float ground=(1.-smoothstep(.03,.12,position.y));
+    float gain=.66+.73*ground;
+    return texelFetch(lampTable,ivec2(1,id),0).rgb*(falloff*nl*(diffuse*gain+shine*specGain)+halo);
+  }
+  vec3 mapColor(vec3 x){
+    x=max(x,vec3(0.));
+    x=x*(2.51*x+.03)/(x*(2.43*x+.59)+.14);
+    return pow(clamp(x,0.,1.),vec3(.4545));
+  }
+  void main(){
+    ivec2 pixel=ivec2(gl_FragCoord.xy);
+    vec2 uv=gl_FragCoord.xy/sizePx;
+    vec3 ray=basis*vec3((uv*2.-1.)/lens.xy,1.);
+    float z=texelFetch(depthBuf,pixel,0).r;
+    vec4 N=texelFetch(normalBuf,pixel,0);
+    vec4 A=texelFetch(albedoBuf,pixel,0);
+    vec3 n=normalize(N.xyz*2.-1.);
+    if(mode==2){outColor=vec4(z>=1.?vec3(.025,.045,.07):n*.5+.5,1.);return;}
+    ivec2 tile=pixel/tileSide;
+    int group=tile.x+tile.y*nx;
+    int base=group*(capacity+1);
+    int candidates=(fast || mode==3) ? readList(base) : lightCount;
+    bool overflow=candidates>capacity;
+    if(mode==3){
+      float f=float(candidates)/max(5.,.55*float(lightCount));
+      vec3 tint=mix(vec3(.016,.074,.17),vec3(.027,.79,.88),smoothstep(0.,.62,f));
+      tint=mix(tint,vec3(1.,.61,.15),smoothstep(.57,1.04,f));
+      vec2 cell=mod(gl_FragCoord.xy,float(tileSide));
+      float wire=1.-step(1.,min(cell.x,cell.y));
+      if(overflow)tint=vec3(1.,.047,.625);
+      outColor=vec4(tint*(.42+.72*dot(A.rgb,vec3(.3,.58,.12)))+wire*.11,1.);
+      return;
+    }
+    vec3 c;
+    if(z>=1.0) c=sky(normalize(ray));
+    else{
+      float viewZ=lens.w/(lens.z-(z*2.-1.));
+      vec3 P=eye+ray*viewZ;
+      vec3 V=normalize(-ray);
+      vec3 diffuse=A.rgb*A.rgb;
+      float rough=N.w;
+      c=diffuse*(vec3(.098,.208,.369)*(.57+.43*n.y)+(mode==1?.10:4.)*A.a);
+      if(mode==0) {
+        // 一块装不下时重新查所有的灯，否则那些落在表外的灯会变成黑块。
+        if(fast && !overflow){
+          for(int i=0;i<candidates;++i) {
+            int id=readList(base+1+i);
+            c+=lightPoint(P,n,V,diffuse,rough,id);
+          }
+        }else{
+          for(int i=0;i<lightCount;++i)c+=lightPoint(P,n,V,diffuse,rough,i);
+        }
+      }
+      float distanceToEye=length(ray)*viewZ;
+      ${sources[2]}
+      c=mix(c,vec3(.016,.079,.177),fog);
+    }
+    float frame=dot(uv-.5,uv-.5);
+    outColor=vec4(mapColor(c*(1.18-.83*frame)),1.);
+  }`;
+  function compile(vs,fs){
+    const p=gl.createProgram();
+    try{
+      for(const [kind,source] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
+        const sh=gl.createShader(kind);
+        gl.shaderSource(sh,source);gl.compileShader(sh);gl.attachShader(p,sh);gl.deleteShader(sh);
+        if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));
+      }
+      gl.linkProgram(p);
+      if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+      return p;
+    }catch(err){gl.deleteProgram(p);throw err;}
+  }
+  const material=compile(vert,geom);
+  const sources=snippets.map(s=>s.source);
+  let lighting=compile(screenVS,lightFS(sources));
+  const edit=snippets.map((s,i)=>({...s,apply(next){
+    const trial=sources.slice();trial[i]=next;
+    const fresh=compile(screenVS,lightFS(trial));
+    gl.deleteProgram(lighting);lighting=fresh;sources[i]=next;
+  }}));
+  const buffers=[gl.createBuffer()],mesh=gl.createVertexArray(),tri=gl.createVertexArray();
+  gl.bindVertexArray(mesh);gl.bindBuffer(gl.ARRAY_BUFFER,buffers[0]);
+  const vertexCount=data.length/13;
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
+  data.length=0;
+  let offset=0;
+  [3,3,3,2,2].forEach((n,i)=>{
+    gl.vertexAttribPointer(i,n,gl.FLOAT,false,13*4,offset*4);gl.enableVertexAttribArray(i);offset+=n;
+  });
+  gl.bindVertexArray(null);
+  const textures=Array.from({length:6},()=>gl.createTexture()),target=gl.createFramebuffer();
+  const [albedo,normal,depth,lists,sign,lampTable]=textures;
+  function bind(unit,tex){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,tex);}
+  function setup(tex,filter=gl.NEAREST){
+    bind(0,tex);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,filter);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filter);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  }
+  setup(sign,gl.LINEAR);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);
+  gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  // 第 0 列存位置和半径，第 1 列存 RGB。换灯数或布局时才更新。
+  const lampData=new Float32Array(1000*8);
+  let lastCount=0,lastLayout=false;
+  setup(lampTable);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,2,1000,0,gl.RGBA,gl.FLOAT,null);
+  function configureLights(count,crowded){
+    if(count===lastCount && crowded===lastLayout)return;
+    lastCount=count;lastLayout=crowded;
+    for(let id=0;id<count;id++){
+      // 保留原场景的 88 盏灯。较小档位均匀抽取，额外的灯沿街分布。
+      const source=lights[count<88 ? floor(id*88/count) : id%88];
+      const offset=id*8;
+      lampData.set(source,offset);
+      if(!crowded && id<88)continue;
+      // 固定序列确保两条路径拿到一模一样的位置，密集布局用来触发溢出。
+      const a=id*.618033989%1,b=id*.414213562%1,c=id*.754877666%1;
+      lampData[offset]   =crowded ? (a-.5)*2 : (id%2?1:-1)*(1.25+1.4*a);
+      lampData[offset+1] =crowded ? 1.15+1.4*b : .4+4.6*b;
+      lampData[offset+2] =crowded ? 10+3*c : 4+34*c;
+      lampData[offset+3] =crowded ? 2.2+1.3*b : 1.35+1.75*c;
+      const factor=crowded ? min(1,28/count) : .16;
+      for(let k=4;k<=6;k++)lampData[offset+k]*=factor;
+    }
+    bind(4,lampTable);
+    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,2,count,gl.RGBA,gl.FLOAT,lampData.subarray(0,count*8));
+  }
+  let width,height,nx,ny,indices,stride,side;
+  function resize(w,h){
+    width=w;height=h;
+    gl.bindFramebuffer(gl.FRAMEBUFFER,target);
+    for(let i=0;i<2;i++){
+      setup(textures[i]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0+i,gl.TEXTURE_2D,textures[i],0);
+    }
+    setup(depth);gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,w,h,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,depth,0);
+    gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]);
+    if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('无法写入几何缓冲区');
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  }
+  // 每块第一个数记真实灯数，后面最多写 capacity 个编号。
+  const listWidth=2048;
+  function resizeList(tile,capacity){
+    const columns=Math.ceil(width/tile),rows=Math.ceil(height/tile);
+    if(columns===nx && rows===ny && tile===side && capacity+1===stride)return;
+    nx=columns;ny=rows;side=tile;stride=capacity+1;
+    const heightNeeded=Math.ceil(nx*ny*stride/listWidth);
+    if(heightNeeded>gl.getParameter(gl.MAX_TEXTURE_SIZE))throw Error('灯表太大，请增大分块尺寸。');
+    indices=new Uint16Array(listWidth*heightNeeded);
+    setup(lists);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.R16UI,listWidth,heightNeeded,0,gl.RED_INTEGER,gl.UNSIGNED_SHORT,null);
+  }
+  function buildList(eye,right,up,forward,lens,count){
+    let total=0,peak=0,overflow=0;
+    indices.fill(0);
+    // 投影包围球的两条切线。若球跨过相机平面，或灯在身后仍可能贡献光晕，保守地保留它。
+    function bounds(x,z,r,scale,span){
+      if(z<=r+.001)return [0,floor(span/side)];
+      const t=sqrt(max(0,x*x+z*z-r*r)),m=.5*span*scale/(z*z-r*r);
+      return [floor(((x*z-r*t)*m+.5*span-1)/side),floor(((x*z+r*t)*m+.5*span+1)/side)];
+    }
+    for(let id=0;id<count;id++){
+      const k=id*8, r=lampData[k+3];
+      const p=[lampData[k]-eye[0],lampData[k+1]-eye[1],lampData[k+2]-eye[2]];
+      const z=dot(p,forward);
+      const [a,b]=bounds(dot(p,right),z,r,lens[0],width);
+      const [c,d]=bounds(dot(p,up),z,r,lens[1],height);
+      for(let y=max(0,c);y<=min(ny-1,d);y++)for(let x=max(0,a);x<=min(nx-1,b);x++){
+        const base=(x+y*nx)*stride;
+        const size=++indices[base];
+        if(size<stride)indices[base+size]=id;
+        else if(size===stride)overflow++;  // 只在第一次装不下时给此块计一次。
+        total++;peak=max(peak,size);
+      }
+    }
+    return {avg:total/(nx*ny),max:peak,overflow,tiles:nx*ny};
+  }
+  let lastView=null;
+  // 使用最近一次 draw 的参数，多次建表。计时内不调用 WebGL，也不重新分配灯表。
+  function timeLists(repeats=32){
+    if(!lastView)throw Error('请先调用 draw。');
+    if(!Number.isInteger(repeats)||repeats<=0)throw Error('重复数必须为正整数。');
+    const start=performance.now();
+    for(let n=0;n<repeats;n++)buildList(...lastView);
+    return (performance.now()-start)/repeats;
+  }
+  function assignLights(){
+    const start=performance.now();
+    const summary=buildList(...lastView);
+    const cpuMs=performance.now()-start;
+    bind(3,lists);
+    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,listWidth,indices.length/listWidth,gl.RED_INTEGER,gl.UNSIGNED_SHORT,indices);
+    return {...summary,cpuMs,bytes:indices.byteLength};
+  }
+  const locations=new WeakMap();
+  function draw({time=6,mode=0,fast=true,count=88,tile=32,crowded=false,capacity=128}={}){
+    if(!Number.isInteger(count)||count<1||count>1000)throw Error('灯数必须在 1 到 1000 之间。');
+    if(![8,16,32,64].includes(tile)||![16,32,64,128].includes(capacity))throw Error('分块尺寸或容量超出范围。');
+    const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight;
+    if(w!==width||h!==height)resize(w,h);
+    const eye=[.39*sin(time*.38-.97),1.29+.145*sin(time*.31),.224*time];
+    const front=norm([-.036*sin(time*.38-.97),.063+.024*cos(time*.32),1]),right=norm(cross([0,1,0],front)),up=cross(front,right);
+    const basis=[...right,...up,...front];
+    const near=.14,far=95;
+    const lens=[1.84*h/w,1.84,(far+near)/(far-near),2*near*far/(far-near)];
+    configureLights(count,crowded);
+    resizeList(tile,capacity);
+    lastView=[eye,right,up,front,lens,count];
+    const stats=fast||mode===3 ? assignLights()
+                              : {cpuMs:0,avg:count,max:count,overflow:0,tiles:nx*ny,bytes:0};
+    gl.viewport(0,0,w,h);
+    gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.disable(gl.SCISSOR_TEST);
+    gl.depthMask(true);gl.colorMask(true,true,true,true);
+    gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,target);
+    gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    function activate(p){
+      gl.useProgram(p);
+      if(!locations.has(p))locations.set(p,new Map());
+      const cache=locations.get(p);
+      const u=name=>{
+        if(!cache.has(name))cache.set(name,gl.getUniformLocation(p,name));
+        return cache.get(name);
+      };
+      gl.uniform3fv(u('eye'),eye);gl.uniformMatrix3fv(u('basis'),false,basis);
+      gl.uniform4fv(u('lens'),lens);gl.uniform1f(u('time'),time);return u;
+    }
+    let u=activate(material);gl.bindVertexArray(mesh);
+    bind(0,sign);gl.uniform1i(u('wording'),0);
+    gl.drawArrays(gl.TRIANGLES,0,vertexCount);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(tri);
+    u=activate(lighting);
+    ['albedoBuf','normalBuf','depthBuf','lightList'].forEach((name,i)=>{bind(i,textures[i]);gl.uniform1i(u(name),i);});
+    bind(4,lampTable);gl.uniform1i(u('lampTable'),4);
+    gl.uniform2f(u('sizePx'),w,h);gl.uniform1i(u('mode'),mode);gl.uniform1i(u('fast'),fast?1:0);
+    gl.uniform1i(u('nx'),nx);gl.uniform1i(u('tileSide'),tile);
+    gl.uniform1i(u('capacity'),capacity);gl.uniform1i(u('lightCount'),count);
+    gl.drawArrays(gl.TRIANGLES,0,3);gl.bindVertexArray(null);
+    return stats;
+  }
+  // 故障演示只替换这两行，保留同一套数据、贴图和相机。
+  function demonstrateLoss(enabled){
+    let source=lightFS(sources);
+    if(enabled) {
+      source=source.replace('if(fast && !overflow){','if(fast){')
+                   .replace('i<candidates;++i','i<min(candidates,capacity);++i');
+    }
+    const next=compile(screenVS,source);
+    gl.deleteProgram(lighting);lighting=next;
+  }
+  function dispose(){
+    buffers.forEach(b=>gl.deleteBuffer(b));
+    textures.forEach(t=>gl.deleteTexture(t));gl.deleteFramebuffer(target);
+    gl.deleteVertexArray(mesh);gl.deleteVertexArray(tri);gl.deleteProgram(material);gl.deleteProgram(lighting);
+  }
+  return {draw,timeLists,edit,dispose,demonstrateLoss,lightCount:lights.length,triangles:vertexCount/3};
+};
+</script>
+<script id="meterSource">// 两条路径使用相同的相机、几何、灯光和输出尺寸。只切换候选灯表。
+window.marketBench = (() => {
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  function stats(values) {
+    const a = [...values].sort((x,y)=>x-y);
+    const n = a.length;
+    return { median:(a[(n-1)>>1]+a[n>>1])/2, p95:a[Math.ceil(n*.95)-1], samples:values };
+  }
+  function images(gl,engine,settings) {
+    const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight;
+    function read(fast) {
+      const info=engine.draw({...settings,fast,mode:0});
+      const pixels=new Uint8Array(w*h*4);
+      gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+      if(gl.getError()!==gl.NO_ERROR||gl.isContextLost())throw Error('显卡没有完成整张图的读回。');
+      return {pixels,info};
+    }
+    const all=read(false), tile=read(true);
+    let changed=0,max=0,sum=0,magnitude=0;
+    for(let p=0;p<all.pixels.length;p+=4) {
+      let error=0;
+      for(let c=p;c<p+3;c++) {
+        const d=Math.abs(all.pixels[c]-tile.pixels[c]);
+        sum+=d;magnitude+=all.pixels[c];error=Math.max(error,d);
+      }
+      if(error>0)changed++;
+      max=Math.max(error,max);
+    }
+    if(!magnitude)throw Error('读回的原图为空，请重新加载页面。');
+    const {cpuMs,...candidates}=tile.info;
+    return {candidates,error:{pixels:w*h,changed,max,mean:sum/(3*w*h)}};
+  }
+  async function measure(gl,engine,settings,{rounds=24,warmup=6,onProgress=()=>{},abort=()=>false}={}) {
+    const timer=gl.getExtension('EXT_disjoint_timer_query_webgl2');
+    const dbg=gl.getExtension('WEBGL_debug_renderer_info');
+    const gpu=gl.getParameter(dbg?dbg.UNMASKED_RENDERER_WEBGL:gl.RENDERER);
+    const width=gl.drawingBufferWidth,height=gl.drawingBufferHeight;
+    function check() {
+      if(abort())throw Error('已停止本次测量。');
+      if(gl.isContextLost()||gl.drawingBufferWidth!==width||gl.drawingBufferHeight!==height)
+        throw Error('测量时画布状态改变。请保持尺寸不变再试。');
+    }
+    const metrics=images(gl,engine,settings);
+    const tiny=new Uint8Array(4), flushPixel=()=>gl.readPixels(1,1,1,1,gl.RGBA,gl.UNSIGNED_BYTE,tiny);
+    const paths=[[],[]],host=[[],[]],lists=[];
+    const draw=method=>engine.draw({...settings,fast:!!method,mode:0});
+    for(let i=0;i<warmup;i++){draw(0);draw(1)}
+    flushPixel();
+    if(engine.timeLists){
+      engine.timeLists(3);
+      const repeats=settings.count>256?12:32;
+      for(let i=0;i<7;i++)lists.push(engine.timeLists(repeats));
+      metrics.listBuild={...stats(lists),repeats};
+    }
+    if(timer)gl.getParameter(timer.GPU_DISJOINT_EXT);
+    // 没有查询扩展时，两个版本都强制读回一像素，单列为往返时间。
+    for(let start=0;start<rounds;start+=3) {
+      check();
+      const queries=[];
+      try{
+        for(let i=start;i<Math.min(rounds,start+3);i++){
+          for(const method of i%2?[1,0]:[0,1]){
+            const q=timer?gl.createQuery():null;
+            if(q)gl.beginQuery(timer.TIME_ELAPSED_EXT,q);
+            const t=performance.now();
+            const data=draw(method);
+            if(q)gl.endQuery(timer.TIME_ELAPSED_EXT);
+            else flushPixel();
+            const elapsed=performance.now()-t;
+            host[method].push(elapsed);
+            if(q)queries.push({q,method});
+            else paths[method].push(elapsed);
+            if(method&&!engine.timeLists)lists.push(data.cpuMs);
+          }
+        }
+        if(timer){
+          gl.flush();
+          const end=performance.now()+30000;
+          while(!gl.getQueryParameter(queries.at(-1).q,gl.QUERY_RESULT_AVAILABLE)){
+            check();if(performance.now()>end)throw Error('GPU 计时超时，请降低灯数后重测。');
+            await wait(8);
+          }
+          if(gl.getParameter(timer.GPU_DISJOINT_EXT))throw Error('GPU 时钟中断。本轮数据已舍弃，请重测。');
+          for(const {q,method} of queries){
+            const ms=gl.getQueryParameter(q,gl.QUERY_RESULT)*1e-6;
+            if(!(ms>0 && Number.isFinite(ms)))throw Error('GPU 未返回有效耗时。');
+            paths[method].push(ms);
+          }
+        }
+        if(gl.getError()!==gl.NO_ERROR)throw Error('绘制时显卡报错，本轮不记入成绩。');
+        onProgress(paths[0].length,rounds);
+      }finally{queries.forEach(({q})=>gl.deleteQuery(q))}
+      await wait(8);
+    }
+    check();
+    if(paths.some(x=>x.length!==rounds))throw Error('记录不完整。');
+    if(!metrics.listBuild)metrics.listBuild={...stats(lists),repeats:1};
+    return {settings,width,height,gpu,clock:timer?'GPU timer':'draw + 1px readback',
+      rounds,warmup,...metrics,all:stats(paths[0]),tiled:stats(paths[1]),
+      submissionOrReadback:host.map(stats)};
+  }
+  return {images,measure};
+})();
+</script>
+<script id="bundle" type="application/json">{"steps":[["从编号 6 找到像素","native/TileLights.cpp",14,16,"第 2 章练习里，线程领到一个编号。要在屏幕上找到它，得先知道一行装得下几个像素。","一行放 4 个，编号 6 除以 4 得 1 余 2。% 取余数，给出列号 2。整数除法得到行号 1。","行和列都从 0 开始。下次遇到二维数据，要想起一行装几个、前面有几整行。"],["从像素找到它所属的块","native/TileLights.cpp",35,39,"给每个像素单独准备一份灯光清单太费空间。邻近像素可以共用一份。","把 x、y 分别除以块的边长。假如块宽 8，像素 (19, 9) 就落在第 2 列、第 1 行的块中。","一行有 4 块时，这块的编号还是 1 × 4 + 2 = 6。和上一段的算法正好相反。"],["一个块跨过屏幕边缘怎么办","native/TileLights.cpp",47,50,"宽 17 的图按 8 个像素分，整除只会得到两块。","先加边长减一，再做整数除法。(17 + 7) / 8 得 3。","第 17 个像素也有自己的块。若宽正好是 16，则 (16 + 7) / 8 仍为 2。"],["灯会照到哪几块","native/TileLights.cpp",53,65,"先在纸上把每盏灯能影响的区域画成矩形。只给矩形经过的块写灯号。","右边界 x1 不包含在矩形内。例如覆盖列 0 到 7，x1 就是 8，最后一列用 8 − 1。","容量够就写入编号，否则标记 overflow。这个 C++ 练习用矩形解释筛选，真实场景还要从三维位置算出矩形。"],["把街上的灯投到屏幕上","market.js",495,508,"灯在街道里有三维坐标。转动镜头以后，同一盏灯会跑到屏幕的不同位置。","先求出每盏灯相对相机的位置，再从横竖两个方向查球形范围的投影。每块第一个数记真实数量，后面存能装下的灯号。","宁可多留一些可能相关的灯，也不能把会照亮画面的灯漏掉。编号超过 255 时，需要用 16 位整数存灯号。"],["装不下时怎样保住光照","market.js",371,381,"如果一块里有 40 个候选灯，却只能存 16 个编号，继续按列表读就会弄错灯。","fast 打开且没有溢出时，逐项读取本块灯号。只要出现溢出，这一块就回到依次检查全部灯的算法。","其他块仍用短表。去“排错与追问”试着截断灯表，再看看路面的光。"],["为什么先画街道再算光","market.js",561,572,"石板的颜色、朝向和位置不应对每盏灯重新求一次。","先画街道的三角形，把表面资料留下。接着切回屏幕，把底色、法线、深度和灯表交给光照着色器。","最后画的三个顶点组成铺满画面的三角形。每个可见位置从上一步取回数据，按灯光清单计算亮度。"],["怎么验证没有漏算","probe.js",18,28,"两幅图看起来很像，仍可能有几个角落少了一点光。","固定相机和灯的位置，分别画逐灯、分块两张图。每次跳过透明度，比较红绿蓝三个值。","任一通道不同就记一个差异像素。差异为 0 只说明这里选的这个视角相同。"],["计时应该包住哪几行","probe.js",61,70,"先运行的算法可能遇到着色器预热，后运行的也可能受显卡频率变化影响。","每轮交换执行顺序。能读 GPU 时钟时，只在画这一帧的调用前后放查询。若不支持，就读回一个像素等显卡做完。","对比表里这两类时间会明确分开。CPU 建表单独批量测量，不能把它和 GPU 时间直接相加。"]],"lessons":[{"title":"像素与颜色","question":"编号 6 的像素在屏幕哪里？","why":"线程每次拿到一个编号。要决定它的颜色，得先把编号换回屏幕上的行和列。","steps":[["Chapter02/Renderer.cpp/65","领取编号","每个线程取走当前编号，再让计数器加一，避免两人算同一个位置。"],["Chapter02/Renderer.cpp/69","找到列和行","每行放 4 个像素时，6 除以 4 得 1 余 2，所以列号为 2，行号为 1，均从 0 开始。"],["Chapter02/Renderer.cpp/53","用位置调颜色","横向越靠右红色越亮，纵向越靠下绿色越亮，蓝色固定为 0。"],["Chapter02/Renderer.cpp/76","把颜色写回去","行号乘宽度再加列号，1 × 4 + 2 重新得到编号 6。"]],"lab":"","video":"","experiment":"打开第 65 行，在右侧的 4 × 3 练习里把编号从 7 拖到 8。列号从 3 回到 0，红色消失，绿色变亮。","bug":"图里只剩绿色，向右移动时红色始终为 0。","fix":"看第 53 行的除法。若 x 和宽度都是整数，3 除以 4 也只得到 0。先把 x 转成 float 就能保留 0.75。","challenge":"如果把窗口右边不足一整块的像素交给一个线程，它要检查什么？","answer":"最后一块仍要分配任务。写入前把右边界限制到图像宽度，下边界限制到高度，否则可能漏画或写到相邻行。"},{"title":"相机与球求交","question":"一条视线穿过球两次，屏幕上该画哪一面？","why":"相机只看到最近的有效交点。先算出直线碰到球的位置，再排除身后和超出范围的结果。","steps":[["Chapter04/Camera.cpp/35","确定观察方向","用屏幕采样点对应的世界位置减去相机位置，再把方向长度调成 1。"],["Chapter04/Sphere.cpp/14","以球心为原点","把射线换到球的坐标系，沿射线走到离原点正好一个半径的位置，就碰到球面了。"],["Chapter04/Sphere.cpp/25","比较进出位置","正对球心时，球心在前方 5 步，半径为 1，两次相交分别发生在第 4 步和第 6 步。"],["Chapter04/Renderer.cpp/82","画出表面的朝向","把表面朝外的方向称为法线，将它的三个分量换成红、绿、蓝，就能看出球面的弯曲。"]],"lab":"","video":"","experiment":"打开 Sphere.cpp 第 25 行，把练习半径从 1 改成 2。先猜两次相交会落在哪里，再核对第 3 步和第 7 步。","bug":"相机放到球里面，球突然看不见了。","fix":"检查第 35 至 40 行。若较小的解在身后，还要试较大的解，确认它没有超过允许的终点。","challenge":"为什么不能只判断第 20 行的判别式是否非负？","answer":"它只能说明整条直线碰到球。比如球在相机背后，两个解都小于 0，向前看的射线仍然看不见它。"},{"title":"采样与降噪","question":"只追踪一条路径，怎样保住镜球里的灯？","why":"每个像素只算一次，墙上会有颗粒。把邻居的颜色平均能减轻噪点，也容易把灯的边缘一起抹掉。","steps":[["ai/render.py/20","拍一对能比较的图","固定相机和灯光，每个像素分别追踪 1 条和 64 条路径，得到输入图和对照图。"],["ai/train.py/49","让模型学差值","用高采样图减去高斯平滑图，告诉模型每个位置还要补回多少颜色。"],["ai/gpu.js/119","调节修正的强度","显卡把预测的颜色差乘以修正量，再加回平滑图，滑杆就控制这个倍数。"],["ai/train.py/116","量出像素误差","把输出图和对照图逐个颜色通道相减，差值平方后取平均，误差越小，PSNR 越高。"]],"lab":"Lumen/ai/降噪实验.html","video":"../../videos/ai.mp4","experiment":"点“放大镜球”，左边选“64 SPP 目标”。右边先点“只做高斯”，再点“完整模型”。对比矩形灯的边缘和暗墙的颗粒。","bug":"看到 GPU 降噪只花约 2 毫秒，就把它当作整张图的渲染时间。","fix":"打开“成本”，分别读 CPU 出图和 GPU 降噪两段。图片进显存之前的追踪、磁盘写入和传输都不在 GPU 计时里。","challenge":"为什么要把第三个机位留到训练结束后再看？","answer":"如果训练时已见过这幅图，分数可能只说明模型记住了它。新机位能检验换角度后的表现，换场景和连续运动仍要另测。"},{"title":"石廊 · SSAO","question":"关掉环境光遮蔽，柱脚变亮了，为什么长影还在？","why":"柱脚附近的石头挡住了一部分天空，地面上的长影则来自太阳被挡住。两种暗部要分开计算。","steps":[["ssao/scene.js/161","找回表面位置","根据屏幕位置和深度，算出这一点在相机前方的具体位置。"],["ssao/scene.js/175","看看周围有多挤","比较邻点和表面的相对位置，附近凸起的部分会挡住更多环境光。"],["ssao/scene.js/200","别把暗色涂到山上","给深度和朝向相近的邻点更大权重，让石像的暗边少影响远处的山。"],["ssao/scene.js/268","只压暗环境光","天空光和侧面补光乘上遮蔽系数，太阳直射的亮度单独计算。"]],"lab":"Lumen/ssao/实验.html","video":"../../videos/ssao.mp4","experiment":"把镜头停在 0 秒，切换“无环境遮蔽”和“成片”。先盯住两根前柱的底部，再看横穿地面的长影。","bug":"雕像和远山的交界处有一圈暗边，看起来像背景被染黑了。","fix":"对照“滤波前”和“遮蔽图”。若暗边在滤波后扩大，检查第 200 行有没有让深度差大的邻点少参与平均。","challenge":"遮蔽图宽高各减半，整帧能快四倍吗？","answer":"只有估算遮蔽的位置数约减至四分之一。画几何体、放大过滤和最终合成都要花时间，整帧收益得分别计时才能知道。"},{"title":"山门 · 级联阴影","question":"一张阴影图能罩住整条路，为什么近处叶影却糊了？","why":"同样多的格子铺得越远，每格覆盖的地面就越大。给近处单独一张图，细叶和石灯的边缘才能分开。","steps":[["csm/scene.js/351","把路按远近切开","沿相机朝向，以 8.6、21 和 60 米作为三段的终点。"],["csm/scene.js/378","从太阳方向记录遮挡","每段各用一层深度图，记下阳光最先遇到的表面。"],["csm/scene.js/276","为当前像素选择一层","按表面在相机前方的深度选图，近处查覆盖范围最小的那一层。"],["csm/scene.js/283","让两层平滑交接","接近分界时，同时查相邻两层，把两个结果逐渐混合，减少突然出现的明暗边界。"]],"lab":"Lumen/csm/实验.html","video":"../../videos/csm.mp4","experiment":"停在第 8 秒，切换“单张阴影”和“成片”，看近处石灯下的叶影。再选“级联分区”，确认石灯用了哪一层。","bug":"一移动镜头，台阶上就出现横向的明暗接缝。","fix":"先看“级联分区”。若接缝跟着分界移动，检查第 283 行交界处是否读了相邻层，以及两层是否覆盖同一片地面。","challenge":"为什么不把所有地方都按近处的清晰度画？","answer":"保持每格覆盖的实际面积不变，覆盖范围的边长翻倍，格子数就要翻四倍。分层让远处少用细节，代价是多画几次深度图。"},{"title":"纸鹤 · 风格化渲染","question":"翅膀是同一张纸折出来的，折痕怎么找？","why":"沿着折线，两边离镜头可能一样远，表面朝向却变了。描线时既看远近变化，也看朝向变化。","steps":[["ink/scene.js/138","把亮度分成三档","用两个门槛把连续亮度分成亮面、中间面和暗面，折翼转动时就会整块变色。"],["ink/scene.js/107","多存一张找边用的图","画纸鹤时顺便存下每个像素的表面朝向和深度，后面描线就有依据。"],["ink/scene.js/121","比较上下左右","从四个方向找变化最大的邻点，深度差能找到外轮廓，朝向差能找到内侧折痕。"],["ink/scene.js/125","把墨线叠回画面","变化越明显，颜色里混入的墨色就越多，折线也越清晰。"]],"lab":"Lumen/ink/实验.html","video":"../../videos/ink.mp4","experiment":"停在第 3 秒，依次看“无描边”“轮廓”和“成片”。再到“改代码”选“色阶”，把 0.38 改成 0.85，按 Ctrl + Enter 看亮面缩小。","bug":"纸鹤外轮廓很清楚，翅膀中间的折线却不见了。","fix":"在“轮廓”里单看线条。检查第 121 行调用的 contrast 是否也比较了表面朝向，只看深度会漏掉同一张纸上的折痕。","challenge":"为什么纸鹤每帧都在动，远山却可以只画一次？","answer":"当前镜头固定，远山、雾和纸纹都不动，可以保留第一帧的底图。改变画布尺寸、移动相机或让云飘动时，就要更新它。"}],"measurements":[{"settings":{"count":88,"tile":32,"capacity":64,"crowded":false,"time":6},"width":2560,"height":1440,"gpu":"ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)","clock":"GPU timer","rounds":24,"warmup":6,"candidates":{"avg":28.185555555555556,"max":84,"overflow":116,"tiles":3600,"bytes":471040},"error":{"pixels":3686400,"changed":0,"max":0,"mean":0},"listBuild":{"median":0.1875,"p95":0.21875,"samples":[0.21875,0.1875,0.18437500018626451,0.1875,0.18437500018626451,0.18124999990686774,0.1875],"repeats":32},"all":{"median":5.066736000000001,"p95":5.759072,"samples":[4.112096,4.0705919999999995,5.009119999999999,5.277407999999999,5.250624,5.3328,5.759072,5.063232,5.068448,4.89344,4.889184,5.041856,5.639904,4.992544,4.993984,5.788768,5.081792,5.065024,5.71504,5.029408,5.0305919999999995,5.542784,5.3458559999999995,5.078784]},"tiled":{"median":2.6307679999999998,"p95":2.9495999999999998,"samples":[2.158144,2.121504,2.800096,2.703424,2.692096,2.696608,2.600256,2.62816,2.6036799999999998,2.8722559999999997,2.5508159999999998,2.5098879999999997,2.591392,2.565696,2.5640639999999997,2.9495999999999998,2.6422719999999997,2.6024,2.912032,2.83968,3.0103039999999996,2.8420799999999997,2.6333759999999997,2.6075839999999997]},"submissionOrReadback":[{"median":0,"p95":0.09999999403953552,"samples":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.09999999403953552,0.09999999403953552,0,0.09999999403953552,0,0.09999999403953552]},{"median":0.29999999701976776,"p95":1.0999999940395355,"samples":[0.20000000298023224,0.29999999701976776,0.20000000298023224,0.20000000298023224,0.29999999701976776,0.29999999701976776,0.29999999701976776,0.20000000298023224,0.29999999701976776,1.0999999940395355,0.7000000029802322,0.5,0.29999999701976776,0.29999999701976776,0.30000001192092896,1.0999999940395355,0.5,0.4000000059604645,0.29999999701976776,0.20000000298023224,0.20000000298023224,0.7000000029802322,0.7000000029802322,0.9000000059604645]}]},{"settings":{"count":8,"tile":32,"capacity":64,"crowded":false,"time":6},"width":2560,"height":1440,"gpu":"ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)","clock":"GPU timer","rounds":24,"warmup":6,"candidates":{"avg":3.703888888888889,"max":8,"overflow":0,"tiles":3600,"bytes":471040},"error":{"pixels":3686400,"changed":0,"max":0,"mean":0},"listBuild":{"median":0.028124999720603228,"p95":0.06562499981373549,"samples":[0.06562499981373549,0.03437500027939677,0.028124999720603228,0.028125000186264515,0.024999999906867743,0.024999999906867743,0.02500000037252903],"repeats":32},"all":{"median":1.25928,"p95":1.3693119999999999,"samples":[1.314528,1.301728,1.300992,1.3693119999999999,1.3719679999999999,1.347072,1.264608,1.2538559999999999,1.250848,1.2471999999999999,1.249792,1.253952,1.24288,1.2263039999999998,1.229344,1.308096,1.145792,1.0471359999999998,1.077056,1.047904,1.30016,1.309024,1.3040319999999999,1.308544]},"tiled":{"median":1.2036639999999998,"p95":1.548992,"samples":[1.2354559999999999,1.20704,1.207392,1.548992,1.279968,1.266848,1.175232,1.1681599999999999,1.170272,1.2174399999999999,1.173888,1.2030399999999999,1.18496,1.145888,1.145664,1.228064,0.99696,0.9963839999999999,0.9989439999999999,0.9973759999999999,1.204288,1.5828799999999998,1.2223039999999998,1.218016]},"submissionOrReadback":[{"median":0,"p95":0.10000000894069672,"samples":[0.09999999403953552,0,0,0,0,0,0.29999999701976776,0,0,0,0.10000000894069672,0.09999999403953552,0,0,0,0,0,0,0.09999999403953552,0,0,0.10000000894069672,0,0]},{"median":0.20000000298023224,"p95":0.3999999910593033,"samples":[0.20000000298023224,0.09999999403953552,0.10000000894069672,0.30000001192092896,0.09999999403953552,0.20000000298023224,0,0.20000000298023224,0,0.29999999701976776,0.09999999403953552,0.30000001192092896,0.20000000298023224,0.20000000298023224,0,0.5,0.20000000298023224,0.20000000298023224,0.20000000298023224,0.09999999403953552,0.10000000894069672,0.3999999910593033,0.09999999403953552,0.20000000298023224]}]},{"settings":{"count":256,"tile":32,"capacity":64,"crowded":false,"time":6},"width":2560,"height":1440,"gpu":"ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)","clock":"GPU timer","rounds":24,"warmup":6,"candidates":{"avg":36.923611111111114,"max":200,"overflow":371,"tiles":3600,"bytes":471040},"error":{"pixels":3686400,"changed":0,"max":0,"mean":0},"listBuild":{"median":0.2625000001862645,"p95":0.2687499998137355,"samples":[0.25,0.2625000001862645,0.265625,0.2687499998137355,0.2625000001862645,0.265625,0.25],"repeats":32},"all":{"median":13.903967999999999,"p95":20.556416,"samples":[9.207808,11.320127999999999,13.791167999999999,9.347648,9.368,16.087775999999998,13.9376,14.140448,15.109919999999999,9.18816,10.656863999999999,16.772896,14.896479999999999,13.836863999999998,15.706016,13.404031999999999,13.870336,15.909023999999999,11.329792,13.089568,20.578623999999998,15.87552,18.0416,20.556416]},"tiled":{"median":4.246368,"p95":6.247648,"samples":[3.00224,3.4143679999999996,4.091136,4.3511679999999995,4.669951999999999,4.636896,4.168864,4.140576,4.519328,3.526912,4.815872,4.850592,3.895584,3.868832,4.633312,4.0328,4.116192,4.323872,2.77488,2.833056,6.7428479999999995,6.247648,6.055776,5.996608]},"submissionOrReadback":[{"median":0,"p95":0.19999998807907104,"samples":[0.09999999403953552,0,0,0,0,0,0,0,0,0,0,0,0,0,0.09999999403953552,0,0,0,0.20000000298023224,0.09999999403953552,0,0.19999998807907104,0,0]},{"median":0.5,"p95":1.5,"samples":[0.20000000298023224,0.4000000059604645,0.20000000298023224,0.5,0.29999999701976776,0.4000000059604645,0.7000000029802322,0.3999999910593033,0.4000000059604645,1.5,0.5999999940395355,0.6000000089406967,0.5999999940395355,0.4000000059604645,0.5,0.7000000029802322,0.29999999701976776,0.29999999701976776,1.2999999970197678,0.5,0.4000000059604645,1.5,1.4000000059604645,1.4000000059604645]}]},{"settings":{"count":1000,"tile":32,"capacity":64,"crowded":false,"time":6},"width":2560,"height":1440,"gpu":"ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)","clock":"GPU timer","rounds":24,"warmup":6,"candidates":{"avg":78.01777777777778,"max":717,"overflow":1249,"tiles":3600,"bytes":471040},"error":{"pixels":3686400,"changed":0,"max":0,"mean":0},"listBuild":{"median":0.5750000004967054,"p95":0.6083333330849806,"samples":[0.558333333581686,0.5833333333333334,0.5749999992549419,0.5833333333333334,0.566666666418314,0.6083333330849806,0.5750000004967054],"repeats":12},"all":{"median":56.5484,"p95":68.49404799999999,"samples":[38.841504,52.991552,56.58128,58.050624,68.86044799999999,56.695488,46.874719999999996,60.924352,56.515519999999995,50.816128,68.49404799999999,54.458239999999996,52.16064,57.679455999999995,58.78048,58.37296,61.334336,55.83728,53.62112,57.404928,53.064735999999996,55.036159999999995,57.806048,55.811296]},"tiled":{"median":22.216848,"p95":26.932768,"samples":[20.022016,21.275071999999998,22.904608,23.63024,24.536735999999998,22.934848,28.452863999999998,26.932768,21.474912,16.074911999999998,23.954815999999997,22.288415999999998,20.607519999999997,21.617088,23.076287999999998,17.787136,21.958816,21.559967999999998,22.452959999999997,22.28832,21.197824,19.471904,22.618112,22.145376]},"submissionOrReadback":[{"median":0,"p95":0.10000000894069672,"samples":[0.09999999403953552,0,0,0.09999999403953552,0,0.09999999403953552,0.10000000894069672,0,0,0,0,0,0.20000000298023224,0,0,0,0,0,0.09999999403953552,0.10000000894069672,0,0,0,0]},{"median":0.9499999955296516,"p95":2.9000000059604645,"samples":[0.7999999970197678,0.6000000089406967,0.699999988079071,3.0999999940395355,2.9000000059604645,2.7000000029802322,0.5999999940395355,0.7000000029802322,0.6000000089406967,1.2000000029802322,0.7999999970197678,0.8999999910593033,2.5,1.2000000029802322,0.7000000029802322,1.9000000059604645,1.0999999940395355,1,1,1,0.7999999970197678,1,0.7999999970197678,0.800000011920929]}]},{"settings":{"count":88,"tile":8,"capacity":64,"crowded":false,"time":6},"width":2560,"height":1440,"gpu":"ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)","clock":"GPU timer","rounds":24,"warmup":6,"candidates":{"avg":27.569322916666668,"max":83,"overflow":1532,"tiles":57600,"bytes":7491584},"error":{"pixels":3686400,"changed":0,"max":0,"mean":0},"listBuild":{"median":4.959374999627471,"p95":5.184374999720603,"samples":[5.184374999720603,4.96875,4.8781249998137355,4.9812500001862645,4.959374999627471,4.953125,4.821875000372529],"repeats":32},"all":{"median":3.737216,"p95":5.167904,"samples":[3.6784,4.228832,4.193919999999999,3.793792,3.6706559999999997,3.6648959999999997,4.762848,3.680256,5.050592,3.6787199999999998,3.6711359999999997,5.167904,5.028032,4.796736,4.722656,4.528544,3.670432,3.6696,5.382175999999999,3.6696959999999996,4.504992,3.667648,3.669536,3.68064]},"tiled":{"median":2.845264,"p95":5.36768,"samples":[3.149504,4.741664,2.9232959999999997,5.36768,2.62016,2.4895039999999997,2.6888319999999997,2.2999039999999997,3.4060159999999997,3.153056,2.349952,2.33488,3.3291519999999997,3.341536,3.20032,5.390143999999999,2.703232,2.438528,3.5111999999999997,2.720224,3.4091519999999997,2.767232,2.6533439999999997,2.441184]},"submissionOrReadback":[{"median":0,"p95":0.19999998807907104,"samples":[0.09999999403953552,0,0,0.09999999403953552,0,0,0.19999998807907104,0,0,0,0,0,0.20000000298023224,0,0,0,0,0,0.09999999403953552,0,0,0,0,0]},{"median":5.299999997019768,"p95":8.099999994039536,"samples":[6.299999997019768,5.299999997019768,5.5,6.0999999940395355,5.100000008940697,5.299999997019768,7.300000011920929,5.199999988079071,5.300000011920929,8.099999994039536,5.200000002980232,5.200000002980232,7.299999997019768,5.200000002980232,5.200000002980232,7.0999999940395355,5.200000002980232,5.200000002980232,7.100000008940697,5.299999997019768,5.200000002980232,8.599999994039536,5.0999999940395355,5.200000002980232]}]},{"settings":{"count":88,"tile":16,"capacity":64,"crowded":false,"time":6},"width":2560,"height":1440,"gpu":"ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)","clock":"GPU timer","rounds":24,"warmup":6,"candidates":{"avg":27.744375,"max":84,"overflow":402,"tiles":14400,"bytes":1875968},"error":{"pixels":3686400,"changed":0,"max":0,"mean":0},"listBuild":{"median":0.7781249997206032,"p95":0.8000000002793968,"samples":[0.7937500001862645,0.765625,0.7531249998137355,0.8000000002793968,0.7781249997206032,0.7843750002793968,0.7531249998137355],"repeats":32},"all":{"median":4.585903999999999,"p95":4.834656,"samples":[3.683232,3.95584,3.959456,3.98928,3.956352,4.859616,4.601952,4.571232,4.505599999999999,4.572128,4.711072,4.664448,4.600832,4.579904,4.664543999999999,4.661408,4.627168,4.834656,4.6149759999999995,4.536512,4.6584319999999995,4.5164159999999995,4.518592,4.5919039999999995]},"tiled":{"median":2.50528,"p95":2.589184,"samples":[2.119872,2.156352,2.195392,2.204736,2.214912,2.191392,2.5059519999999997,2.535424,2.466304,2.46384,2.589184,2.542432,2.532224,2.523168,2.564864,2.541824,2.540928,2.5183999999999997,2.47568,2.52672,2.596704,2.4735039999999997,2.5046079999999997,2.49712]},"submissionOrReadback":[{"median":0,"p95":0.20000000298023224,"samples":[0.09999999403953552,0,0,0.09999999403953552,0,0,0,0,0,0,0,0,0.20000000298023224,0,0,0.10000000894069672,0,0,0.20000000298023224,0,0,0,0,0]},{"median":1.1000000014901161,"p95":3.2999999970197678,"samples":[0.7999999970197678,0.9000000059604645,0.8999999910593033,3.5999999940395355,1.300000011920929,1.0999999940395355,2.3999999910593033,1.2000000029802322,0.9000000059604645,1.2999999970197678,0.8999999910593033,0.800000011920929,3,1.5,0.8999999910593033,2.0999999940395355,1.0999999940395355,0.9000000059604645,3.2999999970197678,1.4000000059604645,0.7999999970197678,3.0999999940395355,1.1000000089406967,0.7999999970197678]}]},{"settings":{"count":88,"tile":64,"capacity":64,"crowded":false,"time":6},"width":2560,"height":1440,"gpu":"ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)","clock":"GPU timer","rounds":24,"warmup":6,"candidates":{"avg":28.93695652173913,"max":86,"overflow":36,"tiles":920,"bytes":122880},"error":{"pixels":3686400,"changed":0,"max":0,"mean":0},"listBuild":{"median":0.05312500009313226,"p95":0.13750000018626451,"samples":[0.13750000018626451,0.09687499981373549,0.05000000027939677,0.046875,0.049999999813735485,0.05624999990686774,0.05312500009313226],"repeats":32},"all":{"median":4.880176,"p95":5.438528,"samples":[5.3544,4.654336,4.642912,5.2108479999999995,5.208704,4.897088,4.880896,4.849952,4.85232,4.66096,4.659263999999999,4.976287999999999,4.853216,4.645568,4.643552,5.2108799999999995,4.577408,4.578208,5.44768,5.438528,4.894272,5.31008,5.311744,4.879455999999999]},"tiled":{"median":2.518176,"p95":2.79792,"samples":[2.7563519999999997,2.754752,2.393856,2.684224,2.615392,2.527168,2.507904,2.505152,2.509184,2.5463679999999997,2.4117759999999997,2.45344,2.42496,2.396864,2.397344,2.775168,2.369536,2.360608,2.79792,2.80288,2.426592,2.7377599999999997,2.546944,2.54784]},"submissionOrReadback":[{"median":0,"p95":0.10000000894069672,"samples":[0.10000000894069672,0,0,0.09999999403953552,0,0,0,0,0,0,0.10000000894069672,0,0.20000000298023224,0,0,0,0,0.09999999403953552,0.10000000894069672,0,0,0,0.10000000894069672,0]},{"median":0.19999998807907104,"p95":0.5,"samples":[0.09999999403953552,0.09999999403953552,0,0.10000000894069672,0.10000000894069672,0,0.20000000298023224,0,0.09999999403953552,0.5,0.19999998807907104,0.30000001192092896,0.20000000298023224,0.29999999701976776,0.29999999701976776,0.29999999701976776,0.20000000298023224,0.20000000298023224,0.19999998807907104,0,0.10000000894069672,0.3999999910593033,0.09999999403953552,0.6000000089406967]}]},{"settings":{"count":88,"tile":32,"capacity":16,"crowded":false,"time":6},"width":2560,"height":1440,"gpu":"ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)","clock":"GPU timer","rounds":24,"warmup":6,"candidates":{"avg":28.185555555555556,"max":84,"overflow":3535,"tiles":3600,"bytes":122880},"error":{"pixels":3686400,"changed":0,"max":0,"mean":0},"listBuild":{"median":0.14687500009313226,"p95":0.15312500018626451,"samples":[0.15000000037252903,0.13749999972060323,0.14687500009313226,0.14374999981373549,0.14687500009313226,0.14687500009313226,0.15312500018626451],"repeats":32},"all":{"median":5.2410239999999995,"p95":6.046176,"samples":[5.8076159999999994,4.600639999999999,5.5687999999999995,5.866624,5.19088,5.03872,5.86688,4.778016,5.126912,5.477664,5.475264,5.3138559999999995,5.964064,4.966848,4.9542399999999995,4.980928,4.881152,6.046176,6.04752,5.29632,5.291168,3.6692479999999996,3.684608,5.171584]},"tiled":{"median":5.137808,"p95":6.020639999999999,"samples":[5.492864,3.691872,5.5341119999999995,5.823487999999999,5.0057279999999995,5.02208,4.775104,4.748352,6.001119999999999,5.556928,5.2748479999999995,5.298272,6.020639999999999,5.0021759999999995,5.003616,6.0936319999999995,4.840096,4.917888,5.937024,5.325536,5.2535359999999995,4.322368,3.718912,3.663904]},"submissionOrReadback":[{"median":0,"p95":0.19999998807907104,"samples":[0.09999999403953552,0,0,0,0,0.10000000894069672,0.19999998807907104,0,0,0,0.09999999403953552,0,0.10000000894069672,0,0,0,0.09999999403953552,0,0.19999998807907104,0.10000000894069672,0,0.09999999403953552,0,0]},{"median":0.3999999910593033,"p95":0.7999999970197678,"samples":[0.30000001192092896,0.09999999403953552,0.29999999701976776,0.5,0.29999999701976776,0.29999999701976776,0.4000000059604645,0.29999999701976776,0.4000000059604645,0.5,0.4000000059604645,0.3999999910593033,0.20000000298023224,0.19999998807907104,0.20000000298023224,0.7999999970197678,0.29999999701976776,0.30000001192092896,0.5,0.5999999940395355,0.5,1.0999999940395355,0.6000000089406967,0.3999999910593033]}]},{"settings":{"count":88,"tile":32,"capacity":128,"crowded":false,"time":6},"width":2560,"height":1440,"gpu":"ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)","clock":"GPU timer","rounds":24,"warmup":6,"candidates":{"avg":28.185555555555556,"max":84,"overflow":0,"tiles":3600,"bytes":929792},"error":{"pixels":3686400,"changed":0,"max":0,"mean":0},"listBuild":{"median":0.19375000009313226,"p95":0.21562500018626451,"samples":[0.21562500018626451,0.19687499990686774,0.20000000018626451,0.19062499981373549,0.19375000009313226,0.19062499981373549,0.19062500027939677],"repeats":32},"all":{"median":5.0564160000000005,"p95":5.363872,"samples":[3.713632,3.6742719999999998,5.0664,5.186528,5.146751999999999,5.099136,5.37728,5.197056,5.020992,5.208864,5.211104,5.090847999999999,5.036288,5.0208639999999995,5.19024,5.018496,4.985824,5.363872,5.059584,5.052639999999999,5.053248,5.034816,4.862464,4.566911999999999]},"tiled":{"median":2.681152,"p95":3.0956479999999997,"samples":[1.987072,2.0228159999999997,2.6898239999999998,2.713824,2.692128,2.6879359999999997,2.8300799999999997,2.797536,2.6240319999999997,2.715744,2.7003839999999997,3.0956479999999997,2.6661759999999997,2.623744,2.766752,2.681664,2.6453439999999997,2.6463039999999998,2.6449279999999997,2.68064,2.679648,3.2083839999999997,2.3997759999999997,2.4309439999999998]},"submissionOrReadback":[{"median":0,"p95":0.29999999701976776,"samples":[0.29999999701976776,0,0,0.09999999403953552,0,0.10000000894069672,0.20000000298023224,0,0,0,0.09999999403953552,0.09999999403953552,0.10000000894069672,0,0,0,0,0,0.29999999701976776,0.09999999403953552,0.10000000894069672,0.09999999403953552,0,0]},{"median":0.8500000014901161,"p95":1.2000000029802322,"samples":[0.29999999701976776,0.29999999701976776,0.29999999701976776,1,1.1000000089406967,0.5999999940395355,1.199999988079071,0.9000000059604645,0.5,1.2000000029802322,0.5,0.4000000059604645,1.0999999940395355,0.7999999970197678,0.6000000089406967,0.7999999970197678,0.5,0.3999999910593033,1.2000000029802322,1.2000000029802322,1.0999999940395355,1.800000011920929,1.0999999940395355,1.1000000089406967]}]},{"settings":{"count":1000,"tile":32,"capacity":128,"crowded":false,"time":6},"width":2560,"height":1440,"gpu":"ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)","clock":"GPU timer","rounds":24,"warmup":6,"candidates":{"avg":78.01777777777778,"max":717,"overflow":460,"tiles":3600,"bytes":929792},"error":{"pixels":3686400,"changed":0,"max":0,"mean":0},"listBuild":{"median":0.633333332836628,"p95":0.6750000007450581,"samples":[0.6583333338300387,0.616666667163372,0.625,0.633333332836628,0.6083333330849806,0.6750000007450581,0.6416666656732559],"repeats":12},"all":{"median":56.830079999999995,"p95":67.0456,"samples":[42.324352,56.501504,56.99632,55.357215999999994,67.0456,61.829567999999995,41.820448,61.726848,58.220575999999994,51.742784,65.509728,70.724768,47.326816,61.728607999999994,60.290079999999996,50.369279999999996,59.12528,60.70896,49.174175999999996,54.883264,56.66384,50.370912,56.123647999999996,59.783359999999995]},"tiled":{"median":12.18024,"p95":13.60112,"samples":[11.644096,11.670592,12.07312,8.944799999999999,13.378176,12.848063999999999,13.285344,14.02544,12.013727999999999,9.268991999999999,13.047296,13.162336,12.713536,13.60112,12.28736,10.554079999999999,12.38576,12.617695999999999,11.172448,11.454176,12.411807999999999,10.093152,12.019487999999999,11.978463999999999]},"submissionOrReadback":[{"median":0,"p95":0.10000000894069672,"samples":[0.10000000894069672,0,0,0,0,0,0.09999999403953552,0,0,0,0,0,0.10000000894069672,0,0,0.09999999403953552,0,0,0.19999998807907104,0.09999999403953552,0,0,0,0.09999999403953552]},{"median":0.8999999985098839,"p95":2.1000000089406967,"samples":[0.7999999970197678,0.7000000029802322,1.7000000029802322,1.5,0.7000000029802322,0.7000000029802322,1.5,0.9000000059604645,0.7000000029802322,1.1000000089406967,0.7999999970197678,0.7999999970197678,1,1,0.8999999910593033,0.7000000029802322,0.5999999940395355,0.7000000029802322,1,0.9000000059604645,0.7000000029802322,2.6000000089406967,2.0999999940395355,2.1000000089406967]}]},{"settings":{"count":1000,"tile":32,"capacity":16,"crowded":true,"time":6},"width":2560,"height":1440,"gpu":"ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)","clock":"GPU timer","rounds":24,"warmup":6,"candidates":{"avg":186.06472222222223,"max":1000,"overflow":1418,"tiles":3600,"bytes":122880},"error":{"pixels":3686400,"changed":0,"max":0,"mean":0},"listBuild":{"median":0.9499999992549419,"p95":0.9583333333333334,"samples":[0.9500000004967054,0.933333333581686,0.9583333333333334,0.9499999992549419,0.941666666418314,0.9583333333333334,0.9416666676600774],"repeats":12},"all":{"median":56.055952,"p95":64.57119999999999,"samples":[48.094656,50.964864,51.187839999999994,53.168639999999996,59.104256,56.122271999999995,53.042784,53.861376,55.995647999999996,54.489408,67.796352,61.670336,44.542144,57.853792,56.259584,52.269631999999994,59.519776,56.727295999999996,51.94784,56.177696,56.116256,57.95344,64.57119999999999,55.052383999999996]},"tiled":{"median":22.329968,"p95":28.05456,"samples":[20.329408,20.255232,21.142144,19.272607999999998,22.983648,22.637504,20.991104,21.133343999999997,22.29872,20.188831999999998,29.846272,28.05456,23.610048,22.960767999999998,22.361216,19.132064,23.44128,22.998272,21.516704,21.859296,22.73296,19.893088,24.188191999999997,22.882175999999998]},"submissionOrReadback":[{"median":0,"p95":0.19999998807907104,"samples":[0,0,0,0.10000000894069672,0,0.09999999403953552,0.20000000298023224,0,0,0,0.09999999403953552,0,0.09999999403953552,0,0,0.10000000894069672,0,0,0.19999998807907104,0,0,0,0,0]},{"median":1,"p95":2.4000000059604645,"samples":[1.0999999940395355,0.9000000059604645,1.0999999940395355,1,1,1,3.2000000029802322,1.4000000059604645,0.9000000059604645,1,0.9000000059604645,0.8999999910593033,1.0999999940395355,1,0.9000000059604645,1,0.8999999910593033,0.9000000059604645,2.4000000059604645,1.5,1.4000000059604645,1.5,1.4000000059604645,1.3999999910593033]}]},{"settings":{"count":88,"tile":32,"capacity":16,"crowded":true,"time":6},"width":2560,"height":1440,"gpu":"ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)","clock":"GPU timer","rounds":24,"warmup":6,"candidates":{"avg":16.57777777777778,"max":88,"overflow":968,"tiles":3600,"bytes":122880},"error":{"pixels":3686400,"changed":0,"max":0,"mean":0},"listBuild":{"median":0.09062500018626451,"p95":0.09375,"samples":[0.09062500018626451,0.09062499972060323,0.09062500018626451,0.08749999990686774,0.09062500018626451,0.09375,0.09062499972060323],"repeats":32},"all":{"median":5.5710560000000005,"p95":5.646751999999999,"samples":[5.44496,5.44048,5.560864,5.566592,5.566368,5.621983999999999,5.647904,5.521312,5.5248,5.646751999999999,5.60704,5.57552,5.554784,5.551488,5.54416,5.599136,5.59328,5.644512,5.626048,5.592384,5.606176,5.596672,5.500992,5.504256]},"tiled":{"median":2.4463999999999997,"p95":2.4890239999999997,"samples":[2.389792,2.387296,2.46896,2.4659519999999997,2.443232,2.443712,2.4344639999999997,2.451456,2.4251519999999998,2.481856,2.448032,2.444768,2.4375039999999997,2.4247039999999997,2.443488,2.461408,2.497248,2.473792,2.4890239999999997,2.464288,2.4810239999999997,2.484352,2.422176,2.423072]},"submissionOrReadback":[{"median":0,"p95":0.20000000298023224,"samples":[0.10000000894069672,0,0,0.09999999403953552,0,0,0.20000000298023224,0,0.10000000894069672,0,0,0,0.09999999403953552,0,0,0.20000000298023224,0,0,0.20000000298023224,0,0,0.09999999403953552,0,0]},{"median":0.14999999850988388,"p95":0.30000001192092896,"samples":[0.09999999403953552,0.09999999403953552,0.20000000298023224,0.20000000298023224,0.10000000894069672,0.19999998807907104,0,0.09999999403953552,0.09999999403953552,0.20000000298023224,0.09999999403953552,0.10000000894069672,0.09999999403953552,0.10000000894069672,0.20000000298023224,0.4000000059604645,0.09999999403953552,0.10000000894069672,0.20000000298023224,0.19999998807907104,0.20000000298023224,0.30000001192092896,0.20000000298023224,0.20000000298023224]}]},{"settings":{"count":256,"tile":16,"capacity":128,"crowded":true,"time":6},"width":2560,"height":1440,"gpu":"ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)","clock":"GPU timer","rounds":24,"warmup":6,"candidates":{"avg":45.736875,"max":256,"overflow":2349,"tiles":14400,"bytes":3719168},"error":{"pixels":3686400,"changed":0,"max":0,"mean":0},"listBuild":{"median":1.4031249997206032,"p95":1.4343749997206032,"samples":[1.4343749997206032,1.3875000001862645,1.4125000000931323,1.4031249997206032,1.4125000000931323,1.3968750000931323,1.3843749999068677],"repeats":32},"all":{"median":12.482752,"p95":13.850399999999999,"samples":[10.777792,13.139135999999999,13.334368,10.73568,11.83616,14.355775999999999,12.182272,12.416511999999999,13.532352,12.116,12.063264,13.840447999999999,12.548992,12.306783999999999,13.512927999999999,12.033631999999999,12.299328,13.850399999999999,13.132223999999999,12.627519999999999,13.833952,11.906144,12.089888,13.483616]},"tiled":{"median":4.021856,"p95":6.268864,"samples":[5.744864,6.268864,6.235968,5.7978879999999995,6.1033599999999995,6.52,3.72784,3.692768,4.32928,4.806464,3.865248,3.9766079999999997,3.678816,3.700512,4.355968,4.001792,4.0168,4.026911999999999,3.8398719999999997,3.7842559999999996,4.365472,4.388256,3.9286399999999997,3.9775359999999997]},"submissionOrReadback":[{"median":0,"p95":0.10000000894069672,"samples":[0,0,0,0.10000000894069672,0,0,0.09999999403953552,0,0,0,0,0.09999999403953552,0.09999999403953552,0,0,0,0.09999999403953552,0,0.10000000894069672,0,0,0,0,0]},{"median":1.8000000044703484,"p95":2.7999999970197678,"samples":[1.5999999940395355,1.5999999940395355,1.6000000089406967,2.2999999970197678,1.699999988079071,1.800000011920929,2.7999999970197678,2,1.800000011920929,2.2000000029802322,1.7999999970197678,1.7000000029802322,2.5,1.9000000059604645,1.8999999910593033,1.7999999970197678,1.6000000089406967,1.5999999940395355,3.699999988079071,1.7000000029802322,1.6000000089406967,2.7000000029802322,2.1000000089406967,1.699999988079071]}]},{"settings":{"count":256,"tile":32,"capacity":128,"crowded":false,"time":6},"width":2560,"height":1440,"gpu":"ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)","clock":"GPU timer","rounds":24,"warmup":6,"candidates":{"avg":36.923611111111114,"max":200,"overflow":77,"tiles":3600,"bytes":929792},"error":{"pixels":3686400,"changed":0,"max":0,"mean":0},"listBuild":{"median":0.27187499962747097,"p95":0.28125,"samples":[0.2687500002793968,0.2624999997206032,0.27187500009313226,0.2625000001862645,0.28125,0.27187499962747097,0.27500000037252903],"repeats":32},"all":{"median":14.127151999999999,"p95":19.151007999999997,"samples":[11.666432,13.849535999999999,18.779072,17.862752,16.744896,20.898944,19.151007999999997,16.778048,16.409472,9.211616,11.909696,14.105087999999999,13.96016,13.374528,14.512863999999999,14.119615999999999,14.152832,14.195839999999999,14.149087999999999,14.029952,14.076799999999999,13.79872,14.027584,14.134687999999999]},"tiled":{"median":3.5613919999999997,"p95":5.098528,"samples":[2.9487039999999998,2.9881599999999997,5.030336,5.098528,5.139679999999999,5.096768,3.715296,3.713504,4.0168,3.097216,3.524224,3.550528,3.337984,3.23424,3.6329919999999998,3.686496,3.560736,3.58512,3.5214719999999997,3.547104,3.515968,3.469376,3.5826559999999996,3.562048]},"submissionOrReadback":[{"median":0,"p95":0.10000000894069672,"samples":[0.09999999403953552,0,0,0,0,0,0.09999999403953552,0,0,0.10000000894069672,0,0,0.10000000894069672,0,0.09999999403953552,0,0.10000000894069672,0,0.10000000894069672,0,0,0,0,0]},{"median":0.6500000059604645,"p95":1.7000000029802322,"samples":[0.29999999701976776,0.29999999701976776,0.4000000059604645,1,0.6000000089406967,0.3999999910593033,0.7000000029802322,0.5999999940395355,0.6000000089406967,1.5999999940395355,1.2999999970197678,1.4000000059604645,1.8999999910593033,1.6000000089406967,1.2000000029802322,1.7000000029802322,0.8999999910593033,0.9000000059604645,0.5,0.3999999910593033,0.29999999701976776,0.7000000029802322,0.4000000059604645,0.3999999910593033]}]},{"settings":{"count":88,"tile":32,"capacity":64,"crowded":true,"time":6},"width":2560,"height":1440,"gpu":"ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)","clock":"GPU timer","rounds":24,"warmup":6,"candidates":{"avg":16.57777777777778,"max":88,"overflow":455,"tiles":3600,"bytes":471040},"error":{"pixels":3686400,"changed":0,"max":0,"mean":0},"listBuild":{"median":0.10625000018626451,"p95":0.12187499972060323,"samples":[0.11875000037252903,0.11249999981373549,0.10625000018626451,0.12187499972060323,0.10625000018626451,0.10312499990686774,0.10625000018626451],"repeats":32},"all":{"median":5.6064799999999995,"p95":5.710656,"samples":[5.097055999999999,5.085471999999999,5.66064,5.74256,5.710656,5.660736,5.625312,5.613887999999999,5.624224,5.566624,5.518496,5.5190719999999995,5.6505279999999996,5.501151999999999,5.49296,5.68624,5.532672,5.480096,5.5816,5.610431999999999,5.646368,5.58688,5.6025279999999995,5.647136]},"tiled":{"median":2.191776,"p95":2.249888,"samples":[1.9876159999999998,1.9760959999999999,2.26224,2.249888,2.2182399999999998,2.248256,2.188288,2.182944,2.21248,2.214848,2.149152,2.147712,2.232736,2.1351679999999997,2.150592,2.215168,2.137696,2.1697599999999997,2.1662719999999998,2.203232,2.206304,2.183872,2.232288,2.195264]},"submissionOrReadback":[{"median":0,"p95":0.10000000894069672,"samples":[0.09999999403953552,0,0,0.10000000894069672,0,0,0,0,0,0,0,0,0.10000000894069672,0,0.09999999403953552,0.09999999403953552,0,0,0.20000000298023224,0,0,0.10000000894069672,0,0.09999999403953552]},{"median":0.30000001192092896,"p95":0.8999999910593033,"samples":[0.09999999403953552,0.20000000298023224,0.10000000894069672,0.7000000029802322,0.29999999701976776,0.29999999701976776,0.30000001192092896,0.19999998807907104,0.20000000298023224,0.30000001192092896,0.19999998807907104,0.10000000894069672,0.5,0.29999999701976776,0.30000001192092896,0.7999999970197678,0.5,0.5,1.2999999970197678,0.7000000029802322,0.5999999940395355,0.8999999910593033,0.699999988079071,0.6000000089406967]}]}],"cpp":"#include \u003calgorithm\u003e\n#include \u003ccstdint\u003e\n#include \u003ciostream\u003e\n#include \u003cnumeric\u003e\n#include \u003cstdexcept\u003e\n#include \u003cstring\u003e\n#include \u003cvector\u003e\n\nusing Id = std::uint16_t;\nusing List = std::vector\u003cId\u003e;\n\nstruct Pixel { int x, y; };\n\nPixel pixelFromNumber(int number, int width) {\n    return {number % width, number / width};\n}\n\n// 包含左边和上边，不包含右边和下边。相邻的灯可以共用一条边。\nstruct Rect {\n    int left, top, right, bottom;\n    bool covers(Pixel p) const {\n        return left \u003c= p.x \u0026\u0026 p.x \u003c right \u0026\u0026 top \u003c= p.y \u0026\u0026 p.y \u003c bottom;\n    }\n};\n\nstruct Tile {\n    List ids;\n    bool overflow = false;\n};\n\nstruct Grid {\n    int side, columns;\n    std::vector\u003cTile\u003e tiles;\n\n    const Tile\u0026 at(Pixel p) const {\n        int column = p.x / side;\n        int row = p.y / side;\n        return tiles[row * columns + column];\n    }\n};\n\nGrid build(int width, int height, int side, std::size_t capacity,\n           const std::vector\u003cRect\u003e\u0026 lights) {\n    if (width \u003c= 0 || height \u003c= 0 || side \u003c= 0 || lights.size() \u003e 65536)\n        throw std::invalid_argument(\"Invalid grid or light count\");\n\n    // 例如一行 17 个像素，边长 8，最后剩下的一个像素也要有自己的块。\n    int columns = (width + side - 1) / side;\n    int rows = (height + side - 1) / side;\n    Grid grid{side, columns, std::vector\u003cTile\u003e(columns * rows)};\n\n    for (std::size_t i = 0; i \u003c lights.size(); ++i) {\n        Rect r = lights[i];\n        int x0 = std::max(0, r.left), x1 = std::min(width, r.right);\n        int y0 = std::max(0, r.top),  y1 = std::min(height, r.bottom);\n        if (x0 \u003e= x1 || y0 \u003e= y1) continue;\n\n        // x1 是第一个不受光的列，所以最后一个受光像素的列号是 x1 - 1。\n        for (int row = y0 / side; row \u003c= (y1 - 1) / side; ++row) {\n            for (int col = x0 / side; col \u003c= (x1 - 1) / side; ++col) {\n                Tile\u0026 t = grid.tiles[row * columns + col];\n                if (t.ids.size() \u003c capacity) t.ids.push_back(static_cast\u003cId\u003e(i));\n                else t.overflow = true;\n            }\n        }\n    }\n    return grid;\n}\n\nconst List\u0026 candidates(const Tile\u0026 tile, const List\u0026 all) {\n    // 只让装不下的块重查全部灯。直接使用截短的列表会让画面少掉一部分光。\n    if (tile.overflow) return all;\n    return tile.ids;\n}\n\nList hits(Pixel p, const List\u0026 ids, const std::vector\u003cRect\u003e\u0026 lights) {\n    List result;\n    for (Id id : ids)\n        if (lights.at(id).covers(p)) result.push_back(id);\n    return result;\n}\n\nvoid require(bool ok, const char* label) {\n    if (!ok) throw std::runtime_error(label);\n}\n\nstruct Stats {\n    std::size_t fullChecks = 0, tiledChecks = 0;\n    int overflowTiles = 0, brokenPixels = 0;\n};\n\nStats compare(int width, int height, int side, std::size_t capacity,\n              const std::vector\u003cRect\u003e\u0026 lights) {\n    Grid grid = build(width, height, side, capacity, lights);\n    List all(lights.size());\n    std::iota(all.begin(), all.end(), Id{0});\n    Stats stats;\n    for (const Tile\u0026 t : grid.tiles)\n        if (t.overflow) ++stats.overflowTiles;\n\n    for (int i = 0; i \u003c width * height; ++i) {\n        Pixel p = pixelFromNumber(i, width);\n        const Tile\u0026 t = grid.at(p);\n        const List\u0026 ids = candidates(t, all);\n        List expected = hits(p, all, lights);\n        // 比较具体灯号，单看数量可能漏掉“数量相同、灯却不同”的情况。\n        require(hits(p, ids, lights) == expected, \"Pixel mismatch\");\n        stats.fullChecks += all.size();\n        stats.tiledChecks += ids.size();\n\n        // 故意不回退一次，单独数出会出错的像素，不参与上面的统计。\n        if (t.overflow \u0026\u0026 hits(p, t.ids, lights) != expected) ++stats.brokenPixels;\n    }\n    return stats;\n}\n\nvoid selfTest() {\n    Pixel p = pixelFromNumber(6, 4);\n    require(p.x == 2 \u0026\u0026 p.y == 1, \"Pixel mapping\");\n\n    std::vector\u003cRect\u003e edges{{-3,-2,8,8}, {8,0,16,8}, {16,8,20,14},\n                            {-5,1,0,3}, {17,6,25,9}, {8,0,8,1}};\n    Grid g = build(17, 9, 8, 2, edges);\n    require(g.columns == 3 \u0026\u0026 g.tiles.size() == 6, \"Partial tiles\");\n    require(g.at({7,0}).ids == List{0} \u0026\u0026 g.at({8,0}).ids == List{1}, \"Shared edge\");\n    require(g.at({16,8}).ids == List{2}, \"Bottom right\");\n    compare(17, 9, 8, 2, edges);\n    require(compare(17, 9, 8, 2, {}).tiledChecks == 0, \"Empty scene\");\n\n    std::vector\u003cRect\u003e many(300, {-2,-2,0,0});\n    many[299] = {0,0,1,1};\n    require(build(8, 8, 8, 1, many).at({0,0}).ids == List{299}, \"16-bit index\");\n    compare(8, 8, 8, 1, many);\n\n    std::vector\u003cRect\u003e crowd(1000, {8,8,16,16});\n    Stats s = compare(32, 24, 8, 16, crowd);\n    require(s.overflowTiles == 1 \u0026\u0026 s.brokenPixels == 64, \"Overflow control\");\n    require(s.tiledChecks == 64000, \"Only one tile should fall back\");\n    std::cout \u003c\u003c \"Pixel 6, width 4 -\u003e (2, 1)\\n\"\n              \u003c\u003c \"1000 lights, capacity 16: \" \u003c\u003c s.overflowTiles \u003c\u003c \" overflow tile\\n\"\n              \u003c\u003c \"Wrong pixels without fallback: \" \u003c\u003c s.brokenPixels \u003c\u003c \", with fallback: 0\\n\";\n}\n\nint main(int argc, char** argv) try {\n    std::string choice = argc == 2 ? argv[1] : \"all\";\n    if (argc \u003e 2 || (choice != \"all\" \u0026\u0026 choice != \"8\" \u0026\u0026 choice != \"16\" \u0026\u0026\n                     choice != \"32\" \u0026\u0026 choice != \"64\"))\n        throw std::invalid_argument(\"Usage: TileLights [8|16|32|64|all]\");\n    selfTest();\n\n    // 用固定的 11 列、8 行灯阵做对照。四组只改变块的大小。\n    std::vector\u003cRect\u003e lamps;\n    for (int y = 0; y \u003c 8; ++y)\n        for (int x = 0; x \u003c 11; ++x)\n            lamps.push_back({9*x-3, 8*y-2, 9*x+12, 8*y+10});\n\n    std::cout \u003c\u003c \"97 x 65 pixels, 88 rectangles, capacity 128\\n\";\n    for (int side : {8,16,32,64}) {\n        if (choice != \"all\" \u0026\u0026 choice != std::to_string(side)) continue;\n        Stats s = compare(97, 65, side, 128, lamps);\n        require(s.overflowTiles == 0, \"Unexpected overflow\");\n        std::cout \u003c\u003c \"side=\" \u003c\u003c side \u003c\u003c \"  all=\" \u003c\u003c s.fullChecks\n                  \u003c\u003c \"  tiled=\" \u003c\u003c s.tiledChecks \u003c\u003c \"  mismatches=0\\n\";\n    }\n    std::cout \u003c\u003c \"PASS\\n\";\n    return 0;\n} catch (const std::exception\u0026 e) {\n    std::cerr \u003c\u003c e.what() \u003c\u003c '\\n';\n    return 1;\n}\n"}</script>
+<script>'use strict';
+const $=id=>document.getElementById(id),all=sel=>[...document.querySelectorAll(sel)];
+const bundle=JSON.parse($('bundle').textContent),{lessons,measurements,steps}=bundle;
+const start={count:88,tile:32,capacity:64,crowded:false,time:6};
+const names=['pixel','ray','lights','ao','csm','ink','ai'];
+const topics=[lessons[0],lessons[1],{title:'灯市 · 分块光照',question:'每个像素都得算完所有灯吗？'},lessons[3],lessons[4],lessons[5],lessons[2]];
+const escape=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const external=(href,t)=>'<a target="_blank" rel="noopener" href="'+href+'">'+t+' ↗</a>';
+const num=n=>Number(n).toFixed(3),pretty=n=>Number(n).toLocaleString('en-US');
+const row=(label,data)=>'<div class="dataRow"><span>'+label+'</span><b>'+data+'</b></div>';
+function pathKey(s){return [s.count,s.tile,s.capacity,s.crowded,s.time].join('/')}
+const saved=new Map(measurements.map(m=>[pathKey(m.settings),m])),local=new Map();
+function options(){return {count:+$('count').value,tile:+$('tile').value,capacity:+$('cap').value,crowded:$('layout').value==='dense',time:+$('time').value}}
+let engine,gl,mode='tile',tab='try',broken=false,busy=false,stop=false,objectURL=null,raf=0,started=false;
+const canvas=$('screen'),modes={tile:'分块照明',all:'逐灯对照',heat:'热力图',normal:'法线'};
+let unavailable='';
+function init(){
+  if(started)return;started=true;
+  try{
+    gl=canvas.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:true,depth:false});
+    if(!gl)throw Error('当前浏览器没有启用 WebGL 2。');
+    engine=createMarket(gl);
+    canvas.addEventListener('webglcontextlost',()=>{unavailable='图形上下文已中断，请刷新重试。';$('error').textContent=unavailable;canvas.hidden=true;engine=null});
+  }catch(e){unavailable=e.message+' 仍可播放短片和查看已有记录。';canvas.hidden=true;$('error').textContent=unavailable;$('cover').after(Object.assign(document.createElement('video'),{src:'../../videos/lights.mp4',controls:true,muted:true,playsInline:true}));}
+}
+function activate(sel,attr,val){
+ for(const b of all(sel)){const active=b.dataset[attr]===val;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))}
+}
+function setTab(t){
+  if(busy)return;
+  if(broken&&t!=='ask')setFault(false);
+  tab=t;activate('#tabs button','tab',t);
+  for(const p of all('.pane'))p.hidden=p.id!==t;
+  render()
+}
+$('seeFilm').onclick=()=>{$('movie').showModal();$('film').play().catch(()=>{})};
+$('movie').onclose=()=>$('film').pause();
+function render(){
+  if(busy||$('market').hidden)return;
+  const cfg=options();$('clock').value=cfg.time.toFixed(1)+' s';
+  activate('#modes button','mode',mode);
+  $('breakIt').classList.toggle('active',broken);
+  $('flag').textContent=engine?(broken?'故障演示　·　截断灯表':modes[mode]+'　·　2560 × 1440'):'短片';
+  if(!unavailable)$('error').textContent='';
+  if(engine){
+    try{
+      const data=engine.draw({...cfg,fast:mode!=='all',mode:mode==='heat'?3:mode==='normal'?2:0});
+      $('avg').textContent=mode==='all'?'—':data.avg.toFixed(1);
+      $('peak').textContent=mode==='all'?'—':data.max;
+      $('over').textContent=mode==='all'?'—':pretty(data.overflow);
+      const note=mode==='normal'?'红、绿、蓝分别编码表面朝向的三个分量。灯光只在正常着色时参与计算。':mode==='heat'?'蓝色候选少，橙色候选多，粉色代表装不下的块。热力图显示候选数量，不代表耗时。':mode==='all'?'每个可见表面像素遍历全部 '+cfg.count+' 盏灯。切回分块，观察画面是否保持一致。':broken?'当前故意只取前 16 个编号。观察屋檐和巷子两侧。':'共 '+pretty(data.tiles)+' 块，灯表上传 '+(data.bytes/1048576).toFixed(2)+' MiB。'+(data.overflow?'其中 '+pretty(data.overflow)+' 块改查全部灯，避免漏光。':'每块都能放下自己的候选灯。');
+      $('caption').textContent=note;
+    }catch(e){$('error').textContent=e.message;}
+  }
+  refreshMetrics();
+  disable(false);
+}
+function bar(label,t,width){
+ return '<div class="unit"><div class="between"><span>'+label+'</span><b>'+num(t)+' ms</b></div><div class="bar"><i style="width:'+width+'%"></i></div></div>'
+}
+function refreshMetrics(){
+  const key=pathKey(options()),m=local.get(key)||saved.get(key);
+  if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null}
+  $('export').hidden=true;
+  if(!m){
+    $('quickName').textContent='这组参数还没测速';$('quick').textContent='等待测量';
+    $('perfTag').textContent='当前参数无已存记录。改变一个参数后可重新测试。';
+    $('compare').innerHTML='<p>保持相机和灯光相同，分别计算逐灯和分块的耗时。</p>';return
+  }
+  const gpu=m.clock==='GPU timer',clock=gpu?'GPU 绘制':'含 1 像素读回的往返';
+  const a=m.all.median,b=m.tiled.median,largest=Math.max(a,b,.00001),gain=a>0?(a-b)/a*100:0;
+  const tag=(local.has(key)?'本次测量':'随包实测')+'　·　'+clock+'中位数';
+  $('quickName').textContent=tag;
+  $('quick').textContent=num(a)+' → '+num(b)+' ms';
+  $('perfTag').textContent=tag+'　/　'+m.rounds+' 轮';
+  $('compare').innerHTML=bar('逐灯',a,100*a/largest)+bar('分块',b,100*b/largest)
+    +row('分块耗时变化',a?((gain>=0?'降低 ':'增加 ')+Math.abs(gain).toFixed(1)+'%'):'低于时钟精度')
+    +row('P95　逐灯 / 分块',num(m.all.p95)+' / '+num(m.tiled.p95)+' ms')
+    +row('CPU 单独建表',num(m.listBuild.median)+' ms')
+    +row('RGB 不同像素',pretty(m.error.changed)+' / '+pretty(m.error.pixels))
+    +row('最大通道差',m.error.max+' / 255');
+  if(local.has(key)){objectURL=URL.createObjectURL(new Blob([JSON.stringify(m,null,2)],{type:'application/json'}));$('export').href=objectURL;$('export').hidden=false}
+}
+function setFault(v){if(v!==broken && engine)engine.demonstrateLoss(v);broken=v}
+function change(s){
+  setFault(false);mode='tile';
+  $('count').value=s.count;$('tile').value=s.tile;$('cap').value=s.capacity;$('layout').value=s.crowded?'dense':'street';$('time').value=s.time;
+  $('notice').textContent='';$('diagnosis').textContent='模拟时固定为 88 盏灯、32 像素分块、容量 16。先猜哪些位置会少光，再查看误差。';render()
+}
+function disable(state){
+ for(const i of all('#modes button[data-mode],#config select,#time,#reset,#tabs button,#fault,#check,#records,#breakIt,#repair'))i.disabled=state||(!engine&&!['records'].includes(i.id)&& !i.dataset.tab);
+ $('run').disabled=!engine;
+}
+async function benchmark(){
+ if(busy){stop=true;return}if(!engine)return;
+ stop=false;busy=true;disable(true);$('run').textContent='停止';
+ $('notice').textContent='预热并核对像素…';const cfg=options();
+ try{
+   const m=await marketBench.measure(gl,engine,cfg,{abort:()=>stop,onProgress:(i,n)=>$('notice').textContent='正在测量　'+i+' / '+n});
+   local.set(pathKey(cfg),m);$('notice').textContent=m.clock==='GPU timer'?'已完成 GPU 查询。可下载逐轮记录。':'浏览器未开放 GPU 查询，本次显示读回往返时间。';
+ }catch(e){$('notice').textContent=e.message}
+ finally{busy=false;disable(false);$('run').textContent='本机测量';render()}
+}
+function check(target){
+ if(!engine)return;
+ try{
+   const {error}=marketBench.images(gl,engine,options());
+   $(target).textContent=(broken?'截断后':'正常回退后')+'，对比逐灯图有 '+pretty(error.changed)+' 个像素不同，最大通道差 '+error.max+' / 255。';
+ }catch(e){$(target).textContent=e.message}finally{render()}
+}
+function fault(v){
+ if(!engine)return;
+ try{
+   change({...start,capacity:16});setTab('ask');setFault(v);check('diagnosis');
+   if(innerWidth<900)$('stage').scrollIntoView({block:'start'});
+ }catch(e){$('diagnosis').textContent=e.message}
+}
+$('breakIt').onclick=()=>fault(true);$('repair').onclick=()=>fault(false);$('fault').onclick=()=>fault(true);
+$('toPerf').onclick=()=>setTab('perf');$('run').onclick=benchmark;$('check').onclick=()=>check('notice');
+for(const b of all('#tabs button'))b.onclick=()=>setTab(b.dataset.tab);
+for(const b of all('#modes button[data-mode]'))b.onclick=()=>{setFault(false);mode=b.dataset.mode;$('diagnosis').textContent='已恢复正常算法。点击模拟漏灯可重新核对像素。';render()};
+for(const el of all('#config select,#time'))el.oninput=()=>{
+  setFault(false);$('notice').textContent='';$('diagnosis').textContent='模拟漏灯会恢复固定参数，再核对像素。';
+  cancelAnimationFrame(raf);raf=requestAnimationFrame(render)
+};
+$('reset').onclick=()=>change(start);
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('stage').requestFullscreen()}catch{$('error').textContent='当前窗口无法全屏，请在独立浏览器中打开。'}};
+$('records').onclick=()=>$('table').showModal();
+for(const m of measurements){
+ const s=m.settings,tr=document.createElement('tr');tr.tabIndex=0;
+ for(const item of [s.crowded?'集中':'沿街',s.count,s.tile,s.capacity,num(m.all.median),num(m.tiled.median),num(m.listBuild.median),m.error.changed]){
+  const td=document.createElement('td');td.textContent=item;tr.append(td)
+ }
+ tr.onclick=()=>{$('table').close();local.delete(pathKey(s));change(s)};
+ tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')tr.click()};
+ $('rows').append(tr)
+}
+const srcs={'market.js':$('marketSource').textContent,'probe.js':$('meterSource').textContent,'native/TileLights.cpp':bundle.cpp};
+function showCode(index){
+ const [label,name,first,last,why,action,impact]=steps[index],lines=srcs[name].split('\n');
+ $('selectStep').value=index;$('srcHead').textContent=name.split('/').pop()+'　·　第 '+first+'–'+last+' 行';
+ $('srcWhy').innerHTML='<b>为什么</b>'+escape(why);$('srcHow').innerHTML='<b>这几行做什么</b>'+escape(action);$('srcThen').innerHTML='<b>接着会怎样</b>'+escape(impact);
+ $('code').innerHTML=lines.slice(first-1,last).map((s,i)=>'<span>'+String(i+first).padStart(3,' ')+'　</span>'+escape(s)).join('\n');
+ $('download').href='advanced/'+name;
+ $('back').disabled=index===0;$('next').disabled=index===steps.length-1;
+ if(!$('source').open)$('source').showModal();
+ $('source').scrollTop=0;$('code').scrollLeft=0
+}
+steps.forEach(([label,name],i)=>{
+ const b=document.createElement('button');b.innerHTML='<span>'+String(i+1).padStart(2,'0')+'</span>'+label;
+ b.onclick=()=>showCode(i);$('chapters').append(b);$('selectStep').add(new Option((i+1)+' / '+steps.length+'　'+label,i))
+});
+$('faultSource').onclick=()=>showCode(5);
+$('back').onclick=()=>showCode(+$('selectStep').value-1);$('next').onclick=()=>showCode(+$('selectStep').value+1);
+$('selectStep').onchange=()=>showCode(+$('selectStep').value);
+for(const b of all('[data-close]'))b.onclick=()=>b.closest('dialog').close();
+function route(){
+ if(busy)stop=true;
+ const id=names.includes(location.hash.slice(1))?location.hash.slice(1):'lights',topic=topics[names.indexOf(id)];
+ document.title=topic.title+' · 进阶课';
+ $('title').textContent=topic.question;
+ for(const a of all('#routes a')){
+   a.classList.toggle('active',a.hash==='#'+id);
+   if(a.classList.contains('active')){$('routes').scrollLeft=Math.max(0,a.offsetLeft-$('routes').offsetLeft-130);a.setAttribute('aria-current','page')}
+   else a.removeAttribute('aria-current')
+ }
+ $('market').hidden=id!=='lights';$('bridge').hidden=id!=='lights';$('other').hidden=id==='lights';
+ $('other').replaceChildren();
+ if(id==='lights'){init();setTab(tab);return}
+ const demo=topic.video?'<video controls muted playsinline preload="auto" src="'+topic.video+'"></video>':'<img alt="'+topic.title+'" src="docs/preview/'+(id==='ray'?'Chapter04':'Chapter02')+'.png">';
+ $('other').innerHTML='<section><div class="stage">'+demo+'</div><div class="othertext"><p><b>动手试</b>'+escape(topic.experiment)+'</p><div class="footlinks">'+external(topic.lab||'阅读器.html#'+topic.steps[id==='ray'?2:0][0],'打开对应实验')+(topic.video?external(topic.video,'看短片'):'')+'</div></div></section><aside class="othertext"><h3>从哪里开始？</h3><p>'+escape(topic.why)+'</p>'
+ +topic.steps.map(([loc,t,ex],i)=>'<a class="step" target="_blank" rel="noopener" href="阅读器.html#'+loc+'"><span>0'+(i+1)+'</span>'+escape(t)+' ↗<small>'+escape(ex)+'</small></a>').join('')
+ +'<details><summary>排错练习</summary><p>'+escape(topic.bug)+'</p><p>'+escape(topic.fix)+'</p></details><details><summary>'+escape(topic.challenge)+'</summary><p>'+escape(topic.answer)+'</p></details></aside>';
+}
+names.forEach((name,i)=>{const a=document.createElement('a');a.href='#'+name;a.textContent=topics[i].title;$('routes').append(a)});
+window.addEventListener('hashchange',route);route();
+</script>
+<script>
+(()=>{
+const {page,files}={"page":"a","files":{"r":"阅读器.html","s":"实现精读.html","i":"项目面试.html","b":"../notes/选型.html","a":"进阶课.html","m":"项目架构.html"}}, $=id=>document.getElementById(id);
+const names={r:'原课',s:'精读',i:'面试题',m:'架构',b:'技术详解',a:'进阶课'};
+const urlOf=(k)=>new URL((page==='b'?'../1vscode-lite/':'')+files[k],location.href);
+const clean=s=>{try{return decodeURIComponent(s||'')}catch{return ''}};
+const hash=()=>clean(location.hash.slice(1))||{m:'island',b:'first',i:'lights-cost',s:'first/1',a:'lights',r:'Chapter02/main.cpp/6'}[page];
+const par=new URLSearchParams(location.search),path=/^[\w.-]+(?:\/[\w.-]+){0,3}$/,chapter=/^[\w.-]+\/[\w.-]+\/\d+$/;
+let orig=par.get('from')||clean(location.search.slice(1));
+if(!chapter.test(orig))orig='';
+const stack=(par.get('via')||'').slice(0,960).split('~').map(s=>s.split('!')).filter(([p,h])=>Object.hasOwn(names,p)&&path.test(h||'')).slice(-8);
+const prev=stack.at(-1);
+function route(k,h,trail){
+ const url=urlOf(k),from=page==='r'?hash():orig;
+ if(k!=='r'&&chapter.test(from))url.searchParams.set('from',from);
+ if(trail.length)url.searchParams.set('via',trail.slice(-8).map(t=>t.join('!')).join('~'));
+ url.hash=h;
+ return url.href
+}
+function forward(k,h){
+ const trail=stack.slice(),here=hash();
+ if(prev&&prev[0]===k&&prev[1]===h)return route(k,h,trail.slice(0,-1));
+ if(path.test(here))trail.push([page,here]);
+ return route(k,h,trail)
+}
+function topic(){
+ const [id,n]=hash().split('/');
+ if(page==='r'){
+  if(/^(Chapter04|Chapter25|reel)$/i.test(id))return ['orbit','orbit/1','orbit-march'];
+  if(id==='Chapter07')return ['gate','csm/1','csm-stability'];
+  if(id==='Chapter08')return ['market','lights/1','lights-cost'];
+  if(id==='Chapter17')return ['island','graph/7','graph-gpu'];
+  if(id==='Chapter18')return ['island','defer/8','first-deferred'];
+  if(id==='Chapter24')return ['island','base/1','first-graph'];
+  if(id==='Chapter03')return ['island','base/4','first-motion'];
+  return ['island','first/1','first-graph']
+ }
+ if(page==='m')return [id];
+ if(page==='a')return [{lights:'market',csm:'gate',ray:'orbit',ao:'island',ai:'island'}[id]||'island'];
+ const root=/^(lights|lights-)/.test(id)?'market':/^(csm|csm-)/.test(id)?'gate':/^(orbit|orbit-)/.test(id)?'orbit':'island';
+ let point='';
+ if(page==='i')point=({'lights-project':'list','lights-overflow':'list','lights-cost':'shade','csm-stability':'maps','csm-pcf':'pcf','first-graph':'frame','graph-gpu':'surface','first-deferred':'light','first-oct':'surface','first-motion':'output','first-mlp':'output','orbit-march':'trace','orbit-threshold':'surface','orbit-pyramid':'glow','orbit-bench':'merge'})[id];
+ if(page==='s'){
+  const paths={first:'frame frame frame frame surface bloom output',base:'frame output surface frame sun sun sun sun bloom',defer:'surface surface light light light light light light',graph:'frame frame frame frame surface surface surface surface surface',orbit:'trace glow glow merge',lights:'list street shade shade',csm:'maps pre blend pcf'};
+  point=paths[id]?.split(' ')[+n-1]||({ao:'light',tsr:'output'})[id]
+ }
+ return [root,point]
+}
+const back=$(({m:'backlink',i:'back',s:'return',a:'trailBack',b:'last',r:'trailBack'})[page]);
+function sync(){
+ const [root,point,q]=topic();
+ if(page==='r'){
+  $('deepOpen').href=forward('s',point);$('interviewLink').href=forward('i',q);
+  if($('contextJump')){
+   $('contextJump').hidden=!hash().startsWith('Chapter04/Sphere.cpp/');
+   $('contextJump').href=forward('m','orbit')
+  }
+ }
+ if($('mapLink')){
+  $('mapLink').href=forward('m',root);
+  if($('where')){
+   $('where').hidden=!point;
+   if(point){
+    $('where').textContent={"island/frame":"风车岛实时渲染器 · 安排一帧","island/sun":"风车岛实时渲染器 · 从太阳看","island/surface":"风车岛实时渲染器 · 从相机看","island/light":"风车岛实时渲染器 · 计算光照","island/bloom":"风车岛实时渲染器 · 处理亮部","island/output":"风车岛实时渲染器 · 重建与显示","market/scene":"灯市的千灯光照 · 准备场景","market/list":"灯市的千灯光照 · 给灯分块","market/street":"灯市的千灯光照 · 画街道表面","market/shade":"灯市的千灯光照 · 按块查灯","market/finish":"灯市的千灯光照 · 合成街景","gate/view":"山门的级联阴影 · 确定观察范围","gate/maps":"山门的级联阴影 · 从太阳画三层","gate/pre":"山门的级联阴影 · 从相机预绘","gate/pcf":"山门的级联阴影 · 选层与过滤","gate/blend":"山门的级联阴影 · 混合接缝","orbit/trace":"星仪光环与泛光 · 沿视线求交","orbit/surface":"星仪光环与泛光 · 计算表面颜色","orbit/glow":"星仪光环与泛光 · 扩散亮部","orbit/merge":"星仪光环与泛光 · 叠回原图"}[root+'/'+point]+' ↗';
+    $('where').href=forward('m',root+'/'+point)
+   }
+  }
+ }
+ if(prev){
+  back.hidden=false;back.textContent='← 回到'+(prev[0]==='m'&&prev[1].includes('/')?'刚才的模块':names[prev[0]]);
+  back.href=route(prev[0],prev[1],stack.slice(0,-1));
+  back.title='回到'+names[prev[0]]+' · '+prev[1];
+  document.body.classList.add('hasBack')
+ }else if(page==='m'&&orig){
+  back.href=route('r',orig,[]);back.textContent='← 回到原课'
+ }
+ if(page==='m'&&orig)$('logo').href=route('r',orig,[]);
+ if(page==='a'){
+  const id=hash().split('/')[0];
+  const target={lights:['lights/4','lights-cost'],csm:['csm/1','csm-stability'],ao:['ao/1','first-deferred'],ai:['tsr/6','first-mlp'],pixel:['base/1','first-graph'],ray:['orbit/1','orbit-march'],ink:['ink/1','first-deferred']}[id];
+  if(target){$('deepLink').href=forward('s',target[0]);$('interviewLink').href=forward('i',target[1]);$('interviewLink').textContent='面试练习'}
+ }
+}
+function update(e){
+ const a=e.target.closest('a[href]');
+ if(!a||a.hasAttribute('download')||a===back||a.target==='_blank')return;
+ const u=new URL(a.href),k=Object.keys(files).find(k=>urlOf(k).pathname===u.pathname);
+ if(!k||k===page||u.protocol!==location.protocol||u.host!==location.host)return;
+ const h=clean(u.hash.slice(1))||(k==='r'&&(orig||'Chapter02/main.cpp/6'));
+ if(!h||!path.test(h))return;
+ a.href=forward(k,h)
+}
+document.addEventListener('click',update,true);
+document.addEventListener('auxclick',update,true);
+document.addEventListener('contextmenu',update,true);
+addEventListener('hashchange',sync);
+addEventListener('pageshow',sync);
+if(page==='r')window.updateArchitecture=sync;
+sync()
+})();
+
+</script><a style="position:fixed;z-index:80;bottom:8px;right:9px;display:inline-flex;padding:5px 10px;border-radius:4px;background:#faf9f6f2;box-shadow:0 0 0 1px #0002;color:#643522;font:13px/1.5 system-ui;text-decoration:none" href="../index.html" title="回到学习首页">↖ 自习室</a></body></html>

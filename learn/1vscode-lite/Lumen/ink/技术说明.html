@@ -1,0 +1,13 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>纸鹤 · 折面、色阶和描边</title><style>body{background:#0b1419;color:#d9e2e1;font:16px/1.95 "Microsoft YaHei",sans-serif;margin:auto;padding:40px 6vw;max-width:960px;overflow-wrap:anywhere}h1,h2,h3{color:#f2efe4;font-weight:500;line-height:1.5;margin:1.5em 0 .5em}h1{font:38px/1.5 SimSun,serif}h2{font-size:23px}a{color:#ffd699;text-underline-offset:5px;text-decoration-color:#987849}nav{border-bottom:1px solid #284047;padding-bottom:14px}div{overflow:auto}table{border-collapse:collapse;font-size:14px;min-width:690px;width:100%;background:#142229}td,th{padding:10px 14px;border-bottom:1px solid #30444b;text-align:left;vertical-align:top}th{color:#f6d49c}code{font:14px Consolas;background:#222f34;padding:2px 5px;color:#e6d4ae}li{padding:6px}p{margin:.8em 0} @media(max-width:650px){body{font-size:15px;padding:20px 5vw} h1{font-size:28px}}</style>
+<nav><a href="../放映厅.html">← 四景</a>　　 <a href="实验.html">打开实验</a></nav>
+<h1>纸鹤 · 折面、色阶和描边</h1>
+<p>先将画面停在第 3 秒，选“素模 / 成片”。灰色那侧只做连续的明暗变化。画出朱砂红的三档色阶后，折翼转到迎光面时会整块变亮。单独看“轮廓”，可以分清翅膀内侧的折痕和整个物体的剪影。</p>
+<h2>为什么折翼没有线</h2>
+<p>只用深度找边缘，同一张纸上相邻的两个三角面在折线处深度几乎相同，线会漏掉。纸鹤这一层同时输出颜色、法线和深度。合成时，分别从上下左右四个邻点读取差值，取深度差和法线差两项中更大的值来决定墨线浓度。远山只画在底图里，避免把山间雾气勾成硬边。</p>
+<h2>背景缓存</h2>
+<p>日轮、六层山脊、雾和纸纹由固定视角的片元着色器生成。最初每帧都重复计算多尺度噪声，开销跟像素数一起上升。拿一张 RGBA8 纹理存下第一次绘制的底图，只在画布尺寸改变时重建。纸鹤扇动、折面受光、金色碎屑和墨线仍然逐帧计算。</p>
+<p>对照时保持相同输入。关闭优化后，每次调用都会重绘背景。开启优化后，先预热，计时覆盖后续复用缓存的帧。1080p 的底图约占 7.91 MiB。要让云动起来或更改背景视角，需要同步更新缓存。</p>
+<h2>可试的两个改动</h2>
+<p>1. 把明暗阈值从 0.38 提到 0.85，观察亮面变窄。</p>
+<p>2. 把描边半径的分母从 780 改成 280，观看墨线加粗后小纸鹤的细节损失。</p>
+</html>

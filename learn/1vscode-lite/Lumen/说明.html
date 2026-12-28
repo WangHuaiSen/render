@@ -1,0 +1,32 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>四景</title><style>body{background:#0b1419;color:#d9e2e1;font:16px/1.95 "Microsoft YaHei",sans-serif;margin:auto;padding:40px 6vw;max-width:960px;overflow-wrap:anywhere}h1,h2,h3{color:#f2efe4;font-weight:500;line-height:1.5;margin:1.5em 0 .5em}h1{font:38px/1.5 SimSun,serif}h2{font-size:23px}a{color:#ffd699;text-underline-offset:5px;text-decoration-color:#987849}nav{border-bottom:1px solid #284047;padding-bottom:14px}div{overflow:auto}table{border-collapse:collapse;font-size:14px;min-width:690px;width:100%;background:#142229}td,th{padding:10px 14px;border-bottom:1px solid #30444b;text-align:left;vertical-align:top}th{color:#f6d49c}code{font:14px Consolas;background:#222f34;padding:2px 5px;color:#e6d4ae}li{padding:6px}p{margin:.8em 0} @media(max-width:650px){body{font-size:15px;padding:20px 5vw} h1{font-size:28px}}</style>
+<nav><a href="放映厅.html">← 四景</a>　　 <a href="ai/流程设计.html">游戏渲染流程</a></nav>
+<h1>四景</h1>
+<p><a href="放映厅.html">放映厅</a>可离线使用。解压后保留目录结构，用支持 WebGL 2 的浏览器打开。每段短片 20 秒，画面中包含技术说明。各作品的“实验.html”内嵌场景代码，无需安装前端依赖。关闭硬件加速或无法创建 WebGL 上下文时，仍可直接播放 MP4。</p>
+<div><table>
+<tr><th>作品</th><th>镜头</th><th>可调参数</th><th>入口</th></tr>
+<tr><td>灯市</td><td>看灯下的木梁与积水，再看灯光热图</td><td>衰减、高光、雾</td><td><a href="deferred/实验.html">动手试</a> · <a href="deferred/技术说明.html">分析</a> · <a href="../../../videos/deferred.mp4">视频</a></td></tr>
+<tr><td>石廊</td><td>看肩膀和翅膀之间的阴影，再看过滤前的噪点</td><td>半径、偏差、强度</td><td><a href="ssao/实验.html">动手试</a> · <a href="ssao/技术说明.html">分析</a> · <a href="../../../videos/ssao.mp4">视频</a></td></tr>
+<tr><td>山门秋照</td><td>先关闭阴影，再把单张贴图与三级阴影并排看</td><td>深度偏移、交接、天光</td><td><a href="csm/实验.html">动手试</a> · <a href="csm/技术说明.html">分析</a> · <a href="../../../videos/csm.mp4">视频</a></td></tr>
+<tr><td>纸鹤</td><td>对照没有墨线的折翼和单独的轮廓图</td><td>色阶、线宽</td><td><a href="ink/实验.html">动手试</a> · <a href="ink/技术说明.html">分析</a> · <a href="../../../videos/ink.mp4">视频</a></td></tr>
+</table></div>
+<p>另有 2560 × 1440 的 <a href="ai/降噪实验.html">AI 降噪实验</a>、<a href="ai/README.html">训练步骤</a>、<a href="ai/流程设计.html">游戏渲染流程设计</a>和 <a href="../../../videos/ai.mp4">18 秒短片</a>。它们单独展示，未计入四段连播。</p>
+<h2>怎样读性能图</h2>
+<div><table>
+<tr><th>场景</th><th>优化前</th><th>优化后</th><th>GPU 中位数</th><th>降低</th><th>检查画面</th></tr>
+<tr><td>灯市</td><td>逐像素检查 88 盏灯</td><td>分块筛选候选灯</td><td>3.410 → 1.645 ms</td><td>51.8%</td><td>抽查帧相同</td></tr>
+<tr><td>石廊</td><td>全尺寸遮蔽图</td><td>宽高各减半，再做双边过滤</td><td>1.821 → 1.129 ms</td><td>38.0%</td><td>751 个像素有任一通道差值超过 12 / 255</td></tr>
+<tr><td>山门秋照</td><td>49 次阴影采样</td><td>深度预绘和 16 次合并采样</td><td>5.179 → 2.252 ms</td><td>56.5%</td><td>单通道最大差 1 / 255</td></tr>
+<tr><td>纸鹤</td><td>每帧重绘山景</td><td>复用静态背景纹理</td><td>3.451 → 0.109 ms</td><td>96.8%</td><td>抽查帧相同，首帧生成背景的费用未计入稳态结果</td></tr>
+</table></div>
+<p>四组数据均比较各自场景内的两种实现。熄灯、关闭阴影等只用来解释画面。计时没有关闭对应效果。硬件为 GeForce RTX 5060 Laptop GPU，通过 Chrome 的 ANGLE D3D11 后端运行。每张图为 1920 × 1080，使用 EXT_disjoint_timer_query_webgl2 记录 GPU 绘制时间。短片按 24 帧每秒导出，4K 文件另附，不能将视频的帧率或尺寸套用到表中。</p>
+<li>各预热 12 帧，按相同时间参数交替绘制两条路径，每档 72 帧。中位数取排序后中间两项的均值，P95 取第 69 项。测量时检查时钟是否失效。各目录的 gpu.csv 与 bench.json 保存逐帧记录和对照结果。</li>
+<li>在第 6 秒对画布原始 RGB 逐像素比较。单帧相同不表示全片每一帧都相同。主机调度、垂直同步、浏览器合成与屏幕显示未纳入计时。</li>
+<li>“性能”页可以本机重测。没有 GPU 查询权限时，显示带强制读回的往返时间，不能与 GPU 表格直接比较。重测采用编辑器当前参数，表格始终展示原始版本。</li>
+<li>纸鹤的高收益来自固定视角下复用昂贵的山雾底图。灯市需要 CPU 维护灯表。山门把两项优化一起开启，无法从这组数据分离各自贡献。</li>
+<h2>怎样改代码</h2>
+<p>1. 进“改代码”，选一段 GLSL，点击“试改一次”观察效果。改完按 Ctrl + Enter 编译。出现错误时保留之前的画面。页面内的改动只在本次打开期间有效。</p>
+<p>2. 在 VS Code 中打开“四景.code-workspace”。各目录的 scene.js 是完整的场景程序，创建 WebGL 资源后通过 draw 调用渲染。按顺序读几何生成、着色器字符串和 draw 函数。</p>
+<p>3. 需要保留修改时，编辑 scene.js，再运行“同步页面.py”。脚本只依赖 Python 3 标准库，生成“我的实验.html”。修改 AI 权重后可以同样生成“我的降噪实验.html”。复制出来的实验页仍显示原始性能表，请另行复测。</p>
+<h2>资源与范围</h2>
+<p>石廊与降噪用到 <a href="https://github.com/woyaofacai/FortuneRenderer">FortuneRenderer</a> 随附的 scenes/mesh/lucy.obj。降噪训练图由现有路径追踪程序渲染。石廊的拱券与柱廊、灯市场景、山门场景和折纸几何在各自的 JS 中生成。复现训练包含所需的六张输入与目标图。若要从头重渲染它们，原渲染器和网格位于本工作区的 bin 和 scenes 目录中。</p>
+</html>

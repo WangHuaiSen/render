@@ -1,0 +1,22 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>计算一张 2560 × 1440 图像的降噪开销</title><style>body{background:#0b1419;color:#d9e2e1;font:16px/1.95 "Microsoft YaHei",sans-serif;margin:auto;padding:40px 6vw;max-width:960px;overflow-wrap:anywhere}h1,h2,h3{color:#f2efe4;font-weight:500;line-height:1.5;margin:1.5em 0 .5em}h1{font:38px/1.5 SimSun,serif}h2{font-size:23px}a{color:#ffd699;text-underline-offset:5px;text-decoration-color:#987849}nav{border-bottom:1px solid #284047;padding-bottom:14px}div{overflow:auto}table{border-collapse:collapse;font-size:14px;min-width:690px;width:100%;background:#142229}td,th{padding:10px 14px;border-bottom:1px solid #30444b;text-align:left;vertical-align:top}th{color:#f6d49c}code{font:14px Consolas;background:#222f34;padding:2px 5px;color:#e6d4ae}li{padding:6px}p{margin:.8em 0} @media(max-width:650px){body{font-size:15px;padding:20px 5vw} h1{font-size:28px}}</style>
+<nav><a href="../放映厅.html">← 四景</a>　　 <a href="降噪实验.html">降噪实验</a></nav>
+<h1>计算一张 2560 × 1440 图像的降噪开销</h1>
+<p>训练后的 531 个参数固定在权重文件里。调用 createAI(canvas, inputImageData, weights) 会上传一张原始图像，在编译时将权重写入 GLSL。运行环境需要 WebGL 2 和 EXT_color_buffer_float。输出保留在传入的画布上，与输入图像方向相同。关闭页面或更换图像前调用 dispose() 即可释放资源。</p>
+<h2>从平滑到细节恢复</h2>
+<li>run(0) 连续做两轮 3 × 3 高斯。每轮的横向和纵向权重均为 1、2、1 除以 4。边缘取最近像素。这个版本只算平滑结果，跳过网络。</li>
+<li>run(1) 先同时输出一次模糊后的颜色和颜色平方的局部均值。第二次绘制计算两轮高斯结果和局部标准差。最后计算大半径平滑图与方向均值。每个像素取原始颜色、三种尺度的平滑颜色、局部标准差和方向均值，共 18 个数。经过 24 个 ReLU 神经元，网络预测 RGB 差值，把这些差值加回两轮高斯的底图。</li>
+<li>run(0.5) 只加一半预测差值。滑动时可以看雕像羽翼的边缘如何变化。</li>
+<li>光栅坐标与图像坐标的纵向相反，只在最后输出时翻转一次。每次采样都将坐标限制在图像边缘，避免另一侧的颜色绕回来。</li>
+<h2>同一张图的两种处理方法</h2>
+<p>Chrome 通过 ANGLE D3D11 使用 RTX 5060 Laptop GPU。两条路径各预热 10 次，交替前后次序各测 40 轮。一次时间查询只包含一次 run 调用。GPU 输入已经在显存中，计时不含着色器编译、图片上传、结果读回和页面合成。分组检查 GPU 时钟是否中断。P95 取 40 个耗时从小到大的第 38 个。</p>
+<div><table>
+<tr><th>路径</th><th>中位数</th><th>P95</th><th>对 64 SPP 图像的 PSNR</th></tr>
+<tr><td>两轮高斯</td><td>0.485744 ms</td><td>0.514016 ms</td><td>24.1042 dB</td></tr>
+<tr><td>高斯加网络残差</td><td>2.128128 ms</td><td>2.187360 ms</td><td>29.3823 dB</td></tr>
+</table></div>
+<p>在 2560 × 1440 的图上，网络多花 1.64 ms，PSNR 增加 5.28 dB。验证机位的灯边和金环能看到差别。墙上仍有颗粒，雕像脸部的细节也没完全恢复。</p>
+<h2>结果核对</h2>
+<p>GPU 与 NumPy 共比较 11,059,200 个 RGB 通道值。高斯有 0 个不同，最大差 0。网络有 91 个不同，最大差 1。差值以 8 位色阶为单位。网页使用 GPU 的实时结果，随包 PNG 是 NumPy 的输出。</p>
+<p>在实验的“成本”页点“重测 GPU”。若浏览器没有开放时间查询，仍能正常看图。页面会保留随包的实测表，另列本次结果。</p>
+<p><a href="benchmark.js">计时代码</a>　·　<a href="timing.json">GPU 记录</a>　·　<a href="compare.json">误差记录</a>　·　<a href="render-log.json">渲染记录</a></p>
+</html>

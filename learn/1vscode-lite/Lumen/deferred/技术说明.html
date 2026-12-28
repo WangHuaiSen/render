@@ -1,0 +1,27 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>灯市</title><style>body{background:#0b1419;color:#d9e2e1;font:16px/1.95 "Microsoft YaHei",sans-serif;margin:auto;padding:40px 6vw;max-width:960px;overflow-wrap:anywhere}h1,h2,h3{color:#f2efe4;font-weight:500;line-height:1.5;margin:1.5em 0 .5em}h1{font:38px/1.5 SimSun,serif}h2{font-size:23px}a{color:#ffd699;text-underline-offset:5px;text-decoration-color:#987849}nav{border-bottom:1px solid #284047;padding-bottom:14px}div{overflow:auto}table{border-collapse:collapse;font-size:14px;min-width:690px;width:100%;background:#142229}td,th{padding:10px 14px;border-bottom:1px solid #30444b;text-align:left;vertical-align:top}th{color:#f6d49c}code{font:14px Consolas;background:#222f34;padding:2px 5px;color:#e6d4ae}li{padding:6px}p{margin:.8em 0} @media(max-width:650px){body{font-size:15px;padding:20px 5vw} h1{font-size:28px}}</style>
+<nav><a href="../放映厅.html">← 四景</a>　　 <a href="实验.html">打开实验</a></nav>
+<h1>灯市</h1>
+<p>灯一盏盏铺到巷子尽头。站在路口看，近处的檐下木梁偏红，路面只有石缝和水迹冒出几条亮边。镜头往里走时，光带会随着视线移动。</p>
+<h3>镜头与图层</h3>
+<p>镜头在 0 至 16 秒间缓慢前移。选第 6 秒做对比，月亮在塔尖右上角，左侧木梁和右下角积水都很清楚。对比时固定时间，别让镜头位移掩盖光照变化。</p>
+<div><table>
+<tr><th>mode</th><th>画面</th><th>观察位置</th></tr>
+<tr><td>0</td><td>灯市亮灯</td><td>灯笼、纸窗、木梁、积水上的高光</td></tr>
+<tr><td>1</td><td>熄灯</td><td>关闭点光和光晕，同时压低灯笼、招牌与纸窗的自发光，保留天光</td></tr>
+<tr><td>2</td><td>世界空间法线</td><td>看石板缝如何折断高光，灯笼表面如何沿弧线转向</td></tr>
+<tr><td>3</td><td>每块候选灯数量</td><td>青色表示候选灯较少，橙色表示候选灯较多。远处的光球集中投影到街巷尽头，中心块的负担较重</td></tr>
+</table></div>
+<h3>延迟渲染</h3>
+<p>网格包含 53,966 个三角形。几何阶段同时写入两张 RGBA8 纹理。第一张放底色和发光强度，第二张放世界空间法线和粗糙度。另存 24 位深度，光照阶段用投影参数还原视空间深度，再沿相机射线求出世界坐标。这样省掉单独的位置纹理。一个全屏三角形负责给可见表面计算光照。</p>
+<p>点光源分布在 18 面招牌、36 盏檐下纸灯、9 盏路边小灯和 25 盏横跨街道的灯笼上。纸面本身发亮，点光另外照亮木构件和石板。路面反光由程序化法线、粗糙度和半程向量高光产生。光晕取决于视线到灯心的距离，是视觉近似。本场景没有为每盏灯生成阴影贴图，墙后可能漏光。</p>
+<h3>为什么画面两侧也要算街尾的灯？</h3>
+<p>最直接的做法是让每个可见像素遍历 88 盏灯，直到算出灯光衰减为零，才知道这一次计算白费了。分块后，先把每盏灯的影响球投影到屏幕，把可能相交的灯号写进对应的 48 × 48 像素方块。片元着色器只遍历当前块的清单，仍在像素上计算最终衰减。</p>
+<p>灯靠近镜头时，如果只用灯心深度估计屏幕半径，光球的实际轮廓可能伸到估计范围外，画面会沿块边丢光。这里在相机横向、纵向分别求球的切线，用两条切线的投影圈出范围，再向外放宽一像素。影响球碰到相机平面时直接将它加入所有分块，宁可多算几次，也不裁掉眼前的光。</p>
+<h3>如何核对结果</h3>
+<p>固定时间、画幅和 mode=0。fast=false 逐像素遍历全部灯，fast=true 读取候选清单。两条路径共用几何、材质与光照函数，累加次序保持一致。切勿用熄灯图和亮灯图做性能对比，那会把少算光照的收益混进来。</p>
+<p>分块需要 CPU 计算投影并上传整数纹理，屏幕中央仍有不少候选灯。GPU 时间查询不包括 JavaScript 计算清单的耗时。移动相机时应同时观察端到端帧时间。热力图显示候选数量，无法直接读出毫秒数。</p>
+<h3>改代码</h3>
+<p>1. 在“灯光衰减”中把 edge * edge 改成 edge。半径不变，檐下和路面亮区会向外铺开。</p>
+<p>2. 在“雨后石板”中把 224.0 降到 32.0。看右下角灯笼反光如何变宽。</p>
+<p>3. 在“远处的雾”中把 0.024 改成 0.063。观察远塔被蓝雾吞没的速度。</p>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>代码实验室 · 光影集</title><link rel="icon" href="../assets/mark.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d161d;color:#f3f1e5;font:15px/1.8 "Segoe UI","Microsoft YaHei",sans-serif}
+main{width:min(1520px,92vw);margin:auto;padding:24px 0}
+header,.row,.controls,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+header{margin-bottom:22px}
+nav{display:flex;gap:18px}
+a{color:#eac792;text-decoration:none}a:hover{text-decoration:underline}
+button,select,input,textarea{font:inherit;color:inherit;accent-color:#e2b875}
+button,select{background:#182933;border:1px solid #38515e;border-radius:6px;padding:6px 14px;cursor:pointer}
+button:hover,select:hover{border-color:#edc78f}
+h1{font:700 clamp(26px,2.5vw,40px) SimSun,serif;margin:0}
+h2{font-size:18px;font-weight:500;margin:0 0 10px}
+.row{display:grid;grid-template-columns:1fr minmax(310px,31%);align-items:start;gap:2.5vw}
+aside{border-top:2px solid #dcb278;padding-top:15px}
+canvas{background-size:cover;width:100%;display:block;border-radius:9px;aspect-ratio:16/9}
+section{min-width:0}
+.controls{margin-top:16px;font-size:14px}
+#time{min-width:100px;flex:auto;max-width:420px}#sec{font:14px Consolas,monospace}
+#view{margin-left:auto}
+textarea{width:100%;height:148px;border-radius:7px;padding:14px;background:#081014;border:1px solid #344751;color:#bcdfd5;font:15px/1.65 Consolas,monospace;tab-size:2;resize:vertical}
+button.active,.gold{background:#e8bf87;color:#121e23;border-color:transparent}
+p{margin:12px 0;color:#c2d0d4}
+#status,footer{color:#94abb5;font-size:13px}#status{white-space:pre-wrap;overflow-wrap:anywhere;display:block;margin-top:13px}
+#status.error{color:#ffb0a1}
+#guide{max-width:60em;font-size:15px;margin-top:20px}
+footer{margin-top:36px;border-top:1px solid #304049;padding-top:20px}
+#units{display:flex;flex-wrap:wrap;gap:9px;margin-top:23px}
+#units button{font-size:14px;padding:6px 13px}
+@media(max-width:960px){.row{display:block}aside{margin-top:24px}nav{font-size:14px}header{gap:10px}.controls{gap:8px}#view{margin:0}button{font-size:14px}main{padding:14px 0}}
+</style></head>
+<body><main><header><div class="controls" style="margin:0"><a id="back" href="../../index.html#works">← 作品集</a>　<h1 id="title"></h1></div><nav><a id="film">2K 短片 ↗</a><a id="source" download>原始源码 ↓</a></nav></header>
+<div class="row"><section><canvas id="result" width="1280" height="720"></canvas>
+<div class="controls"><button id="play">播放</button><input type="range" min="0" max="20" step=".01" id="time" aria-label="场景时间"><span id="sec"></span><select aria-label="切换画面" id="view"></select></div>
+<div id="units"></div><p id="guide"></p></section>
+<aside><h2 id="q"></h2><p id="why"></p>
+<textarea spellcheck="false" id="code" aria-label="GLSL 代码"></textarea>
+<div class="controls"><button id="apply" class="gold">运行代码</button><button id="sample">试改一次</button><button id="undo">还原</button></div>
+<output id="status" role="status"></output></aside></div>
+<footer><span>WebGL 2 · GLSL ES 3.00　 /　<b id="pixel"></b>　 /　Ctrl + Enter 编译　 /　更改仅在本页有效</span><span>影片由 Direct3D 11 绘制。这里使用浏览器移植版。</span></footer>
+</main><script src="live.js"></script></body></html>

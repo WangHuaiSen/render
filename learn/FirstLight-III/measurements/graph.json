@@ -1,0 +1,30 @@
+{
+  "passes":[
+    {"name":"Shadow","reads":[],"writes":["sun"]},
+    {"name":"Geometry","reads":[],"writes":["surface","depth"]},
+    {"name":"SSAO","reads":["surface","depth"],"writes":["raw"]},
+    {"name":"Filter","reads":["surface","depth","raw"],"writes":["smooth"]},
+    {"name":"Lighting","reads":["sun","surface","depth","smooth"],"writes":["hdr"]},
+    {"name":"Extract","reads":["hdr"],"writes":["hot"]},
+    {"name":"Down4","reads":["hot"],"writes":["quarter"]},
+    {"name":"Down8","reads":["quarter"],"writes":["eighth"]},
+    {"name":"Down16","reads":["eighth"],"writes":["wide"]},
+    {"name":"Spread","reads":["hot","eighth","wide"],"writes":["glow"]},
+    {"name":"Post","reads":["hdr","glow"],"writes":["final"]}
+  ],
+  "culled":["Inspect"],
+  "resources":{
+    "depth":{"first":1,"last":4},
+    "eighth":{"first":7,"last":9},
+    "final":{"first":10,"last":10},
+    "glow":{"first":9,"last":10,"slot":"bloom[1]"},
+    "hdr":{"first":4,"last":10},
+    "hot":{"first":5,"last":9},
+    "quarter":{"first":6,"last":7,"slot":"bloom[1]"},
+    "raw":{"first":2,"last":3},
+    "smooth":{"first":3,"last":4},
+    "sun":{"first":0,"last":4},
+    "surface":{"first":1,"last":4},
+    "wide":{"first":8,"last":9}
+  }
+}

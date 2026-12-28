@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>项目架构与技术栈</title>
+<style>
+:root{--ink:#163138;--soft:#47616a;--line:#d1dad6;--sea:#00695b;--warm:#95532f;--paper:#fbfbf8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.78 "Microsoft YaHei UI","Microsoft Yahei",sans-serif}h1,h2,p{margin:0}
+a{text-decoration:none;color:inherit}a:hover,button:hover{color:#9a4c1b}a,button{transition:color .15s}button{cursor:pointer;font:inherit;color:var(--sea);border:0;background:transparent;padding:0}
+header{border-bottom:1px solid var(--line);background:#fff}.wrap{margin:0 auto;width:min(92%,1300px)}
+.top,.row{display:flex;align-items:center;gap:22px;flex-wrap:wrap}.end{margin-left:auto}
+.top{min-height:78px;font-size:14px}.logo{font-size:20px;letter-spacing:.04em;font-weight:700}.logo b{color:var(--sea);font:600 13px Consolas;letter-spacing:.13em;margin-right:16px}
+.get{background:#12453e;color:white;padding:8px 18px;border-radius:4px}.get:hover{background:#086753;color:white}
+main{display:grid;grid-template-columns:234px minmax(0,1fr);gap:4%;padding:32px 0 40px}aside{border-right:1px solid var(--line);padding-right:20px}
+.small{font-size:13px;letter-spacing:.07em;color:var(--warm);font-weight:600}
+nav{margin:10px 0 19px}nav a{display:flex;align-items:center;gap:10px;border-bottom:1px solid #d1dad680;padding:13px 8px;font-size:15px}
+nav a span{font:13px Consolas;color:#597068}nav [aria-current=true]{background:#e3efea;font-weight:bold;color:#065949;border-left:3px solid var(--sea);padding-left:5px}
+aside p,footer{font-size:14px;line-height:1.8;color:var(--soft)}aside p{margin:8px 5px 18px 0}
+article{min-width:0}.tabs{display:flex;gap:21px;overflow:auto;margin:0 0 20px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:15px;color:#536568}
+.tabs a{padding:0 1px 9px}.tabs [aria-current=true]{color:var(--sea);border-bottom:3px solid var(--sea);font-weight:700}
+.lead{display:grid;grid-template-columns:1.5fr 1fr;gap:26px;align-items:center}
+img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;display:block;background:#e1ebe4}
+h1{font-size:clamp(27px,2.35vw,37px);line-height:1.4;letter-spacing:.01em;margin:5px 0 12px;text-wrap:balance}
+p{color:#34535c}.stack{font-size:14px;margin-top:16px;color:var(--sea);font-weight:600}
+.flow{display:flex;align-items:center;justify-content:space-between;gap:9px;background:#153c3c;color:#fff;border-radius:5px;margin:23px 0 21px;padding:18px 24px;font-size:15px}.flow i{color:#edc28b;font-weight:400;font-style:normal}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:4%}h2{font-size:18px;margin:0 0 7px;line-height:1.5}
+.duo p{font-size:15px}
+.write{border-top:1px solid var(--line);margin-top:21px;padding-top:17px}.write p{font-size:16px;color:var(--ink);padding:8px 6px 0 0;user-select:all}
+.write button{font-size:14px}.links{margin:19px 0 7px;gap:12px 23px}.links a{color:var(--sea);border-bottom:1px solid #a2c2b8;font-size:14px}
+footer{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--warm);outline-offset:-2px}
+@media(max-width:1040px){.wrap{width:94%}main{grid-template-columns:192px minmax(0,1fr);gap:3%}aside{padding-right:10px}.flow{font-size:14px;padding:15px 12px}nav a{font-size:14px}.lead{grid-template-columns:1.4fr 1fr;gap:16px}.lead p{font-size:15px}}
+@media(max-width:860px){.wrap{width:92%}.top{min-height:65px;gap:12px}.logo b,aside .small,aside p{display:none}main{display:block;padding-top:14px}aside{border:none;padding:0}nav{display:flex;overflow-x:auto;white-space:nowrap;margin:0 0 15px;gap:4px}nav a{padding:8px 10px}.tabs{margin-bottom:16px;font-size:14px;gap:18px}.flow{flex-wrap:wrap;justify-content:flex-start}.logo{font-size:17px}.get{padding:6px 10px}.top a{font-size:13px}}
+@media(max-width:640px){.lead,.duo{display:block}.lead img{margin-top:14px;max-height:180px}h1{font-size:26px}.flow{margin:15px 0;gap:5px 9px}.duo div+div{margin-top:16px}.top .end{display:none}.get{margin-left:auto}.write p{font-size:15px}footer{font-size:13px}}
+.metriclinks{display:flex;flex-wrap:wrap;gap:5px 19px;margin-top:7px}.metriclinks a{color:#0c6655;text-decoration:underline;text-underline-offset:4px;font-size:14px}#play{position:relative;display:block;isolation:isolate}#play span{position:absolute;bottom:10px;right:10px;background:#102a2bcf;color:white;font-size:13px;padding:4px 10px;border-radius:3px}
+.flow{margin:17px 0 20px;gap:7px;padding:13px 19px;flex-wrap:wrap}.flow a{padding:2px 0;border-bottom:1px dotted #95b8ac}.flow a:hover{color:#ffd4a4}#last{color:var(--sea)}
+#panels{display:flex;gap:clamp(18px,2.2vw,44px);border-bottom:1px solid var(--line);scroll-margin-top:12px}
+#panels a{border-bottom:3px solid transparent;color:#385461;font-weight:600;line-height:2.5}
+#panels span{font:14px Consolas,monospace;margin-right:9px;color:#6a817a}#panels a[aria-current]{color:var(--sea);border-color:var(--sea)}
+#panels a:hover{color:#ad5727}#panels a[aria-current] span{color:var(--sea)}
+#detail{padding-top:21px;min-height:130px;overflow-wrap:anywhere}
+#detail h2{color:#103d3b}#detail.design p{max-width:49em;line-height:1.95}.choice{display:grid;grid-template-columns:1fr 1fr;gap:12px 5%}
+#detail section{min-width:0}.plan b{color:var(--sea);font-size:13px;padding-top:2px}
+.plan{font-size:15px;display:grid;grid-template-columns:39px auto;gap:6px;margin-bottom:5px;color:#143636;font-weight:600}.plan+.plan{margin-bottom:10px;font-weight:400;color:var(--soft)}.plan+.plan b{color:#805233}
+.choice section+section{padding-left:6%;border-left:1px solid var(--line)}.choice section p:not(.plan){font-size:15px}.choice small{grid-column:1/-1;color:var(--soft)}
+.lineitem{display:grid;grid-template-columns:108px 1fr;gap:15px;padding:0 0 12px}
+#detail .lineitem h2{font-size:16px;margin:2px 0 0;color:var(--sea)}#detail.opt .lineitem:nth-child(3){padding:12px 16px;margin:0 -1px 8px;background:#e6f2ec;border-radius:6px;grid-template-columns:92px 1fr}
+.src,#advance{display:inline-block;color:var(--sea);font-size:14px;font-weight:600;margin-top:10px;overflow-wrap:anywhere}.src:hover,#advance:hover{color:#a45224}
+#detail details{margin-top:8px;color:var(--soft);font-size:14px}summary{cursor:pointer}#detail details p{padding-top:7px}
+.write{margin:13px 0 0;padding-top:12px}#resumeArea{border-top:1px solid var(--line);margin:15px 0 0;padding-top:15px}#resumeArea summary{color:#375455;font-size:15px}#resumeArea .write{border:none;padding:0}.links{margin:12px 0}.navend{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}.navend a{margin-top:0}#openImpl{font-size:15px;color:var(--sea)}
+@media(max-width:1020px){#panels{justify-content:space-between;gap:5px}#panels a{font-size:15px}.flow{font-size:14px;padding:10px 12px}.flow i{font-size:12px}}
+@media(max-width:720px){#panels span{display:none}.choice{display:block}.choice section+section{border-left:none;padding:16px 0 0;border-top:1px solid var(--line);margin:16px 0 10px}.lineitem,#detail.opt .lineitem:nth-child(3){display:block}#detail .lineitem h2{margin-bottom:4px}#detail{padding-top:14px;font-size:15px}#detail h2{font-size:17px}.top{gap:7px}.top #last{order:3}.flow{margin:14px 0}.logo{font-size:16px}.get{font-size:12px;padding:5px 7px}#pic{object-position:center 53%}}
+@media(max-width:390px){#panels a{font-size:14px}.flow{font-size:13px}.top #last{font-size:12px}.top{padding:8px 0}}
+
+#interviewLink{font-size:15px;font-weight:600;color:#086452}#interviewLink:hover{color:#a35121}
+</style><style>
+.top #mapLink{color:#086451;font-weight:600}aside details{font-size:14px;cursor:pointer;margin-top:21px;color:#476265}#last:not([hidden]){display:inline-block}.top{gap:18px;flex-wrap:wrap}
+@media(max-width:860px){aside details,.top .end,.top .get{display:none}.top{gap:14px;min-height:55px}.logo{font-size:15px}#mapLink{margin-left:auto}}@media(max-width:440px){.top{font-size:12px;gap:8px}.logo{font-size:14px}}
+</style><style>@media(min-height:610px){header{position:sticky;top:0;z-index:15}#panels,#modes{scroll-margin-top:86px}}</style><style>#mapLink,#trailBack{color:#086451;font-weight:600;white-space:nowrap;text-decoration:none}#mapLink{background:#e4f0e9;border-radius:6px;padding:6px 10px}#mapLink:hover,#trailBack:hover{text-decoration:underline}#trailBack[hidden],#where[hidden]{display:none!important}</style></head>
+<body>
+<header><div class="wrap top"><div class="logo">项目技术详解</div><a href="../1vscode-lite/项目架构.html" id="mapLink">项目架构</a><a id="last" hidden></a><a class="end" href="../../index.html" target="_blank">观看作品 ↗</a></div></header>
+<main class="wrap"><aside><div class="small">项目目录</div><nav aria-label="项目目录"></nav>
+<details><summary>简历怎么选</summary><p>推荐写前三项。风车岛讲架构，光环讲后处理，四景挑灯市和山门讲光照与阴影。</p>
+<p>岗位偏 C++ 算法时，可换入路径追踪。偏神经渲染时，可选风车岛的后两个阶段，配合回廊降噪。</p>
+</details></aside>
+<article>
+<div id="sub" class="tabs" aria-label="项目内主题"></div>
+<div class="lead"><div><div class="small" id="group"></div><h1 id="title"></h1><p id="summary"></p><div class="stack" id="stack"></div></div><a id="play" target="_blank" rel="noopener"><img id="pic" alt=""><span>▶　看视频</span></a></div>
+<div class="flow" id="flow" aria-label="点模块读源码"></div>
+<div id="panels" aria-label="按顺序了解项目"></div>
+<section aria-live="polite" id="detail"></section>
+<div class="navend"><a id="openImpl" href="../1vscode-lite/实现精读.html">逐步读实现 →</a><a id="interviewLink" href="../1vscode-lite/项目面试.html">面试练习 →</a><a id="advance"></a></div>
+<details id="resumeArea"><summary>简历写法与项目资料</summary>
+<section class="write"><div class="row"><h2>简历写法</h2><button class="end" id="copyBtn" aria-live="polite">复制这段文字</button></div><p id="copy"></p></section><div class="row links" id="links"></div>
+</details>
+<div class="row links"></div>
+<footer>投递时只保留能亲自解释、改动和复现的内容。GPU 计时来自对应工程的本机记录，2K 指 2560 × 1440。阶段间的优化比例不能相加。</footer>
+</article></main>
+<script>
+const cards=[{"group":"FirstLight 风车岛","id":"first","title":"风车岛实时渲染器","caption":"总览","img":"FirstLight-V/assets/hero.jpg","stack":"C++17、Win32、Direct3D 11、HLSL、DirectXMath、CMake、Python、NumPy","copy":"搭建延迟渲染管线，接入 GGX 材质、方向光阴影、SSAO 和 HDR 泛光。用渲染图管理资源读写依赖，查看法线时仅执行 11 个渲染步骤中的 2 个。","links":{"成片与对照":"FirstLight-V/作品展示.html","管线声明":"FirstLight-V/src/Renderer.cpp","跨帧调度":"FirstLight-V/src/Sequence.cpp","课堂":"FirstLight-V/开始学习.html"},"check":"游戏渲染岗可以先讲渲染图怎样裁掉无关步骤，再讲压缩法线如何节约空间。想突出 AI 时，接着讲叶片移开后为什么不能直接用上一帧的颜色。五个阶段按一个工程写。","story":{"goal":"从按下右方向键开始，追一帧画面，看看岛为什么会转到眼前，叶片为什么不会留在上一帧的位置。","design":"按第五阶段的完整程序走一遍。Device 管显卡和纹理，Renderer 用相机与网格画这一帧，Sequence 选择分辨率、管理前后帧，最后由窗口显示。这样换放大算法时可以沿用同一套光照。","choices":[["用什么画岛","C++ 调用 D3D11，HLSL 计算像素","沿用原课的 CPU 路径追踪","转动相机时要不断重画。显卡可以并行处理大量三角形和像素，但要自己管理纹理与绘制顺序。需要离线比较不同采样次数时，CPU 路径追踪更方便。"],["怎样从低分辨率恢复细线","跨帧重建，单独保存历史颜色与深度","只对当前帧做双线性放大","铜环可能落在本帧采样点之间，前一帧能补充细节。代价是多存两张历史图，还要判断旧颜色能否复用。预算很紧时，双线性放大更省时。"]],"trouble":["叶片移开后，刚露出的墙面可能带着一层旧叶片的颜色。","先在第五阶段按 X 复现故障，再按 V 看运动方向、按 D 看哪些旧像素被拒绝。Temporal.hlsl 中 saved.a 是旧深度，clip.w 是预测深度。差太大时，旧图里挡在前面的可能是叶片。","将叶片转回上一帧的位置，再检查深度。检查失败时让 p.accept 为 0。按 3 回到成片，对照叶片后面的墙，切镜时还要清空历史。"],"opt":["原生 2K 每帧有 369 万个像素，光照和后处理需要在整张图上计算。","先用 720p 绘制场景，再重建至 2K。把双线性、传统时序和神经时序放在相同输入尺寸下比较，分清降低分辨率省了多少、重建又花了多少。","RTX 5060 Laptop，2K 输出，首轮 144 组整帧 GPU 中位数。原生 1.099 ms，双线性 0.390 ms，传统时序 0.517 ms，神经时序 0.567 ms。相较传统时序，网络多用约 0.05 ms，另测四条轨迹的颜色误差降低 8.81%。"],"flow":[["程序从 wmain 开始。它先准备窗口 w、显卡设备 d 和管理前后帧的 seq。","if (w) 检查窗口是否建好。成功后调用 run，把窗口、设备和帧状态交进去。","进入 run 的循环。下一步看它怎样读到方向键。"],["run 拿到窗口和上一帧的状态","按住右方向键时，给相机角度 yaw 加上 dt × 25。dt 是这一帧经过的秒数。","把新角度、时间和帧号传给 seq.draw，决定这一帧怎么画。"],["seq.draw 收到状态和模式编号","mode 为 0 就调用 full.render，直接按输出尺寸绘制。其余模式先画小图。","进入 full.render，看看光照前要准备哪些图。"],["Renderer 收到绘制尺寸和场景状态","g.add 登记光照这一步。它会读 lit 列出的图，把结果写进 hdr。","登记任务时还没开始画。光照要先读到表面信息，去 geometryPass 看它从哪来。"],["几何步骤拿到网格和空白纹理","在压缩模式下先绑定两张颜色图和一张深度图。scene.draw 提交网格，把可见表面写进去。","光照读取这些图和遮蔽结果，生成亮度图 hdr，再从亮部提取光晕。"],["PostPS 收到 hdr 和光晕图 glow","平时把光晕 aura 加到原色上。viewMode 为 9 时，只显示光晕，方便检查。","film 把过亮的部分压回显示范围。原生图可以送往窗口，小图还要先放大。"],["seq.draw 已写好最终颜色","d.present 把后台画好的图交给窗口显示。","本帧结束。下一轮再读按键。想亲手搭出这套流程，从第一阶段开始。"]]},"nodes":[[1,"启动窗口"],[2,"读取输入"],[3,"选择尺寸"],[5,"绘制几何"],[6,"合成亮部"],[7,"送到屏幕"]],"refs":["first/3","tsr/5","base/2","tsr/7"],"prior":["Chapter02/main.cpp/6","2 章 · 窗口与像素缓冲","把窗口交给 Run，先看程序怎样开始一帧。"],"movie":"../videos/motion.mp4","question":"从启动程序到显示画面，谁负责哪一步？","lookup":["Main.cpp · 191 行","Main.cpp · 135 行","Sequence.cpp · 88 行","Renderer.cpp · 37 行","Renderer.cpp · 119 行","Post.hlsl · 15 行","Main.cpp · 146 行"],"replay":"FirstLight-V/开始学习.html#25","measure":[["整帧计时","FirstLight-V/measurements/nvidia.csv"],["画质误差","FirstLight-V/measurements/quality.csv"]]},{"group":"FirstLight 风车岛","id":"base","title":"从窗口到第一帧","caption":"Ⅰ 基础管线","img":"FirstLight/assets/frame7.jpg","stack":"C++17、Win32、Direct3D 11、HLSL、DirectXMath、CMake","copy":"基于 D3D11 搭建前向渲染管线，接入相机、深度测试、方向光阴影、3×3 PCF 与 HDR 色调映射，并为静态场景实现阴影图复用。","links":{"交互课":"FirstLight/开始学习.html#06","渲染代码":"FirstLight/src/Renderer.cpp","计时":"FirstLight/measurements/benchmark.csv"},"check":"仅相机移动、叶片暂停时，Intel 核显 2K 整帧 GPU 中位数由 3.343 降至 3.104 ms。叶片转动后要重画。首轮 P95 反而升高，不能说慢帧都改善了。","story":{"goal":"让叶片绕轴转动，墙上的影子跟着走，暂停后还能绕着岛查看阴影边缘。","design":"从第一阶段的前向渲染入手。Scene 提供一份网格，Renderer 先从太阳方向画深度，再从相机方向给表面上色。最后单独调节亮度，改曝光时不用重写光照公式。","choices":[["怎样给表面上色","前向渲染，画网格时直接算光照","先保存表面信息，再统一算光照","先处理一盏太阳光，直接上色需要的中间图少，便于跟踪一个三角形。等到多盏灯和遮蔽都要用深度、法线时，第二阶段再把这些数据保存下来。"],["阴影边缘怎么画","3×3 PCF，每个邻点先比深度再平均","只比较阴影图中的一个点","单次比较只有亮或暗，斜边容易呈阶梯状。九次比较能得到过渡亮度，代价是取样更多。单次比较适合先检查投影坐标。"]],"trouble":["叶片一直在转。如果阴影图一直复用，墙上的影子会停在旧位置。","看 Renderer.cpp 的 s.seconds 与 lastShadowTime。只转相机时太阳看到的岛没变，时间推进时叶片的位置变了。只判断相机有没有动，会把这两种情况弄反。","首帧、动画时间改变或关闭复用时重画。暂停后转相机，对照强制重画的五个机位，像素一致。时间推进一秒，shadowDraws 也增加一次。若以后太阳会移动，还要检查光源。"],"opt":["暂停叶片后每转一次镜头，原流程仍会从太阳方向重画一张完全相同的深度图。","保留 2048×2048 的太阳深度图。太阳与场景不变时，跳过 shadowPass，照常从新相机位置绘制。","Intel 核显，2K，固定场景只转相机。首轮 100 对整帧 GPU 中位数 3.343 → 3.104 ms，复测 3.424 → 3.152 ms。首轮较慢帧的 P95 反而上升，不能保证每帧都有收益。"],"flow":[["选择打开窗口或导出一张图","wmain 读参数，有图片输出路径时就跳过建窗口。","沿窗口路径往下看，Device 要先准备一块能显示的画布。"],["Device 拿到窗口和画面尺寸","CreateSwapChain 建立交换链，让显卡在后台画下一帧。","有了输出位置，还缺组成小岛的顶点。"],["从 island.bin 读取网格顶点","CreateBuffer 把顶点一次存进显卡，每次绘制再调用 Draw。","顶点数据没改，叶片怎么转？下一步看每帧传入的时间。"],["窗口循环读取时间与方向键","暂停时停止累加 seconds，但仍允许方向键改 yaw。","把动画时间和相机角度传给 render，准备两个视角。"],["makeFrame 收到相机角度","lightView 决定从太阳的哪个方向看，乘上 lightLens 就得到太阳用的投影变换。","相机转动时太阳的矩阵不变，已有的太阳深度图能否继续用？"],["render 拿到两个视角和时间","开启复用后，只有阴影图还没画好或动画时间变了，才需要重新画阴影。","两次绘制都要看到同一位置的叶片，接着检查顶点计算。"],["两次绘制读取同一份顶点和时间","animatedPosition 先转动叶片，mul 再把它投到太阳看到的画面中。","有了太阳看到的最近深度，就能判断墙上的点有没有被挡住。"],["墙面位置和太阳深度图已知","visibility 比较周围九处深度，用通过比例表示能照到多少光。","表面有了明暗，亮度超过 1 的窗灯如何保留层次？"],["光照结果存入浮点颜色图 hdr","PostPS 调曝光，用 film 压缩亮度，再编码成屏幕颜色。","交给窗口显示。加上八盏点光后，下一阶段会把表面记录和光照拆开。"]]},"nodes":[[2,"创建画布"],[3,"上传网格"],[5,"设置视角"],[6,"更新阴影"],[8,"表面受光"],[9,"显示亮度"]],"refs":["base/6","base/6","base/7","base/8"],"prior":["Chapter24/Device.h/112","24 章 · 补充 · D3D11 与 HLSL","Device 保存显卡设备，后面要靠它创建画布和网格。"],"movie":"../videos/base-notes.mp4","question":"转动相机时，为什么风车会改变位置，塔上的影子却仍然贴在同一块砖上？","lookup":["Main.cpp · 141 行","Device.cpp · 51 行","Scene.cpp · 22 行","Main.cpp · 123 行","Camera.h · 41 行","Renderer.cpp · 29 行","Island.hlsl · 30 行","Island.hlsl · 58 行","Post.hlsl · 16 行"],"replay":"FirstLight/开始学习.html#06","measure":[["计时","FirstLight/measurements/benchmark.csv"]]},{"group":"FirstLight 风车岛","id":"defer","title":"把几何和光照分开","caption":"Ⅱ 延迟光照","img":"FirstLight-II/assets/frame10.jpg","stack":"C++17、Win32、Direct3D 11、HLSL、DirectXMath、CMake、MRT、GGX、SSAO","copy":"用多渲染目标写入表面属性，通过深度重建位置。对八盏点光先做范围判断，再计算 GGX 光照，Intel 核显 2K 整帧 GPU 耗时中位数下降 17.39%。","links":{"看材质":"FirstLight-II/开始学习.html#10","光照着色器":"FirstLight-II/shaders/Lighting.hlsl","点光计时":"FirstLight-II/measurements/lights.csv","遮蔽计时":"FirstLight-II/measurements/ao.csv","补样对照":"Renderfolio/lab/edge.csv"},"check":"Intel 核显 2K 下，八灯范围判断让整帧中位数从 7.821 降至 6.461 ms。另一组 SSAO 测试从 13.827 降至 10.036 ms。两组基线不同。细边补样另测，降低了局部亮边，耗时略有回升。","story":{"goal":"让码头铜环和木板在八盏灯下显出不同质感，桶底有接触暗部，窗灯仍然明亮。","design":"第一阶段画网格时直接上色。这次先把可见表面的底色、法线、材质和深度存成 G-buffer。遮蔽和光照都能读取这份记录，最后把环境光、阳光和点光相加。","choices":[["灯光在哪一步算","延迟光照，先存表面再逐像素算灯","沿用第一阶段的前向光照","这次遮蔽、八盏灯和调试视图都需要同一份表面信息。提前保存便于复用和排错，代价是额外读写纹理。灯少、表面简单时，可先考虑前向光照。"],["世界坐标从哪里拿","用深度和相机逆矩阵还原","额外存一张世界坐标图","深度图已经存在，worldAt 多做一次矩阵变换和除法就能省下一张图。若多个步骤频繁读取同一位置，可再实测直接存坐标是否划算。"]],"trouble":["把遮蔽图的宽高减半后，码头细栏杆旁可能出现一条亮边。","固定镜头，对比两张都经过滤波的遮蔽图。FilterPS 中的 weight 太小时返回 1，表示全亮。细杆落在低分辨率采样点之间时，九个邻点可能都来自背景。","先用深度差和法线方向排除错误邻点，尽量减少颜色越界。完全漏采仍会留下亮边。另一个细边补样实验只对低权重点重新取样，五机位中误差超过 8 色阶的像素合计从 9,286 降到 4,538，代价是额外时间。"],"opt":["灯照不到的点也先算完反射，最后才乘零。另一处开销来自全尺寸遮蔽图每个位置最多取 16 个邻点。","点光先比距离平方，范围外直接跳过材质计算。遮蔽改在半宽半高的图上算，再用全尺寸深度与法线引导放大。","Intel 核显，2K，两组各 100 对。点光剔除让整帧 GPU 中位数 7.821 → 6.461 ms，五机位 RGB 一致。半尺寸遮蔽另测为 13.827 → 10.036 ms，局部轮廓仍有误差。两项降幅不能相加。"],"flow":[["沿用相机、网格和深度测试","geometryPass 同时绑定三张颜色图，让同一个表面一次写入。","三个输出位置已就绪，接着看着色器往里面填什么。"],["IslandPS 收到可见表面的属性","把底色、法线和材质写到三个目标，铜环粗糙度放进材质图。","知道了表面长什么样，还要用深度算它在场景中的位置。"],["读取像素坐标和投影深度","worldAt 对准像素中心，乘逆矩阵，再除以 w 得到三维位置。","知道两个点的真实位置后，就能判断桶壁是否突出木板。"],["木板的位置、法线和邻近深度已知","沿螺线取 16 个邻点，离得近且高出木板的点会增加遮挡。","得到环境光可见度，接着要放大遮蔽图又尽量保住轮廓。"],["半尺寸遮蔽图和原始深度、法线","FilterPS 只让距离近、朝向相似的邻点占较大权重。","恢复每个像素的可见度。接下来要决定让哪部分光变暗。"],["shade 读到材质和可见度","只给间接光乘 occlusion，再按太阳阴影加入直接光。","已有天光和阳光，接下来还要加上码头的八盏点光。"],["表面位置和每盏灯的照明半径","用 d2 与半径平方比较，范围外执行 continue，省下反射计算。","留下能照到这个点的灯，交给 direct 计算表面怎样反光。"],["direct 读到材质、光线和视线","specular 是高光。D 控制亮斑分布，G 表示微小表面互相遮挡的程度，F 决定反射比例。","各盏灯的贡献相加，再做后处理。步骤越来越多，接下来用渲染图管理。"]]},"nodes":[[1,"记录表面"],[3,"还原位置"],[4,"遮蔽采样"],[5,"放大暗部"],[6,"环境光"],[8,"材质反射"]],"refs":["defer/7","defer/5","defer/1","defer/3"],"prior":["Chapter18/Material.cpp/227","18 章 · Cook-Torrance材质","先认出 D、F、G 三项，再看铜环的高光怎么算。"],"movie":"../videos/pbr-notes.mp4","question":"码头的铜环只画一次几何，八盏灯如何分别在它上面留下高光？","lookup":["Renderer.cpp · 65 行","Island.hlsl · 66 行","Surface.hlsli · 15 行","Ambient.hlsl · 30 行","Ambient.hlsl · 54 行","Lighting.hlsl · 106 行","Lighting.hlsl · 116 行","Lighting.hlsl · 65 行"],"replay":"FirstLight-II/开始学习.html#12","measure":[["点光计时","FirstLight-II/measurements/lights.csv"],["遮蔽计时","FirstLight-II/measurements/ao.csv"],["补样对照","Renderfolio/lab/edge.csv"]]},{"group":"FirstLight 风车岛","id":"graph","title":"渲染图与法线压缩","caption":"Ⅲ 渲染图","img":"FirstLight-III/assets/cover.jpg","stack":"C++17、Win32、Direct3D 11、HLSL、DirectXMath、CMake、D3D11 调试层、GPU 时间戳、CTest","copy":"用八面体法线编码将 G-buffer 颜色附件由每像素 16 字节压至 8 字节。2K 下整帧 GPU 耗时中位数从 1.422 降至 1.266 ms，降幅 11.0%。","links":{"排错演示":"FirstLight-III/开始学习.html#14","调度代码":"FirstLight-III/src/RenderGraph.cpp","整帧依赖":"FirstLight-III/measurements/graph.json","法线编码":"FirstLight-III/shaders/Oct.hlsli","测量":"FirstLight-III/measurements/nvidia.csv"},"check":"单套颜色附件从三张变为两张，16 → 8 字节/像素，不含深度。RTX 5060 Laptop，2K，100 对，整帧 GPU 中位数下降 11.00%，复测 11.11%。压缩有量化误差，五个机位的最终颜色平均绝对差约为 0.20 / 255。","story":{"goal":"从成片切到法线图时只画需要的步骤，同时让表面记录少占空间，避免屋顶因读错通道突然变黑。","design":"Renderer 声明每步读写哪些图，RenderGraph 从所选画面倒推执行顺序，检查纹理能否共用。真正画几何时，C++ 绑定目标，HLSL 按同一份通道约定写入和读取。","choices":[["怎样安排绘制顺序","按输入输出依赖编译渲染图","手写固定顺序和各视图的分支","法线、遮蔽和成片需要的步骤不同，倒推依赖能自动省掉无关步骤，还能发现循环依赖。代价是要声明每张图的读写关系，步骤少时固定顺序更直观。"],["法线存几个数","八面体编码，用两个通道保存朝向","用浮点纹理直接存三个方向分量","单位法线只需两个自由度。压成两通道后，剩下两通道可以存金属度和粗糙度。读取时要解码，也有量化误差。排查误差时保留原浮点布局作对照。"]],"trouble":["在第三阶段故意切换错误解码，屋顶和叶片会变暗，底色图却没变。","先看底色，再查法线。probe.csv 中像素 (1280,665) 的压缩值在故障和修复时完全相同。旧读法把 B 通道的金属度 0 当作方向，解码出的 Z 变成负值。","让 readNormal 对压缩图只读 RG 并调用 decodeOct。用 X 切换故障，固定像素的法线角误差从 132.50° 降至 0.09°，最终 RGB 恢复为 (249,236,180)。"],"opt":["查看法线时不需要光照和泛光。正常成片里，原来的三张颜色图每像素还要写 16 字节。","法线视图只执行 Geometry 和 Inspect。成片把法线压进 RG，BA 留给材质参数，单套颜色附件降到每像素 8 字节，深度另计。","RTX 5060 Laptop，2K，100 对。仅切换颜色布局，整帧 GPU 中位数 1.422 → 1.266 ms，复测下降 11.11%。五机位颜色平均绝对差约 0.20 / 255。11 步裁到 2 步仅指法线视图，不能用来解释这项计时。"],"flow":[["沿用第二阶段的几何、遮蔽和光照","用 g.add 写清每步要读什么图、写什么图、执行哪个函数。","先登记不绘制，下一步选择要看成片还是调试图。"],["已登记所有绘制步骤","g.compile 从 final 或 debug 起步，按视图决定需要哪些输入。","只看法线就只要表面与深度，怎样找到写入它们的步骤？"],["从目标图的名字开始查找","visit 先排输入的写入者，再排当前步骤。重复等待就报告循环。","得到了执行顺序，也能知道每张图最后一次被用在何时。"],["执行顺序和指定共用的两张图","记录每张图的首次写入与末次读取，检查两段时间是否重叠。","旧图用完能复用空间。还有一种省法，让同时在用的图也变小。"],["原来的底色、法线和材质三张图","packedNormals 改用 RGBA8。每个像素只用四个字节，两个给法线，两个给材质。","新旧布局都保留作对照，运行时由谁选要写哪一套？"],["按 P 切换 packed 开关","packed 为真就选 packedPS，向两张图写入。否则沿用原来的三张图和旧着色器。","轮到 IslandPackedPS 把三张图的信息装进两张。"],["底色、法线和材质参数待写入","encodeOct 把朝向压进前两个通道，后两个放金属度和粗糙度。材质编号已存到底色图。","第二张图只剩 RG 两个通道，接下来要用它们表示三维朝向。"],["待保存的是一条单位法线","encodeOct 将朝向展开到平面，背面的方向折到边角。","RG 存好了，读取时必须按相反步骤还原法线。"],["readNormal 收到压缩后的四个通道","压缩模式下调用 decodeOct 还原方向。打开故障开关会绕过这行，正好用来对照。","法线可供光照和遮蔽共用。下一阶段继续用它判断邻点是否属于同一面。"]]},"nodes":[[1,"登记读写"],[2,"选择输出"],[3,"反查依赖"],[4,"复用空间"],[7,"压缩法线"],[9,"读回检查"]],"refs":["graph/7","graph/9","graph/3","graph/8"],"prior":["Chapter17/Renderer.cpp/119","17 章 · 法线贴图","法线记录表面朝向。压缩它时要保证读回的方向仍然正确。"],"movie":"../videos/graph-notes.mp4","question":"查看法线时为什么只需两次绘制？把法线从三个通道压成两个后，屋顶又为什么突然变暗？","lookup":["Renderer.cpp · 29 行","Renderer.cpp · 53 行","RenderGraph.cpp · 33 行","RenderGraph.cpp · 50 行","Device.cpp · 117 行","Renderer.cpp · 117 行","Island.hlsl · 79 行","Oct.hlsli · 9 行","Surface.hlsli · 27 行"],"replay":"FirstLight-III/开始学习.html#14","measure":[["整帧依赖","FirstLight-III/measurements/graph.json"],["测量","FirstLight-III/measurements/nvidia.csv"]]},{"group":"FirstLight 风车岛","id":"ao","title":"让网络修正低采样遮蔽","caption":"Ⅳ 神经 SSAO","img":"FirstLight-IV/assets/harbor.jpg","stack":"C++17、D3D11、HLSL、Python、NumPy、Adam、8 → 8 → 1 残差网络","copy":"训练 81 参数的残差网络，将权重导出到 HLSL，在 SSAO 双边滤波时修正遮蔽值。固定 4 次采样，六个测试视角的遮蔽图平均绝对误差下降 24.43%。","links":{"效果":"FirstLight-IV/作品展示.html","错误样例":"FirstLight-IV/开始学习.html#failure","网络推理":"FirstLight-IV/shaders/Neural.hlsl","训练代码":"FirstLight-IV/tools/train.py","误差":"FirstLight-IV/measurements/quality.csv"},"check":"在同场景 6 个测试视角上，相比传统 4 次采样，遮蔽图平均绝对误差下降 24.43%。RTX 2K 整帧用时为 1.093 → 1.155 ms。传统 16 次采样为 1.288 ms，误差仍更低。","story":{"goal":"让木桶底下的接触暗边连起来，又不把旁边的水面一起抹黑。","design":"先用深度和法线判断哪里被挡住，再让小网络估计暗度还差多少。最后仍给光照模块一张可见度图，只调节环境光。训练时另画高采样图，每帧运行时无需这张图。","choices":[["每个位置往外查几次","4 次采样加网络修正","16 次采样加双边滤波","4 次读图少，适合帧预算紧的场景。小网络能补回一部分暗边，若更看重准确度，实测 16 次采样的误差更小。"],["网络负责哪一部分","只预测暗度差值","直接预测整张遮蔽图","现有滤波已能处理大块平面，预测差值便于关掉网络做对照。若要连原滤波器一起替换，可以研究直接预测，但要重新验证平面和轮廓。"]],"trouble":["桶沿与水面在屏幕上紧挨着，简单平均会让两边的明暗串到一起。","看 gatherPatch 里的深度差 dz 和法线点积 nd。两点离得近，朝向却可能完全不同。nd 为 0.5 时，方向权重只剩 1/4096。","让深度或朝向差异大的邻点少参与平均。固定镜头对照 4 次、4 次加网络、64 次目标图，再检查失败样例。机位 34 的一个点加网络后反而从 171 变为 189，离目标 164 更远。"],"opt":["传统方法在半宽半高的遮蔽图上，每点要查 16 个邻近深度。","每点只查 4 次，复用双边滤波已读的九个邻居算八个特征。把 81 个参数写进 HLSL，省去运行时调用 Python 的工作。","RTX 5060 Laptop，2K 输出，90 组整帧 GPU 中位数。16 次、4 次、4 次加网络分别为 1.288、1.093、1.155 ms。相对 4 次，网络多花约 0.061 ms，同场景六个测试机位的遮蔽图平均绝对误差降低 24.43%。"],"flow":[["几何阶段留下深度和表面朝向","sum 累积邻点造成的遮挡。除以采样次数 taps 后，从 1 中扣掉它，得到可见度。","得到半尺寸可见度图 rawAO。桶边有漏采，下一步要借邻点补。"],["取 rawAO 上的九个邻点","对比深度和朝向，给同一表面的点更大的 weight。","得到加权暗度总和 sum 和总权重 mass，还要判断周围起伏有多大。"],["沿用九个邻点和它们的权重","把四项统计量放入 f.a。比如 mean 除以 9，表示九个位置的平均暗度。","f.a 和 f.b 合计八个数。先看离线训练怎样使用它们。"],["离线读取特征与同位置的 64 次采样图","用目标暗度减基础暗度，乘 8 得到训练标签 y。","网络学会预测放大的差值，导出前要还原它的尺度。"],["训练得到多轮候选参数","导出时把输入的均值和尺度算进权重 W 和偏置 b，显卡就能直接用原始输入。","导出 residual 函数。回到游戏，每帧只需调用这个函数。"],["运行时重新计算当前像素的八个数","NeuralPS 把预测差值加回基础暗度，再用 1 减去修正后的暗度。","得到光照阶段需要的可见度。没有遮蔽信号的点保持全亮。"]]},"nodes":[[1,"少量采样"],[2,"筛选邻点"],[3,"取八个特征"],[4,"离线训练"],[5,"导出权重"],[6,"每帧修正"]],"refs":["ao/6","ao/2","ao/1","ao/4"],"prior":["Chapter09/Renderer.cpp/64","9 章 · 蒙特卡洛积分","先看每个像素要采几次，再想少采几次丢掉了什么。"],"movie":"../videos/neural.mp4","question":"木桶贴着木板，少采几次后怎样补回接触阴影？","lookup":["Ambient.hlsl · 32 行","Neural.hlsl · 28 行","Neural.hlsl · 43 行","train.py · 36 行","train.py · 70 行","Neural.hlsl · 51 行"],"replay":"FirstLight-IV/开始学习.html#19","measure":[["整帧计时","FirstLight-IV/measurements/nvidia.csv"],["画质误差","FirstLight-IV/measurements/quality.csv"]]},{"group":"FirstLight 风车岛","id":"tsr","title":"把 720p 重建为 2K","caption":"Ⅴ 时序重建","img":"FirstLight-V/assets/flow0.jpg","stack":"C++17、D3D11、HLSL、Python、NumPy、Adam、8 → 12 → 2 网络、RGBA16F 历史纹理","copy":"结合运动矢量与深度检查，将 720p 画面重建至 2K。训练小型 MLP 预测历史权重和细节增益。与传统时序相比，整帧多耗时约 0.05 ms，四条测试轨迹的 RGB 平均绝对误差降低 8.81%。","links":{"复现拖影":"FirstLight-V/开始学习.html#25","单点试算":"FirstLight-V/开始学习.html#pixel","着色器":"FirstLight-V/shaders/Temporal.hlsl","训练":"FirstLight-V/tools/study.py","实测":"FirstLight-V/开始学习.html#data"},"check":"RTX 5060 Laptop，2K 输出。原生 1.099 ms，双线性 0.390 ms，传统时序 0.517 ms，神经时序 0.567 ms。主要节省来自内部降分辨率。对比传统时序，网络在同场景 48 帧上的颜色误差降低 8.81%，帧间变化误差降低 13.44%。没有跨场景验证。","story":{"goal":"用 720p 画出风车岛，再补成 2K，让铜环上的细线清楚、转走的叶片不留在墙上。","design":"C++ 管相机和前后两帧的纹理。着色器找回同一表面的旧位置，剔除错误的旧颜色。网络只决定借多少旧色、补多少细节。原生 2K 图仅供离线训练和对照。","choices":[["怎样放大画面","四帧轮换采样位置并复用历史","单帧双线性放大","铜环细线可能落在采样点之间，换位置有机会看到它。双线性放大最快且没有历史拖影，适合更看重速度的场合。时序方法要额外保存和检查旧图。"],["怎样算出叶片的运动","由转轴、时间差和旧相机反推","为动态物体输出速度纹理","岛上叶片绕固定轴转，已知转角就能找回旧位置，省下一张速度图。若场景有骨骼动画，需要记录更多旧姿态信息，统一输出速度纹理更便于接入。"]],"trouble":["风车叶片已经离开，刚露出的墙面还留着它的颜色。","固定相机看运动图。背景静止，叶尖仍在动。故障模式 inspect 为 3 时在原坐标读旧图，并强行混入 94% 旧色，刚露出的墙就会借到叶片的颜色。","先把叶片转回旧位置，再用深度差 dz 拒绝不匹配的历史，限制剩余旧色的范围。切换故障与成片，观察墙面，再用历史拒绝图确认新露出的点没有使用旧色。"],"opt":["原生 2K 要在 2560 × 1440 个位置完成场景着色，开销集中在绘制和光照。","改用半宽半高绘制场景，再重建到 2K。分别测手写规则与网络，区分少画多少像素和网络多花多少时间。","RTX 5060 Laptop，144 组整帧 GPU 中位数。原生 2K 为 1.099 ms，传统时序为 0.517 ms，网络为 0.567 ms。网络比传统多约 0.050 ms，同场景 48 帧的颜色误差下降 8.81%，44 对邻帧的变化误差下降 13.44%。"],"flow":[["相机、帧号和上一帧状态","jittered 是稍微挪过采样位置的相机。reduced.render 用它画出这一帧的 720p 图。","有了当前图和两帧矩阵，接着看 C++ 怎样交给着色器。"],["C++ 备好低清颜色、深度、类别和旧图","PSSetShaderResources 从第 0 格起放入 4 张图。着色器用 t0 到 t3 按顺序读取。","显卡开始逐像素计算。先把一个输出像素定位到低清图。"],["输出像素下标与本帧偏移","先用 pixel + 0.5 找像素中心，按尺寸比例换到小图，再加本帧的偏移 shift。","在 grid 附近读出深度，用逆矩阵还原三维位置。下一步要找它上一帧在哪。"],["当前三维位置与物体类别 kind","把叶片转回去，用旧相机算出 previous，再减去当前的位置，差值就是运动量 p.motion。","拿到了旧坐标，但这里以前可能挡着别的物体。"],["把同一个点投回旧画面，比较预计深度和旧图里实际存的深度。","dz 是深度差除以容差。只要它达到 1，这一行就把 p.accept 设为 0，丢掉旧颜色。","保留这个判断。第 6 步看模型怎样学习，第 7 步看它的建议怎样受这个判断限制。"],["离线采集的样本和同一时刻的原生图","从当前色 now 出发，用两个预测值分别控制旧色差 delta 和细节 detail，算出颜色。","训练时把合成色与原生图比较，反复调权重。导出后，每帧只算预测值。"],["回到当前帧，读预测值和 p.accept","history 是旧颜色所占的比例。p.accept 为 0 时它必为 0，通过时最多取 92%。","先混入旧颜色，再补当前细节。o.screen 用来显示，o.next 保存颜色和深度。"],["上一步写出的 o.next","回看 C++ 调用处。dispatch 返回后，write 在 0 和 1 之间切换。","下一帧从刚写好的图读取。接下来用离线脚本检查多帧误差。"],["离线收集四种算法的连续输出","先减去同时刻原生图，再算相邻两帧误差之差的绝对值。","得到颜色和变化两项误差。结合 GPU 计时判断额外耗时是否值得。"]]},"nodes":[[1,"移动采样点"],[3,"还原表面"],[4,"找旧位置"],[5,"检查深度"],[7,"融合颜色"],[8,"交换历史图"]],"refs":["tsr/1","tsr/5","tsr/1","tsr/4"],"prior":["Chapter03/Camera.cpp/20","3 章 · 针孔相机与反投影","用逆矩阵从屏幕找回三维位置，才有办法去上一帧找同一个点。"],"movie":"../videos/motion.mp4#t=20","question":"叶片移开后，墙上为什么还有残影？","lookup":["Sequence.cpp · 109 行","Sequence.cpp · 66 行","Temporal.hlsl · 35 行","Temporal.hlsl · 55 行","Temporal.hlsl · 60 行","study.py · 93 行","Temporal.hlsl · 84 行","Sequence.cpp · 124 行","evaluate.py · 59 行"],"replay":"FirstLight-V/开始学习.html#25","measure":[["整帧计时","FirstLight-V/measurements/nvidia.csv"],["画质误差","FirstLight-V/measurements/quality.csv"]]},{"group":"星仪 · 光环","id":"orbit","title":"星仪光环与多级泛光","caption":"后处理","img":"Renderfolio/assets/orbit.jpg","stack":"C++、D3D11、HLSL、SDF、HDR、Bloom、GPU 时间戳","copy":"在 2K 下完成 80 组配对测试。泛光耗时中位数由 1.846 降至 0.062 ms，整帧耗时由 6.213 降至 4.401 ms。显存占用增加约 9.34 MiB。","links":{"播放与对照":"../#film/orbit/night","多级合成":"Renderfolio/lab/Pyramid.hlsl","优化工程":"Renderfolio/lab/OrbitBloom.zip","原始计时":"Renderfolio/lab/bloom.csv","画质差异":"Renderfolio/lab/bloom-quality.csv"},"check":"RTX 5060 Laptop，2K，两边均开泛光。80 对中位数，泛光阶段下降 96.63%，整帧下降 29.16%。显存多约 9.34 MiB。强高光外沿略宽，不能写成无损。优化版单独收录在光影集。","story":{"goal":"让旋转金环的中央细线依然锐利，外侧光晕连成一圈，避免出现零散亮点。","design":"先沿视线寻找金环表面，算出金属反射与细线亮度，写入能保存高亮的 HDR 图。泛光单独读取这张图，把亮光向外扩散。最后叠回原图，保留清晰的环。","choices":[["如何描述金环","有符号距离场与射线步进","三角网格光栅化","球和圆环都有简洁的距离公式，改半径不必重建网格。代价是每个像素可能沿视线走很多步。若要直接使用美术制作的复杂模型，网格更方便。"],["如何做大范围光晕","多级降采样与合成","在一张图上向外采样","小图的一步能跨过原图多个像素，适合画宽光晕。需要额外纹理，光斑外沿也会改变。若只需窄光晕，少量近邻采样更直接。"]],"trouble":["细线比周围背景亮得多。采样太疏会漏掉它，缩图时又可能把它平均到发光阈值以下。","看 bright 的阈值 0.88。用灰度 2、0、0、0 做例子，先求平均得到 0.5，发光信号会消失。旧版 PSBloom 的外圈落点也可能刚好避开细线。","PSExtract 先挑亮部再平均，这四个数还能留下 0.28。合成时保留半尺寸的灯芯。固定机位和曝光，单看灯芯与远处光晕，再放大检查环的外沿。"],"opt":["旧版 PSBloom 每个泛光像素循环 72 轮，每轮查近、远两处，共 144 次采样调用。","逐级缩小亮部图，在小图上算扩散，混合三种宽度的光晕。新旧两条路径都开启泛光，分别测泛光阶段和整帧。","RTX 5060 Laptop，2560×1440，80 组配对。GPU 中位数，泛光从 1.846 降至 0.062 ms，整帧从 6.213 降至 4.401 ms。多用约 9.34 MiB 显存，强高光外沿略宽。"],"flow":[["相机起点 ro 和该像素的视线 rd","hit.x 估计到表面的距离。沿视线前进这个距离的 92%，反复靠近金环。","命中后按材质算出亮度，写入能保留高亮的 HDR 图。下一步让亮光向外散开。"],["上一步的 HDR 图和当前采样位置","先看旧版 PSBloom。每轮用 bright 查一近一远两个位置，再累计亮度。","一共查 144 次，仍可能漏掉细线。下面换一条路径，先把亮部单独取出。"],["同一张 HDR 原图，换用新版算法","PSExtract 先挑亮部再平均，PSDown 逐级把图的宽高减半。","得到多张尺寸不同的亮部图。下一步分别用它们画灯芯、近光和远光。"],["半尺寸、八分之一和十六分之一尺寸的亮部图","PSMerge 按 0.09、0.64、0.27 混合三层。PSFinal 再把光晕叠回原图。","保留原图清晰的金环，再压缩高亮送去显示。对比同一处环边，检查光晕是否连贯。"]]},"nodes":[[1,"找到金环"],[2,"原有采样"],[3,"提取亮部并缩图"],[4,"混合光晕"]],"refs":["orbit/3","orbit/3","orbit/1","orbit/4"],"prior":["Chapter25/Post.hlsl/19","25 章 · 补充 · 阴影与后处理","先看一圈一圈找亮点的旧做法，再比较缩小亮部图能省下多少次读取。"],"movie":"../videos/night.mp4","question":"金环本身只有一条细线。为什么它外面还有一大片光晕，怎样让这片光晕算得更快？","lookup":["Orbit.hlsl · 118 行","Post.hlsl · 29 行","Pyramid.hlsl · 18 行","Pyramid.hlsl · 40 行"],"replay":"Renderfolio/lab/live.html#orbit","measure":[["原始计时","Renderfolio/lab/bloom.csv"],["画质差异","Renderfolio/lab/bloom-quality.csv"]]},{"group":"四景","id":"lights","title":"灯市的分块延迟光照","caption":"灯市","img":"Renderfolio/assets/deferred.jpg","stack":"JavaScript、WebGL 2、GLSL ES 3.0、帧缓冲对象、GPU 时间查询、多渲染目标","copy":"按光源投影范围为灯市建立分块灯表，片元着色器仅遍历当前块的候选灯。场景有 88 盏点光源，1080p 下 GPU 绘制耗时中位数从 3.410 降至 1.645 ms，CPU 建表时间另计。","links":{"交互实验":"1vscode-lite/Lumen/deferred/实验.html","场景代码":"1vscode-lite/Lumen/deferred/scene.js","计时":"1vscode-lite/Lumen/deferred/gpu.csv","千灯实验":"1vscode-lite/进阶课.html#lights","千灯数据":"1vscode-lite/advanced/measurements.json"},"check":"RTX 5060 Laptop，1080p，88 盏，GPU 绘制中位数下降 51.8%，抽查帧一致。进阶版固定 2K、32 像素块，1,000 盏灯时列表容量从 64 提到 128，溢出块从 1,249 降到 460，上传字节数接近翻倍。两版数据分开统计。","story":{"goal":"让沿街 88 盏灯同时亮起，石板只计算附近可能照到它的灯，镜头靠近灯笼时也不能漏光。","design":"CPU 按灯的范围把编号填进屏幕分块表。GPU 先记录每个像素能看见的表面，再拿着表面位置和灯表算光。相邻像素共用一行表，省去重复筛灯。","choices":[["每个像素查几盏灯","分块延迟光照","逐灯遍历","街道长，远处灯光照不到脚边。先按 48×48 像素分块筛灯，能少算许多次反射。若只有几盏灯，逐灯循环更简单，还能省掉 CPU 建表和上传。"],["灯表装满怎么办","溢出块改查全部灯","扩大每块容量","千灯实验里，灯集中在少数块。溢出时只让这些块多算，能保住所有灯。若经常溢出可扩大容量，但每块都要多留位置，上传数据也会增多。"]],"trouble":["若直接截断过长的灯表，明亮的路面会缺一块光。","在千灯进阶课里固定机位与灯数，看溢出热图。若真实候选数大于 capacity，后面的灯号已经放不进去。检查 market.js 中的 overflow 分支。","保留真实数量。溢出块遍历 lightCount 盏灯，其余块仍查短表。对照同一帧的逐灯结果，故障样例恢复后，颜色有差异的像素从 2,427,734 个降到 0。"],"opt":["逐像素检查 88 盏灯，大部分灯在这个位置的贡献为零。","CPU 把每盏灯的投影范围向外多留一像素，写入覆盖到的块。GPU 只对表里的灯调用 lightPoint。","88 灯版，RTX 5060 Laptop，1080p，每档 72 帧。GPU 绘制中位数从 3.410 降至 1.645 ms，第 6 秒抽查帧一致。CPU 建表耗时另计。千灯版是另一组实验。"],"flow":[["相机位置和每盏灯的中心、半径","先给这一块的灯数加 1，再把灯号 i 写到空出来的那个位置。","每块有了灯表。还得知道灯照到的是石板、木梁还是别的表面。"],["上一步的灯表和街道网格","先用 material 写出底色、法线和深度，再画一个覆盖屏幕的三角形。","lighting 现在能读到表面资料和灯表，接下来要找到像素对应的那一行。"],["像素坐标、深度和本块灯表","用深度还原位置 P，按块编号读出候选灯，逐个调用 lightPoint 累加颜色。","88 灯版能保存全部候选。换成千灯版，固定长度的表可能装不下。"],["千灯版的真实候选数和容量","overflow 为真时查全部灯，其他块仍只查表内灯号。","路面不再因漏算而出现暗块。回到热图，检查哪些块付出了额外计算。"]]},"nodes":[[1,"灯光分块"],[2,"绘制表面"],[3,"按块取灯"],[4,"千灯版防漏光"]],"refs":["lights/3","lights/4","lights/1","lights/4"],"prior":["Chapter08/Renderer.cpp/92","8 章 · 材质与直接光照","原课在每个着色点遍历所有灯。现在尝试提前筛掉照不到的灯。"],"movie":"../videos/deferred.mp4","question":"灯市里有 88 盏灯，为什么脚边一块石板只用算其中几盏？","lookup":["scene.js · 458 行","scene.js · 500 行","scene.js · 367 行","market.js · 373 行"],"replay":"1vscode-lite/进阶课.html#lights","measure":[["计时","1vscode-lite/Lumen/deferred/gpu.csv"]]},{"group":"四景","id":"csm","title":"山门秋照的级联阴影","caption":"山门秋照","img":"Renderfolio/assets/csm.jpg","stack":"JavaScript、WebGL 2、GLSL ES 3.0、帧缓冲对象、GPU 时间查询、深度纹理、CSM、PCF","copy":"实现三级级联阴影，对齐阴影纹素并混合相邻级联，缓解抖动与接缝。利用硬件比较采样将每级 PCF 的 49 次查询合并为 16 次，配合深度预绘，将 1080p 下 GPU 绘制耗时中位数从 5.179 降至 2.252 ms。","links":{"交互实验":"1vscode-lite/Lumen/csm/实验.html","场景代码":"1vscode-lite/Lumen/csm/scene.js","计时":"1vscode-lite/Lumen/csm/gpu.csv"},"check":"RTX 5060 Laptop，1080p，GPU 中位数下降 56.5%。这是两项改动的合并收益，抽查帧的单通道最大差为 1 / 255。","story":{"goal":"沿石阶向前走时，脚边叶影要清楚，远处门楼的影子也要连贯。","design":"相机把山路按距离分成三段。太阳给每段各画一张深度图，记录光先碰到哪里。相机再对可见的石阶和门楼查图，交界处混合两级结果。","choices":[["阴影图怎样分配","三级级联阴影","单张阴影图","近处一张图只覆盖一小段山路，每格能分辨更小的叶影。代价是要绘制三层，还要处理接缝。镜头只拍小庭院时，单张图就可能够用。"],["何时先画一遍深度","相机深度预绘","直接着色","门楼和栏杆互相遮挡，先确定离相机最近的表面，能减少被挡住部分的昂贵阴影查询。场景很空时，多提交一遍几何可能不划算。"]],"trouble":["镜头移动时，台阶上的叶影可能跟着抖动，跨过分段处还会突然变软。","切到级联配色，观察跳变是否贴着 8.6 米分界。再看 draw 里的 X、Y 和着色器中的 fade，分别检查投影中心移动和两级切换。","把投影中心对齐到固定网格，给相邻两级留重叠范围。第一段从 7.568 米起逐渐混到下一级。把混合带临时调窄，再还原，对比同一路段的影子。"],"opt":["被前景挡住的表面也可能执行着色。每次查一层阴影，原来还要做 7×7 次纹理查询。","先画相机深度，正式着色时只让深度相等的表面通过。再用硬件双线性比较，把每层 49 次查询合并成 16 次加权查询。","RTX 5060 Laptop，1080p，每档 72 帧。两项同时开启后，GPU 绘制中位数从 5.179 降至 2.252 ms。第 6 秒抽查帧的单通道最大差为 1/255，无法拆分两项各自的收益。"],"flow":[["相机可见范围和三个分段终点","span 取这段视野在太阳方向上的较长边，再多留一些边距。近处分到的范围更小。","每套矩阵用来画一张太阳深度图。下面还要确定相机能看到哪些表面。"],["三层太阳深度图和街景几何","用相机矩阵先只写深度，再用 EQUAL 保留离相机最近的表面。","留下的表面要查太阳深度图。先根据它到相机的距离选层。"],["表面距离 dist 和分界 cuts","用 layer 选层。在分界前用 fade 逐渐增大下一级的占比。","混合需要每层的可见度。进入 visibility，看它如何调用 pcf。"],["本层阴影坐标和待比较深度","pcf 借助双线性比较，在每个方向查四处，用权重覆盖原来七处的贡献。","总权重仍为 49。除以它得到可见度，返回上一步混合，用来控制阳光亮度。"]]},"nodes":[[1,"分配三级范围"],[2,"深度预绘"],[3,"接缝过渡"],[4,"过滤阴影"]],"refs":["csm/4","csm/3","csm/1","csm/2"],"prior":["Chapter07/Renderer.cpp/96","7 章 · 光源与阴影","原课沿着光源发一条射线查遮挡。实时绘制会改查太阳看到的深度。"],"movie":"../videos/csm.mp4","question":"相机走上山路，怎样让脚边叶影清楚，又不让远处门楼的影子突然断开？","lookup":["scene.js · 368 行","scene.js · 391 行","scene.js · 283 行","scene.js · 253 行"],"replay":"1vscode-lite/Lumen/csm/实验.html","measure":[["计时","1vscode-lite/Lumen/csm/gpu.csv"]]},{"group":"四景","id":"hall","title":"石廊的接触暗部","caption":"石廊","img":"Renderfolio/assets/ssao.jpg","stack":"JavaScript、WebGL 2、GLSL ES 3.0、帧缓冲对象、GPU 时间查询、SSAO、双边滤波","copy":"实现半尺寸 SSAO 和深度、法线引导的双边上采样，1080p 下 GPU 绘制耗时中位数降低 38.0%，并逐像素统计轮廓附近的画质损失。","links":{"交互实验":"1vscode-lite/Lumen/ssao/实验.html","场景代码":"1vscode-lite/Lumen/ssao/scene.js","计时":"1vscode-lite/Lumen/ssao/gpu.csv","误差":"1vscode-lite/Lumen/ssao/bench.json"},"check":"RTX 5060 Laptop，1080p，GPU 绘制中位数 1.821 → 1.129 ms。第 6 秒抽查帧中，751 个像素至少一个通道相差超过 12 / 255。石廊用实时屏幕数据，回廊用离线路径追踪图，两者题目不同。","story":{"goal":"让雕像衣褶、柱脚和翅膀根部自然变暗，同时保住雕像与天空之间的干净轮廓。","design":"几何阶段按原尺寸记录深度和法线。遮蔽阶段在小图上估算周围物体挡住了多少环境光。合成阶段借原图的深度和朝向选邻居，恢复细边。","choices":[["从哪里找遮挡物","屏幕空间环境光遮蔽（SSAO）","向场景发射遮挡射线","已有深度和法线，直接查屏幕就能估计衣褶附近的遮挡。但屏幕外的物体无法参与。若这部分很重要，可用场景射线查询，同时承担求交开销。"],["小图如何放大","深度与法线引导的双边上采样","双线性插值","雕像与背景在屏幕上挨得近，离相机的距离却可能相差很大。多查几个邻点能减少串色。若画面大多平坦、边界少，双线性插值需要的读取更少。"]],"trouble":["把遮蔽图放大时，雕像衣褶里的暗色可能越过轮廓，抹到远处背景上。","对照原始遮蔽图和最终画面。看 gatherAO 的 dz 与法线点积。若只按屏幕距离取平均，前后两个表面也会被混到一起。","深度相差越大、朝向越不一致，邻点权重就越低。权重几乎为零时返回 1，避免凭空压暗。放大肩颈和翅尖，再与全尺寸方案比图。"],"opt":["全尺寸方案为每个参与遮蔽计算的像素查 40 个邻点。相邻像素查到的区域大量重叠。","仅将遮蔽图的宽高各减半，待计算的位置约剩四分之一。几何和合成保留全尺寸，再用 3×3 邻域恢复遮蔽。","RTX 5060 Laptop，1080p，每档 72 帧。GPU 绘制中位数从 1.821 降至 1.129 ms。第 6 秒的 2,073,600 个像素中，751 个像素至少一个通道差值超过 12/255。"],"flow":[["相机画出的全尺寸深度和法线","draw 让 occlude 在半宽半高的图上工作，最后交给全尺寸的 final。","先进入 occlude。小图的每个点对应场景里的哪个位置？"],["深度纹理与当前像素的视线","zAt 还原距离，用 viewRay 乘距离得到位置 p，再把场景半径换成屏幕半径。","得到了中心和搜索范围，下一步沿螺线找周围凸起的物体。"],["位置 p、法线 n 和搜索半径","horizon 表示邻点高出表面的程度。距离越远，乘上的权重越小，超出半径就不再遮挡。","每个点得到一个可见度。它还在小图上，合成前要恢复到原尺寸。"],["小图的可见度和原图的表面资料","gatherAO 查看九个邻点，让深度与朝向接近的点有更大权重。","按总权重求平均，交给 final 计算环境光，减少雕像边缘的暗色外溢。"]]},"nodes":[[1,"缩小遮蔽图"],[2,"还原位置"],[3,"邻域遮挡"],[4,"恢复轮廓"]],"refs":["hall/1","hall/4","hall/1","hall/4"],"prior":["Chapter03/Camera.cpp/27","3 章 · 针孔相机与反投影","从屏幕坐标得到观察方向，乘上深度就能比较两个点的位置。"],"movie":"../videos/ssao.mp4","question":"为什么衣褶要变暗，雕像外面的天空却不能跟着发灰？","lookup":["scene.js · 387 行","scene.js · 161 行","scene.js · 176 行","scene.js · 200 行"],"replay":"1vscode-lite/Lumen/ssao/实验.html","measure":[["计时","1vscode-lite/Lumen/ssao/gpu.csv"],["误差","1vscode-lite/Lumen/ssao/bench.json"]]},{"group":"四景","id":"ink","title":"纸鹤的折痕与描边","caption":"纸鹤","img":"Renderfolio/assets/ink.jpg","stack":"JavaScript、WebGL 2、GLSL ES 3.0、帧缓冲对象、GPU 时间查询、分段着色、屏幕空间描边","copy":"结合深度与法线提取纸鹤外轮廓和内部折痕，分离动态前景与静态山雾，在固定视角下复用背景纹理。","links":{"交互实验":"1vscode-lite/Lumen/ink/实验.html","场景代码":"1vscode-lite/Lumen/ink/scene.js","计时":"1vscode-lite/Lumen/ink/gpu.csv"},"check":"RTX 5060 Laptop，1080p，背景缓存建立后的 GPU 绘制中位数 3.451 → 0.109 ms。缓存额外占用 7.91 MiB。计时排除第一次生成和调整尺寸后的重建，镜头变化需要重新处理。","story":{"goal":"纸鹤展翅时，纸面成片切换明暗，翅膀内部的折痕和外轮廓都能看清。","design":"顶点程序让翅膀绕折轴转动。着色程序用转动后的表面计算三档明暗，另存朝向和深度。最后用这两项信息画墨线，再把纸鹤叠到山雾上。","choices":[["明暗怎样变化","按光照强度分三档","连续漫反射","三档明暗能让折纸的每一面像整块上色的纸。代价是越过阈值时亮度会跳变。想表现柔和曲面时，连续明暗过渡更自然。"],["怎样找线条","同时比较深度与法线","只比较深度","单看深度能找到纸鹤和背景的分界，却容易漏掉相接的折面。若只画外轮廓，深度就能提供主要线索。要保留折痕，还需保存朝向并比较邻点。"]],"trouble":["两片纸沿折线相接，深度差很小。只按深度描边时，翅膀内部会少一条线。","在墨线视图查看折痕。contrast 中的 b.w 与 c.w 代表深度，差值接近零时，再看 b.xyz 和 c.xyz 记录的朝向是否不同。","取深度差和编码法线差两者中较大的值，再比较上下左右四个邻点。把采样半径临时设为 0，四次都读到自己，线条消失。恢复半径后检查折痕。"],"opt":["镜头固定时，纸鹤在动，后方山雾却每帧都被重新计算。","把山雾单独画进 bg。首次绘制后复用它，只重画纸鹤与合成。尺寸变化要重建缓存，若加入移动镜头也要使缓存失效。","RTX 5060 Laptop，1080p，每档 72 帧。缓存建立后，GPU 绘制中位数从 3.451 降至 0.109 ms。第 6 秒抽查帧一致。多用约 7.91 MiB 显存，计时不含首次生成。"],"flow":[["纸鹤网格、翅膀标记 side 和时间","先让左右翅膀绕各自的折轴旋转，再移动整只纸鹤。","把变换后的位置 pos 交给着色程序。翅膀翻转，朝向也随之变化。"],["转动后的 pos 和纸面材质","用相邻位置求出面法线 n，再按受光程度把 tone 分成三档。","颜色决定纸面明暗。还要把朝向和深度写入 edges，给描边使用。"],["纸面颜色和记录表面差异的 edges","contrast 比较上下左右，深度差找外轮廓，朝向差补内部折痕。","合成时用 edge 控制墨线强弱。再回到 draw，看看背景为何能重复使用。"],["固定的山雾和每帧变动的纸鹤","draw 检查 cache，需要时才画背景，每帧都重新画纸鹤并合成。","翅膀继续扇动，山雾沿用旧图。调整画布大小会让下一帧重画山雾。"]]},"nodes":[[1,"转动翅膀"],[2,"分档上色"],[3,"查找折痕"],[4,"复用背景"]],"refs":["ink/4","ink/3","ink/2","ink/3"],"prior":["Chapter17/Renderer.cpp/114","17 章 · 法线贴图","两片纸接得很近，表面朝向却会改变，正好用来找折痕。"],"movie":"../videos/ink.mp4","question":"纸鹤翅膀的两片纸在折线处深度相近，墨线为什么还能画出来？","lookup":["scene.js · 73 行","scene.js · 85 行","scene.js · 112 行","scene.js · 165 行"],"replay":"1vscode-lite/Lumen/ink/实验.html","measure":[["计时","1vscode-lite/Lumen/ink/gpu.csv"]]},{"group":"FortuneRenderer","id":"cpu","title":"CPU 路径追踪与 BVH 优化","caption":"课程扩展","img":"OrbitReel/assets/gallery.jpg","stack":"C++17、GLM、TinyXML2、OBJ、std::thread、std::atomic、CMake","copy":"基于 FortuneRenderer 扩展多线程离线路径追踪，实现分块调度和可复现采样。缓存图元包围盒与重心，将 BVH 构建中位数由 31.492 降至 14.779 ms，并核对输出一致性。","links":{"原课阅读器":"1vscode-lite/阅读器.html#Chapter02/Common.h/20","分块调度":"1vscode-lite/source/Chapter23/Renderer.cpp","BVH 缓存":"1vscode-lite/source/Chapter23/BVHCache.cpp","计时":"OrbitLab/evidence/original22/frames.csv","实验":"1vscode-lite/优化实验.html"},"check":"源课程已有相机、材质、求交、路径积分与 BVH。扩展实验仅切换缓存，scene22_2，17 个工作者，7 次中位数，建树降低 53.1%，额外临时空间 4.84 MiB。两种输出逐字节一致。建树是准备阶段，不能据此计算整帧加速。","story":{"goal":"同一张图，怎样让渲染开始得更快？先分清准备场景和逐像素画图各花了多少时间。","design":"先把三角形装进一层层包围盒，组成 BVH。射线没碰到大盒子，就能跳过里面所有三角形。树建好后，线程分块领取像素，查询同一棵树，最后汇合并写图。","choices":[["递归建树时怎样取得边界","预存每个图元的包围盒和中心","每次访问都重新计算","建树时几何不动，父节点算过的边界可以给子节点接着用。代价是每个图元多一条临时记录。场景很小时，直接算更简单。"],["怎样分配像素","线程用原子计数器领 16 × 16 的块","预先给每个线程分一段连续的行","有的射线很快离开场景，有的要反弹多次。先做完的线程可以再领一块。每次领取要同步，若各行工作量相近，固定分行更省事。"]],"opt":["原版合并包围盒时，递归每深入一层就可能再次调用同一个图元的 GetBounds。","BuildCached 先填好 Record，划分和合并都只读记录。对照时固定采样、线程和种子，只切换缓存。","Core Ultra 7 356H，scene22_2，192 × 108，4 spp，17 个工作线程。7 次建树中位数从 31.492 降至 14.779 ms，减少 53.1%，多用 4.84 MiB 临时空间。BMP 与 PFM 逐字节一致。该比例只适用于建树。"],"trouble":["如果 5 个图元的中心重合，按空间中点切下去，一边可能仍有 5 个，递归无法缩小问题。","在 BVHCache.cpp 的 partition 后看左组长度 n。只要 n 为 0 或等于 count，下一层就可能收到原样的输入。","改用 nth_element 按数量切成 2 个和 3 个。两组都达到叶节点条件。可把中心设成相同值，检查递归是否结束，再对比输出。"],"flow":[["读到场景里的三角形","BuildCached 把每个图元的边界和中心一起存进 Record。","下一步分组时直接查表，不再反复计算边界。"],["拿到这一组图元的记录","按中心分组。若有一组为空，用 nth_element 按数量切半。","两组都会变小。树建好后，回到 Renderer 看线程怎样分工。"],["所有线程共享建好的树","next.fetch_add(1) 给每个领任务的线程一个不同的块编号。","把块编号换成像素坐标，逐点调用 RenderPixel。"],["拿到像素坐标和整帧种子","用像素编号和种子生成固定的随机序列，对多次采样求平均。","同一像素由哪个线程处理都用同一序列，方便逐字节对比输出。"]]},"nodes":[[1,"缓存边界"],[2,"划分子树"],[3,"线程领块"],[4,"像素采样"]],"refs":["cpu/1","cpu/2","cpu/1","cpu/3"],"prior":["Chapter21/BVH.cpp/88","21 章 · BVH","父节点和子节点合并边界时重复访问相同的图元，先看这次调用。"],"movie":"../videos/journey.mp4#t=49","question":"同一张图，怎样少算几次包围盒，又能让多条线程换着干活时，噪点还落在原来的位置？","lookup":["BVHCache.cpp · 17 行","BVHCache.cpp · 50 行","Renderer.cpp · 37 行","Renderer.cpp · 66 行"],"replay":"1vscode-lite/优化实验.html","measure":[["计时","OrbitLab/evidence/original22/frames.csv"]]},{"group":"回廊 · 降噪","id":"denoise","title":"回廊的路径追踪降噪","caption":"图像实验","img":"Renderfolio/assets/ai.jpg","stack":"C++、Python、NumPy、Pillow、Adam、WebGL 2、GLSL ES 3.0","copy":"用成对路径追踪图训练 531 参数的 RGB 残差网络并在 WebGL 2 中推理。相较高斯滤波，同场景一个 2K 验证机位的 PSNR 从 24.10 提高至 29.38 dB。","links":{"降噪对照":"1vscode-lite/Lumen/ai/降噪实验.html","训练代码":"1vscode-lite/Lumen/ai/train.py","GPU 推理":"1vscode-lite/Lumen/ai/gpu.js","画质":"1vscode-lite/Lumen/ai/metrics.json","计时":"1vscode-lite/Lumen/ai/timing.json"},"check":"在一个 2K 验证机位上，以 64 SPP 为目标，原始 1 SPP、高斯、网络的 PSNR 分别为 17.71、24.10、29.38 dB，越高越好。RTX 上仅降噪由 0.486 增至 2.128 ms，不含 CPU 路径追踪，未验证动态稳定性。","story":{"goal":"压低回廊墙面的颗粒，同时让雕像背后两条细金环仍能分开。","design":"CPU 先渲染低采样与高采样静帧。Python 离线学习高斯平滑丢了哪些细节。网页只拿低采样图和权重，用 WebGL 计算局部特征、补回颜色差值。","choices":[["怎样去掉颗粒","先高斯平滑，再预测颜色差值","只做高斯平滑","高斯法成本低，适合预览。金环和羽毛容易被一起抹平，因此让网络学着补回细节，代价是多一遍推理且要准备训练图。"],["怎样在网页里运行模型","把固定权重编入 GLSL","用 Python 预先算好成图","在显卡上计算，拖动强度时只需更新 strength。浏览器要支持浮点颜色缓冲。若只展示固定结果，直接加载预先算好的图更简单。"]],"trouble":["金环边缘颗粒很多。往四周一起平均，金色会扩散到墙上，两条细线容易连成一片。","取竖直金线上的一点。沿线采样颜色比较稳定，横向则会穿过墙面。gpu.js 的 direction 通过五个样本的方差区分这两个方向。","把四个方向里颜色更稳定的均值赋予更大权重，作为网络特征。固定验证机位，轮流看原图、高斯和网络结果，分别检查平墙颗粒和金线间隙。"],"opt":["直接提高每像素的追踪次数，会在整张图上增加光线求交与材质计算。","把每像素 64 条路径的图用于离线训练和对照。网页只读取每像素 1 条路径的输入，用两遍滤波和一次网络计算降噪。","RTX 5060 Laptop，2K 静帧，40 轮 GPU 降噪中位数。高斯 0.486 ms，网络 2.128 ms。同一验证机位上，PSNR 从 24.10 提高到 29.38 dB。计时不含 CPU 追踪，未验证运动画面。"],"flow":[["离线读取两组低采样与高采样图","fit 用高采样图减去高斯底图，让网络学习每个颜色通道该补多少。","训练得到 531 个参数。转到网页，看显卡怎样准备相同的输入。"],["浏览器拿到一张低采样静帧","用颜色平方的平均值减去平均颜色的平方，得到 variance。值越大，这一带的颜色起伏越大。","知道这里的颜色起伏多大，还需要判断沿哪个方向更平稳。"],["沿同一个点周围的四个方向取样","direction 每个方向查五点，让颜色波动较小的方向占更大比重。","得到沿线的颜色估计 acc/den，作为最后一组输入 f5。"],["六组 RGB 特征和导入的权重","网络算出色差，乘强度 strength 后加回高斯底图 f2。","网页已得到成图。最后回到 Python，检查离线对照图怎样分块计算。"],["Python 读取整张验证图","predict 每次算 128 行，上下各多读四行，只保留中间结果。","拼成无分块接缝的结果，与高采样图比较，计算整图 PSNR。"]]},"nodes":[[1,"离线学习差值"],[2,"读取起伏"],[3,"选择平滑方向"],[4,"补回颜色"],[5,"离线验证"]],"refs":["denoise/4","denoise/3","denoise/1","denoise/4"],"prior":["Chapter09/Renderer.cpp/69","9 章 · 蒙特卡洛积分","同一像素内随机选位置，样本很少时图像上会出现颗粒。"],"movie":"../videos/ai.mp4","question":"为什么抹掉墙上的颗粒，也会抹掉雕像背后的金环？","lookup":["train.py · 49 行","gpu.js · 88 行","gpu.js · 104 行","gpu.js · 119 行","train.py · 100 行"],"replay":"1vscode-lite/Lumen/ai/降噪实验.html","measure":[["画质","1vscode-lite/Lumen/ai/metrics.json"],["计时","1vscode-lite/Lumen/ai/timing.json"]]},{"group":"潮汐灯塔","id":"sea","title":"程序化海面与灯塔","caption":"材质实验","img":"Renderfolio/assets/tide.jpg","stack":"C++、D3D11、HLSL、解析法线、Schlick 菲涅耳近似","copy":"在 HLSL 中叠加 12 组方向波，解析求导生成海面法线，按像素覆盖范围衰减远处短波，并用菲涅耳近似混合水体颜色和远景反射。","links":{"观看对照":"../index.html#tide","海面着色器":"1vscode-lite/reel/Sea.hlsl","复现说明":"1vscode-lite/reel/潮汐灯塔.md"},"check":"这是水面外观与抗闪烁实验，没有 GPU 计时。反射来自程序化远景函数。没有求解流体运动，也没有追踪屏幕深度来计算 SSR。","story":{"goal":"海面既要映出灯塔，又要保留近处的细浪。为什么镜头一动，远处的水容易闪？","design":"先按视线把画面分成天空和水面。coast 负责天空、山与灯塔。水面用波浪的斜率求朝向，再沿反射方向调用一次 coast。两处共用同一个时钟，灯塔和倒影就能一起转。","choices":[["怎样求水面朝向","直接求每层波的斜率，再组成法线","对相邻位置的水面高度做差","这里的波有明确公式，可以边算波边求斜率。换成只提供高度的贴图时，相邻采样更方便，但要选好采样间隔。"],["倒影从哪里来","把反射方向传给远景函数","从镜像相机再画一张场景图","远景只有山和灯塔，直接重算能省一张反射图，但水面每个像素还要计算远景。要让近处的船也有准确倒影，可以考虑镜像相机。"]],"opt":["同一个远处像素能盖住好几个波峰。继续叠加短波，轻微移动镜头就可能让亮点跳动。","将频率乘以一个像素覆盖的水面范围，用 smoothstep 逐渐压低看不清的短波。","这是画质调整。循环仍有 12 轮，没有 GPU 计时。移动镜头对照远处闪点和近处纹理，衰减太早会让海面变平。"],"trouble":["直接把倒影贴满水面，正对水面时也会像看一面镜子。","在 Sea.hlsl 看 −dot(n,v)。正对水面时接近 1，掠过水面时接近 0，固定混合比例无法表现这层差异。","用菲涅耳近似求 F，再按 F × 0.84 混合。检查正视和掠视两个极端，倒影占比应分别接近 1.76% 和 84%。"],"flow":[["给定一个屏幕像素","PSMain 用 p.y 分出天空和海面。海面像素还要算出距离 z。","先看画天空的 coast。稍后画水中倒影时还会用到它。"],["拿到观察方向和时间","coast 先画天空，再叠山脊和灯塔，返回这个方向上的颜色。","水面要看另一个方向。先回到海面求波浪的朝向。"],["已知距离和像素覆盖的范围","freq × footprint 越大，一个像素里塞进的波越多。weight 会逐渐降到 0，压掉远处的短波。","得到水面法线 n，接下来用它决定水面能映到哪一片天空。"],["拿到观察方向 v 和水面法线 n","F 控制倒影有多明显。沿水面看，括号里的数更接近 1，反射占比就越高。","眼睛越贴近水面，远景倒影越明显。试着比较两个角度。"]]},"nodes":[[1,"区分海天"],[2,"画灯塔"],[3,"算波浪朝向"],[4,"取反射颜色"]],"refs":["sea/3","sea/4","sea/3","sea/4"],"prior":["Chapter10/Material.h/53","10 章 · 理想镜面","先看镜面反射与观察角的关系，再看水面怎样混入天空颜色。"],"movie":"../videos/tide.mp4","question":"为什么同一个落日，近处是碎金色的亮片，海平线附近却应当渐渐连成一条亮带？","lookup":["Sea.hlsl · 155 行","Sea.hlsl · 109 行","Sea.hlsl · 145 行","Sea.hlsl · 169 行"],"replay":"Renderfolio/lab/live.html#tide","measure":[]},{"group":"光影集与阅读器","id":"site","title":"作品展示与着色器实验","caption":"展示工具","img":"OrbitReel/assets/poster.jpg","stack":"HTML、CSS、JavaScript、WebGL 2、GLSL、Python、FFmpeg","copy":"搭建离线作品站与 WebGL 着色器实验室，支持八个场景的效果对照、参数调整和源码查看，将实测记录与展示视频分开呈现。","links":{"光影集":"../index.html","作品配置":"Renderfolio/works.js","课程阅读器":"1vscode-lite/阅读器.html","剪辑":"../#film/journey/journey","第五阶段":"FirstLight-V/作品展示.html"},"check":"光影集原站包含八个案例，风车岛展示以早期版本为主。第三至五阶段各有独立页面。站内视频为离线导出规格。页面示例用 WebGL 2，原生基准来自单独的 D3D11 程序。本站未公开发布。","story":{"goal":"从作品卡片找到对应源码，改错一行着色器后，怎样让上一个能用的画面继续显示？","design":"这里看三个可以独立打开的页面。作品页按编号选案例，阅读器按文件和行号定位代码，实验页把 GLSL 编译成显卡程序。前两页把位置写进链接，实验页单独管理正在运行的程序。","choices":[["打开页面时怎样恢复位置","用地址中的 # 片段保存编号或行号","由服务器解析每条路径","本地双击也能打开指定位置，代价是页面自己处理解码、越界和前进后退。需要多人同步进度时再考虑服务端。"],["改代码怎样刷新画面","先编译候选程序，全部成功再替换","先释放旧程序再编译","写错一行时仍能对照原来的效果。新旧对象会短暂同时占用显存，资源紧张且内容预先验证时可以按顺序重建。"]],"opt":["切换案例只需要更新选中项。重新载入整个页面，会丢掉刚才浏览的位置。","作品页用 pushState 写入新地址，再主动调用 syncHash 更新视图。阅读器只切换需要高亮的行。","这里验证功能。依次打开案例、后退、再前进，检查地址与画面是否一致。没有加载耗时或帧率对照，不能从渲染项目借用性能数字。"],"trouble":["场景编译成功，但最后一个合成程序编译失败。如果前面已删掉旧程序，画面可能变黑。","在 live.js 的 apply 里跟踪 next、combine、compiled，区分本次创建的对象和沿用的旧对象。","失败时释放本次新对象，保留仍在使用的程序。故意写错一行，检查旧画面还在动，再改正并确认新效果出现。"],"flow":[["作品页收到一次点击","取出案例编号，pushState 更新地址，syncHash 打开对应内容。","换到阅读器看同一思路。它的地址还要多带文件和行号。"],["阅读器收到 #章节/文件/行号","openHash 把路径分成三段，再把最后一段转成数字。","找到文件后，把行号交给选中逻辑，试试第 20 行。"],["已知用户想看第 20 行","界面第 20 行是数组里的 rows[19]，讲解按显示行号存，所以这里直接取 notes[20]。","定位完成。下一步切到独立的实验页，看改错代码怎么办。"],["实验页收到一份修改过的 GLSL","apply 等场景和合成程序都编译成功，再一起替换旧程序。","出错时仍能看见修改前的效果，可以接着修正这一行。"]]},"nodes":[[1,"作品页选案例"],[2,"阅读器找文件"],[3,"定位到一行"],[4,"实验页换程序"]],"refs":["site/1","site/4","site/1","site/4"],"prior":["Chapter02/Common.h/20","2 章 · 窗口与像素缓冲","记下文件名和行号，换到阅读器看它们怎样写进地址。"],"movie":"../videos/reel.mp4","question":"为什么刷新后还能回到同一个作品或同一行代码？改错着色器时，上一张画面又是怎样保住的？","lookup":["app.js · 119 行","阅读器.html · 364 行","阅读器.html · 296 行","live.js · 133 行"],"replay":"Renderfolio/lab/live.html#orbit","measure":[]}],groups=Array.from(new Set([cards[0].group,cards.find(x=>x.id==="lights").group,...cards.map(c=>c.group)])),$=s=>document.getElementById(s)
+const nav=document.querySelector('nav'),btn=$('copyBtn')
+function anchor(label,href,current){
+ const el=document.createElement('a')
+ el.href=href;el.textContent=label
+ if(current)el.setAttribute('aria-current','true')
+ return el
+}
+function reveal(menu){
+ const a=menu.querySelector('[aria-current]')
+ if(a&&menu.scrollWidth>menu.clientWidth)menu.scrollLeft+=a.getBoundingClientRect().left-menu.getBoundingClientRect().left-10
+}
+const tabs=[['design','项目架构'],['choice','技术选型'],['opt','优化对比'],['issue','难点排查']]
+const make=(tag,str)=>{const a=document.createElement(tag);a.textContent=str;return a}
+const params=new URLSearchParams(location.search)
+const original=params.get('from')
+const course=/^[\w.-]+\/[\w.-]+\/\d+$/.test(original)?'?'+encodeURIComponent(original):''
+const study='../1vscode-lite/实现精读.html'+course
+function spot(ref,title='对照源码'){
+ const [key,k]=ref.split('/'),c=cards.find(c=>c.id===key)
+ const a=anchor(title+'　'+c.lookup[+k-1]+' →',study+'#'+ref);a.className='src'
+ return a
+}
+let previous=''
+function draw(){
+ const [id,part]=location.hash.slice(1).split('/')
+ const i=cards.find(x=>x.id===id)||cards[0]
+ const stage=tabs.some(([k])=>part===k)?part:'design', j=tabs.findIndex(([k])=>k===stage)
+ const swapped=previous!==i.id
+ document.title=i.title+' · '+tabs[j][1]
+ const neighbors=cards.filter(x=>x.group===i.group)
+ nav.replaceChildren(...groups.map((g,j)=>{
+   const a=anchor(g==='四景'?'灯市与山门等四景':g,'#'+cards.find(x=>x.group===g).id,g===i.group)
+   const num=make('span',String(j+1).padStart(2,'0'))
+   a.prepend(num);return a
+ }))
+ $('sub').replaceChildren(...neighbors.map(x=>anchor(x.caption,'#'+x.id+(stage==='design'?'':'/'+stage),x.id===i.id)))
+ $('sub').style.display=neighbors.length===1?'none':'flex'
+ for(const k of ['title','stack','copy'])$(k).textContent=i[k]
+ $('group').textContent=(i.group==='四景'?'光照与阴影等四景':i.group)+'　/　'+i.caption
+ $('summary').textContent=i.id==='lights'?'先在 88 盏灯的街景里按块筛灯。增加到 1,000 盏时，再处理灯号表装不下的情况。':i.story.goal
+ $('pic').src='../'+i.img;$('pic').alt=i.title+'画面'
+ $('play').href='../'+(i.id==='csm'?'../videos/csm.mp4':i.movie)
+ $('openImpl').href=study+'#'+i.id+'/1'
+ const src=params.get('at')||''
+ const [key,N]=src.split('/')
+ const home=cards.find(c=>c.id===key)
+ $('last').hidden=!(home&&Number.isInteger(+N)&&home.lookup[+N-1])
+ if(!$('last').hidden){$('last').href=study+'#'+key+'/'+N;$('last').textContent='← 回到刚才的代码'}
+ $('flow').replaceChildren()
+ i.nodes.forEach(([n,t],z)=>{
+  if(z)$('flow').append(make('i',['site','orbit'].includes(i.id)?'·':'→'))
+  const node=anchor(t,study+'#'+i.id+'/'+n)
+  node.title='打开第 '+n+' 步　'+i.lookup[n-1];$('flow').append(node)
+ })
+ $('panels').replaceChildren(...tabs.map(([k,t],n)=>{const a=anchor(t,'#'+i.id+'/'+k,k===stage);a.prepend(make('span','0'+(n+1)));return a}))
+ const body=$('detail'),s=i.story;body.replaceChildren();body.className=stage
+ if(stage==='design'){
+  body.append(make('h2',i.question),make('p',s.design))
+  const a=anchor('回看第 '+i.prior[1]+' ↗','../1vscode-lite/阅读器.html#'+i.prior[0])
+  a.className='src';a.target='_blank';a.rel='noopener';body.append(a)
+ }else if(stage==='choice'){
+  for(const [q,row] of s.choices.entries()){
+   const [what,yes,alt,why]=row,section=make('section','')
+   section.append(make('h2',what+'？'))
+   for(const [label,t] of [['采用',yes],['备选',alt]]){
+    const p=make('p',t);p.className='plan';p.prepend(make('b',label));section.append(p)
+   }
+   section.append(make('p',why),spot(i.refs[2+q]))
+   body.append(section)
+  }
+  body.append(make('small','备选方案用于说明取舍。已测过的差异见「优化对比」。'))
+ }else{
+  const speed=stage==='opt',rows=speed?s.opt:s.trouble
+  const labels=speed?[i.id==='sea'?'画质问题':'原有开销','如何调整', ['sea','site'].includes(i.id)?'检查方法':'结果与代价']:['现象','怎么定位','修正与验证']
+  rows.forEach((t,n)=>{const line=make('div','');line.className='lineitem';line.append(make('h2',labels[n]),make('p',t));body.append(line)})
+  body.append(spot(i.refs[speed?0:1],speed?'看优化位置':'看排查位置'))
+  if(speed&&i.measure.length){
+   const bar=make('div','');bar.className='metriclinks'
+   for(const [name,u] of i.measure){
+    const a=anchor(name+' ↓','../'+u);a.download='';bar.append(a)
+   }
+   body.append(bar)
+  }
+  if(speed&&i.check!==s.opt[2]){
+   const d=make('details','');d.append(make('summary','再看测试范围与限制'),make('p',i.check));body.append(d)
+  }
+ }
+ $('advance').href=j<3?'#'+i.id+'/'+tabs[j+1][0]:'../'+i.replay
+ $('advance').textContent=j<3?'下一节　'+tabs[j+1][1]+' →':'打开对应实验 ↗'
+ $('advance').target=j<3?'_self':'_blank';$('advance').rel='noopener'
+ $('links').replaceChildren(...Object.entries(i.links).map(([text,url])=>{
+  const a=anchor(text+' ↗','../'+url,false);a.target='_blank';a.rel='noopener';return a
+ }))
+ btn.textContent='复制这段文字';reveal(nav);reveal($('sub'))
+ if(swapped){$('resumeArea').open=false;scrollTo(0,0)}
+ if(!swapped||part&&part!=='design'){if($('panels').getBoundingClientRect().top<0||innerWidth<861)$('panels').scrollIntoView({block:'start'})}
+ previous=i.id
+}
+
+btn.onclick=async()=>{
+ const line=$('copy').textContent
+ try{await navigator.clipboard.writeText(line);btn.textContent='已复制'}
+ catch{
+  const range=document.createRange();range.selectNodeContents($('copy'));const s=getSelection();s.removeAllRanges();s.addRange(range)
+  let done=false;try{done=document.execCommand('copy')}catch{}
+  btn.textContent=done?'已复制':'文字已选中，请手动复制'
+ }
+}
+addEventListener('hashchange',draw);draw()
+</script><script>
+(function(){
+ const links={first:'graph-gpu',base:'first-deferred',defer:'first-deferred',graph:'graph-gpu',ao:'first-mlp',tsr:'first-motion',lights:'lights-cost',csm:'csm-pcf',orbit:'orbit-bench'}
+ function set(){
+ const id=location.hash.slice(1).split('/')[0]||'first',a=document.getElementById('interviewLink')
+ a.hidden=!links[id]
+ a.href='../1vscode-lite/项目面试.html?src=board&at='+encodeURIComponent(location.hash.slice(1)||'first')+'#'+(links[id]||'lights-cost')
+ }
+ set();addEventListener('hashchange',set)
+})()
+</script>
+<script>
+(()=>{
+const {page,files}={"page":"b","files":{"r":"阅读器.html","s":"实现精读.html","i":"项目面试.html","b":"../notes/选型.html","a":"进阶课.html","m":"项目架构.html"}}, $=id=>document.getElementById(id);
+const names={r:'原课',s:'精读',i:'面试题',m:'架构',b:'技术详解',a:'进阶课'};
+const urlOf=(k)=>new URL((page==='b'?'../1vscode-lite/':'')+files[k],location.href);
+const clean=s=>{try{return decodeURIComponent(s||'')}catch{return ''}};
+const hash=()=>clean(location.hash.slice(1))||{m:'island',b:'first',i:'lights-cost',s:'first/1',a:'lights',r:'Chapter02/main.cpp/6'}[page];
+const par=new URLSearchParams(location.search),path=/^[\w.-]+(?:\/[\w.-]+){0,3}$/,chapter=/^[\w.-]+\/[\w.-]+\/\d+$/;
+let orig=par.get('from')||clean(location.search.slice(1));
+if(!chapter.test(orig))orig='';
+const stack=(par.get('via')||'').slice(0,960).split('~').map(s=>s.split('!')).filter(([p,h])=>Object.hasOwn(names,p)&&path.test(h||'')).slice(-8);
+const prev=stack.at(-1);
+function route(k,h,trail){
+ const url=urlOf(k),from=page==='r'?hash():orig;
+ if(k!=='r'&&chapter.test(from))url.searchParams.set('from',from);
+ if(trail.length)url.searchParams.set('via',trail.slice(-8).map(t=>t.join('!')).join('~'));
+ url.hash=h;
+ return url.href
+}
+function forward(k,h){
+ const trail=stack.slice(),here=hash();
+ if(prev&&prev[0]===k&&prev[1]===h)return route(k,h,trail.slice(0,-1));
+ if(path.test(here))trail.push([page,here]);
+ return route(k,h,trail)
+}
+function topic(){
+ const [id,n]=hash().split('/');
+ if(page==='r'){
+  if(/^(Chapter04|Chapter25|reel)$/i.test(id))return ['orbit','orbit/1','orbit-march'];
+  if(id==='Chapter07')return ['gate','csm/1','csm-stability'];
+  if(id==='Chapter08')return ['market','lights/1','lights-cost'];
+  if(id==='Chapter17')return ['island','graph/7','graph-gpu'];
+  if(id==='Chapter18')return ['island','defer/8','first-deferred'];
+  if(id==='Chapter24')return ['island','base/1','first-graph'];
+  if(id==='Chapter03')return ['island','base/4','first-motion'];
+  return ['island','first/1','first-graph']
+ }
+ if(page==='m')return [id];
+ if(page==='a')return [{lights:'market',csm:'gate',ray:'orbit',ao:'island',ai:'island'}[id]||'island'];
+ const root=/^(lights|lights-)/.test(id)?'market':/^(csm|csm-)/.test(id)?'gate':/^(orbit|orbit-)/.test(id)?'orbit':'island';
+ let point='';
+ if(page==='i')point=({'lights-project':'list','lights-overflow':'list','lights-cost':'shade','csm-stability':'maps','csm-pcf':'pcf','first-graph':'frame','graph-gpu':'surface','first-deferred':'light','first-oct':'surface','first-motion':'output','first-mlp':'output','orbit-march':'trace','orbit-threshold':'surface','orbit-pyramid':'glow','orbit-bench':'merge'})[id];
+ if(page==='s'){
+  const paths={first:'frame frame frame frame surface bloom output',base:'frame output surface frame sun sun sun sun bloom',defer:'surface surface light light light light light light',graph:'frame frame frame frame surface surface surface surface surface',orbit:'trace glow glow merge',lights:'list street shade shade',csm:'maps pre blend pcf'};
+  point=paths[id]?.split(' ')[+n-1]||({ao:'light',tsr:'output'})[id]
+ }
+ return [root,point]
+}
+const back=$(({m:'backlink',i:'back',s:'return',a:'trailBack',b:'last',r:'trailBack'})[page]);
+function sync(){
+ const [root,point,q]=topic();
+ if(page==='r'){
+  $('deepOpen').href=forward('s',point);$('interviewLink').href=forward('i',q);
+  if($('contextJump')){
+   $('contextJump').hidden=!hash().startsWith('Chapter04/Sphere.cpp/');
+   $('contextJump').href=forward('m','orbit')
+  }
+ }
+ if($('mapLink')){
+  $('mapLink').href=forward('m',root);
+  if($('where')){
+   $('where').hidden=!point;
+   if(point){
+    $('where').textContent={"island/frame":"风车岛实时渲染器 · 安排一帧","island/sun":"风车岛实时渲染器 · 从太阳看","island/surface":"风车岛实时渲染器 · 从相机看","island/light":"风车岛实时渲染器 · 计算光照","island/bloom":"风车岛实时渲染器 · 处理亮部","island/output":"风车岛实时渲染器 · 重建与显示","market/scene":"灯市的千灯光照 · 准备场景","market/list":"灯市的千灯光照 · 给灯分块","market/street":"灯市的千灯光照 · 画街道表面","market/shade":"灯市的千灯光照 · 按块查灯","market/finish":"灯市的千灯光照 · 合成街景","gate/view":"山门的级联阴影 · 确定观察范围","gate/maps":"山门的级联阴影 · 从太阳画三层","gate/pre":"山门的级联阴影 · 从相机预绘","gate/pcf":"山门的级联阴影 · 选层与过滤","gate/blend":"山门的级联阴影 · 混合接缝","orbit/trace":"星仪光环与泛光 · 沿视线求交","orbit/surface":"星仪光环与泛光 · 计算表面颜色","orbit/glow":"星仪光环与泛光 · 扩散亮部","orbit/merge":"星仪光环与泛光 · 叠回原图"}[root+'/'+point]+' ↗';
+    $('where').href=forward('m',root+'/'+point)
+   }
+  }
+ }
+ if(prev){
+  back.hidden=false;back.textContent='← 回到'+(prev[0]==='m'&&prev[1].includes('/')?'刚才的模块':names[prev[0]]);
+  back.href=route(prev[0],prev[1],stack.slice(0,-1));
+  back.title='回到'+names[prev[0]]+' · '+prev[1];
+  document.body.classList.add('hasBack')
+ }else if(page==='m'&&orig){
+  back.href=route('r',orig,[]);back.textContent='← 回到原课'
+ }
+ if(page==='m'&&orig)$('logo').href=route('r',orig,[]);
+ if(page==='a'){
+  const id=hash().split('/')[0];
+  const target={lights:['lights/4','lights-cost'],csm:['csm/1','csm-stability'],ao:['ao/1','first-deferred'],ai:['tsr/6','first-mlp'],pixel:['base/1','first-graph'],ray:['orbit/1','orbit-march'],ink:['ink/1','first-deferred']}[id];
+  if(target){$('deepLink').href=forward('s',target[0]);$('interviewLink').href=forward('i',target[1]);$('interviewLink').textContent='面试练习'}
+ }
+}
+function update(e){
+ const a=e.target.closest('a[href]');
+ if(!a||a.hasAttribute('download')||a===back||a.target==='_blank')return;
+ const u=new URL(a.href),k=Object.keys(files).find(k=>urlOf(k).pathname===u.pathname);
+ if(!k||k===page||u.protocol!==location.protocol||u.host!==location.host)return;
+ const h=clean(u.hash.slice(1))||(k==='r'&&(orig||'Chapter02/main.cpp/6'));
+ if(!h||!path.test(h))return;
+ a.href=forward(k,h)
+}
+document.addEventListener('click',update,true);
+document.addEventListener('auxclick',update,true);
+document.addEventListener('contextmenu',update,true);
+addEventListener('hashchange',sync);
+addEventListener('pageshow',sync);
+if(page==='r')window.updateArchitecture=sync;
+sync()
+})();
+
+</script><a style="position:fixed;z-index:80;bottom:8px;right:9px;display:inline-flex;padding:5px 10px;border-radius:4px;background:#faf9f6f2;box-shadow:0 0 0 1px #0002;color:#643522;font:13px/1.5 system-ui;text-decoration:none" href="../index.html" title="回到学习首页">↖ 自习室</a></body></html>

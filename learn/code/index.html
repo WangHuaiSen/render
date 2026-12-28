@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>项目源码 · 渲染笔记</title>
+  <link rel="stylesheet" href="reader.css">
+  <script defer src="sources.js"></script>
+  <script defer src="reader.js"></script>
+</head>
+<body>
+  <header>
+    <a href="../index.html">← 学习首页</a>
+    <nav><a id="training" href="../training/#ao">返回训练页</a><a id="movie" href="../../#film/wind/neural">看演示 ↗</a></nav>
+  </header>
+  <main>
+    <nav id="projects" aria-label="切换项目"></nav>
+    <div class="layout">
+      <aside>
+        <h2>项目文件</h2>
+        <nav id="files" aria-label="选择源文件"></nav>
+        <select id="filePicker" aria-label="选择源文件"></select>
+      </aside>
+      <section aria-labelledby="fileName">
+        <h1 id="fileName"></h1>
+        <p id="note"></p>
+        <nav id="marks" aria-label="定位关键代码"></nav>
+        <div class="tools">
+          <form id="jump">
+            <label for="number">行号</label>
+            <input type="number" inputmode="numeric" min="1" id="number" required>
+            <span id="length"></span>
+            <button type="submit">跳转</button>
+          </form>
+          <label><input type="checkbox" id="wrap"> 自动换行</label>
+        </div>
+        <div id="source" tabindex="0" aria-label="源代码，点击行号即可定位"></div>
+        <div class="steps"><a id="prev"></a><a id="next"></a></div>
+      </section>
+    </div>
+    <noscript>请启用 JavaScript 阅读项目源码。</noscript>
+  </main>
+</body>
+</html>

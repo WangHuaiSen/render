@@ -1,0 +1,12 @@
+{
+  "passes":[
+    {"name":"Geometry","reads":[],"writes":["surface","depth"]},
+    {"name":"Inspect","reads":["surface","depth"],"writes":["debug"]}
+  ],
+  "culled":["Shadow","SSAO","Filter","Lighting","Extract","Down4","Down8","Down16","Spread","Post"],
+  "resources":{
+    "debug":{"first":1,"last":1},
+    "depth":{"first":0,"last":1},
+    "surface":{"first":0,"last":1}
+  }
+}

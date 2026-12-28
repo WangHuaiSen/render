@@ -8,7 +8,7 @@ const library = new Map(films.map(([id,name,still,length,intro,cues,options]) =>
   [id,{id,name,still,length,intro,cues,...options}]));
 for (const [s, sections] of Object.entries(series)) {
   for (const [, ids] of sections) {
-    for (const key of ids) library.get(key).shelf = s;
+    for (const key of ids) library.get(key).shelf ||= s;
   }
 }
 
@@ -25,11 +25,13 @@ function tile([id, name, subject, cover, shelf], selected = false) {
 function renderHome() {
   if (el('catalog').childElementCount) return;
   el('catalog').innerHTML = groups.map(g => `<section class="shelf" id="${g.id}">
-    <h2>${g.name}</h2><div class="grid count${g.items.length}">${g.items.map(i => tile(i)).join('')}</div>
+    <h2>${g.name}</h2><div class="grid count${g.items.length}">${g.items.map(i => g.id === 'training' ?
+      '<div>' + tile(i) + '<a class="model" href="learn/training/#' + trainIds[i[0]] + '">训练过程与实测 →</a></div>' : tile(i)).join('')}</div>
   </section>`).join('');
 }
 function renderShelf(f) {
-  el('related').innerHTML = series[f.shelf].map(([name, ids]) => `<section class="shelf">
+  const related = trainIds[f.id] && f.shelf !== 'training' ? [...series.training,...series[f.shelf]] : series[f.shelf];
+  el('related').innerHTML = related.map(([name, ids]) => `<section class="shelf">
     <h2>${name}</h2><div class="grid count${ids.length}">` + ids.map(id => {
       const item = library.get(id);
       return tile([id, item.name, '', item.thumb || item.still], f.id === id);
@@ -102,6 +104,12 @@ function figures(test) {
 }
 function renderNotes(f) {
   el('title').textContent = f.name;
+  const training = trainIds[f.id];
+  el('trainLink').hidden = !training;
+  if (training) el('trainLink').href = 'learn/training/#' + training;
+  const shorts = f.shelf === 'shorts';
+  el('learnLink').textContent = shorts ? '按镜头读代码 →' : training ? '看渲染代码 →' : '看源码与讲解 →';
+  el('learnLink').href = shorts ? 'learn/#clip/' + f.id : 'learn/1vscode-lite/实现精读.html#' + lessons[f.id];
   el('intro').textContent = f.intro;
   el('cues').innerHTML = f.cues.map(([t, name]) =>
     `<button data-at="${t}"><time>${clock(t)}</time><span>${name}</span>${icon('play')}</button>`
@@ -177,7 +185,7 @@ function navigate(autoplay = false) {
   resetShare();
   if (changed) unload();
   current = f;
-  const group = f ? (['shorts','studies'].includes(f.shelf) ? f.shelf : 'projects') : route;
+  const group = f ? (trainIds[f.id] ? 'training' : ['shorts','studies'].includes(f.shelf) ? f.shelf : 'projects') : route;
   el('home').hidden = !!f;
   el('watch').hidden = !f;
   document.querySelectorAll('nav a').forEach(a => {

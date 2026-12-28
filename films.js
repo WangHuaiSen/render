@@ -2,30 +2,37 @@
 
 // 每个条目对应一个可复制的播放地址。分组独立于地址，简历中的旧链接可以一直使用。
 const groups = [
- {id:'projects',name:'渲染项目',items:[
-  ['wind/island','风车岛','Direct3D 11 实时渲染器','island','wind'],
-  ['lights/lights','灯市与山门','分块光照与级联阴影','deferred','street'],
-  ['orbit/night','星仪光环','距离场与泛光','orbit','orbit']
+ {id:'projects',name:'实时渲染器与光照系统',items:[
+  ['wind/island','风车岛','用 C++ 和 Direct3D 11 搭建实时渲染器','island','wind'],
+  ['lights/lights','灯市与山门','用 WebGL 2 处理千盏灯和远近阴影','deferred','street'],
+  ['orbit/night','星仪光环','用距离场画金属环，再合成多层光晕','orbit','orbit']
  ]},
- {id:'studies',name:'效果实验',items:[
-  ['tide/tide','潮汐灯塔','海面反射','tide'],
-  ['crane/ink','纸鹤','折痕与描边','ink'],
-  ['hall/ssao','石廊','环境光遮蔽','ssao'],
-  ['denoise/ai','回廊降噪','单样本降噪','ai']
+ {id:'training',name:'AI 训练与渲染',items:[
+  ['denoise/ai','路径追踪降噪','用高采样图训练，减少墙面噪点，保留细金环','ai'],
+  ['wind/neural','环境光遮蔽修正','用 64 次采样做对照，修正 4 次采样的暗部','barrel'],
+  ['wind/motion','时序超分辨率','从 720p 重建到 2K，减少叶片后的拖影','motion']
  ]},
- {id:'shorts',name:'短片',items:[
-  ['journey/journey','光的轨迹','从金属反光到路径追踪','journey'],
-  ['journey/seasons','四景','灯市、石廊、山门与纸鹤','csm'],
-  ['reel/reel','作品混剪','八个场景','reel']
+ {id:'studies',name:'海面反射、折痕描边与环境光遮蔽',items:[
+  ['tide/tide','潮汐灯塔','开关海面反射，看波浪如何打散倒影','tide'],
+  ['crane/ink','纸鹤','对照素模和描边，找出纸翼内侧的折痕','ink'],
+  ['hall/ssao','石廊','开关环境光遮蔽，比较柱脚和地面的接缝','ssao']
+ ]},
+ {id:'shorts',name:'渲染短片与场景混剪',items:[
+  ['journey/journey','光的轨迹','星仪的金属反光、海面倒影和回廊里的光线追踪','journey'],
+  ['journey/seasons','四景','每 20 秒换一景，依次看灯市、石廊、山门和纸鹤','csm'],
+  ['reel/reel','作品混剪','30 秒看完风车岛、星仪、灯市等八个场景','reel']
  ]}
 ];
+const trainIds = {'wind/neural':'ao','wind/motion':'motion','denoise/ai':'denoise'};
+const lessons = {"wind/day":"base/7","wind/island":"defer/7","wind/graph":"graph/1","wind/neural":"ao/3","wind/motion":"tsr/5","wind/base-notes":"base/3","wind/pbr-notes":"defer/8","wind/graph-notes":"graph/9","lights/lights":"lights/4","lights/deferred":"lights/1","lights/overflow":"lights/4","gate/csm":"csm/4","orbit/night":"orbit/3","orbit/orbit":"orbit/1","tide/tide":"sea/3","crane/ink":"ink/3","hall/ssao":"hall/4","denoise/ai":"denoise/3","journey/journey":"cpu/1","journey/seasons":"lights/1","reel/reel":"first/1"};
 const series={
  wind:[['风车岛',['wind/day','wind/island','wind/graph','wind/neural','wind/motion']],
        ['制作过程',['wind/base-notes','wind/pbr-notes','wind/graph-notes']]],
  street:[['灯市与山门',['lights/lights','lights/deferred','lights/overflow','gate/csm']]],
  orbit:[['星仪光环',['orbit/night','orbit/orbit']]],
- studies:[['效果实验',groups[1].items.map(item=>item[0])]],
- shorts:[['短片',groups[2].items.map(item=>item[0])]]
+ studies:[[groups[2].name,groups[2].items.map(item=>item[0])]],
+ shorts:[['短片',groups[3].items.map(item=>item[0])]],
+ training:[['AI 训练与渲染',groups[1].items.map(item=>item[0])]]
 };
 const dx='RTX 5060 Laptop，Direct3D 11，2560 × 1440。';
 const web='RTX 5060 Laptop，WebGL 2，1920 × 1080。每种方案预热 12 帧、测 72 帧，取 GPU 绘制时间中位数。';
@@ -104,7 +111,7 @@ const timings={
  },
  ai:{
   label:'同一机位的图像质量与降噪耗时',cols:['高斯滤波','神经降噪'],values:['24.10 dB','29.38 dB'],row:['0.486 ms','2.128 ms'],
-  method:'用回廊两个机位的低采样图和高采样图训练一个 531 参数的网络。它根据颜色、局部波动和表面方向预测需要补回的色差。换一个机位检查细线是否保留。',
+  method:'用回廊两个机位的低采样图和高采样图训练一个 531 参数的网络。它根据颜色、局部波动和不同方向的颜色变化预测需要补回的色差。换一个机位检查细线是否保留。',
   caveat:'原图 PSNR 为 17.71 dB。数值越大，图像越接近每像素 64 条光路的结果。网络保留了更多细节，降噪时间也更长。',
   setup:'RTX 5060 Laptop，WebGL 2，2560 × 1440。各预热 10 次，取 40 次 GPU 降噪中位数，不含路径追踪。仅验证了同一场景的新机位。'
  },

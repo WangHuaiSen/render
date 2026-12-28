@@ -1,0 +1,49 @@
+{
+  "width": 2560,
+  "height": 1440,
+  "train_views": [
+    "trainA",
+    "trainB"
+  ],
+  "validation_view": "valid",
+  "input_spp": 1,
+  "target_spp": 64,
+  "baseline_filter": "5x5 Gaussian [1,4,6,4,1]/16",
+  "architecture": [
+    18,
+    24,
+    3
+  ],
+  "parameters": 531,
+  "psnr_db": {
+    "input": 17.7101,
+    "baseline": 24.1042,
+    "model": 29.3823
+  },
+  "timing_ms_numpy": {
+    "baseline": {
+      "median": 261.372,
+      "samples": [
+        268.268,
+        266.503,
+        243.815,
+        261.372,
+        262.299,
+        259.449,
+        254.033
+      ]
+    },
+    "model": {
+      "median": 2690.422,
+      "samples": [
+        2685.698,
+        2690.422,
+        2708.721,
+        2676.426,
+        2690.84,
+        2682.82,
+        2702.491
+      ]
+    }
+  }
+}

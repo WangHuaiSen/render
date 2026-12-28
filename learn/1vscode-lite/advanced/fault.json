@@ -1,0 +1,15 @@
+{
+  "n": 480,
+  "loss": {
+    "pixels": 3686400,
+    "changed": 2427734,
+    "max": 226,
+    "mean": 4.201213831018518
+  },
+  "restored": {
+    "pixels": 3686400,
+    "changed": 0,
+    "max": 0,
+    "mean": 0
+  }
+}

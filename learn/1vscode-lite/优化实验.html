@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BVH 构建实验 · OrbitLab</title>
+<style>
+:root{color-scheme:dark;--bg:#092323;--card:#113130;--edge:#365451;--ink:#f3f4e7;--dim:#abc5bd;--gold:#ffcf83;--mint:#81e1c7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1140px;margin:auto;padding:clamp(13px,2.7vw,31px)}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(22px,2.6vw,32px);line-height:1.25;letter-spacing:.015em}
+h2{font-size:15px}
+button{font:inherit;cursor:pointer;border:none;background:none;padding:6px 14px;color:var(--dim);border-radius:7px}
+button:hover{background:#204342;color:white}
+button[aria-pressed=true]{background:var(--mint);color:var(--bg);font-weight:650}
+#raw[aria-pressed=true]{background:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+header,.row,.select,label,.measure{display:flex;align-items:center;justify-content:space-between;gap:9px}
+header{margin-bottom:17px}
+.select{border:1px solid var(--edge);padding:3px;gap:2px;border-radius:10px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:1.08fr 1fr;gap:clamp(17px,3vw,34px);align-items:center}
+section,figure{min-width:0}
+canvas{width:100%;height:auto;display:block;background:#0a292a;border:1px solid var(--edge);border-radius:13px}
+figcaption,small,.dim{font-size:13px;color:var(--dim)}
+figcaption{margin:7px 0 13px}
+label{font-size:14px;white-space:nowrap}
+input{flex:1;width:0;accent-color:var(--mint);height:25px;cursor:ew-resize}
+output{min-width:56px;font-weight:600;color:var(--mint);text-align:right;font-variant-numeric:tabular-nums}
+#next{border:1px solid var(--edge);font-size:13px;color:var(--ink);padding:4px 9px}
+.control{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;margin-top:6px}
+code,.mono{font-family:Consolas,"Courier New",monospace}
+.snippet{padding:11px 13px;border:1px solid var(--edge);border-radius:10px;background:var(--card);margin:6px 0 10px}
+a{display:block;text-decoration:none;color:var(--ink);padding:4px 0;overflow-wrap:anywhere}
+a:hover code,a:focus-visible code{text-decoration:underline;text-underline-offset:4px}
+a+a{border-top:1px solid var(--edge);margin-top:4px;padding-top:7px}
+a small{display:block;font-size:12px;margin-bottom:1px}
+code{font-size:clamp(13px,1.35vw,15px)}
+em{font-style:normal;color:var(--accent)}
+#explain{font-size:14px;min-height:3.1em;color:var(--ink)}
+.counts{margin-top:17px;border-top:1px solid var(--edge);padding-top:12px}
+.metric{display:grid;grid-template-columns:61px 1fr 76px;gap:12px;align-items:center;margin-top:7px;font-size:14px;line-height:1.25}
+.metric strong{text-align:right;color:var(--tone);font-size:18px;font-variant-numeric:tabular-nums}
+.track{height:10px;background:#214040;border-radius:4px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--tone);border-radius:4px}
+.measure{justify-content:flex-start;flex-wrap:wrap;gap:4px 17px;margin-top:21px;border-top:1px solid var(--edge);padding-top:14px;font-size:14px}
+.measure b{font-size:17px;color:var(--gold)}
+#change{font-size:13px;color:var(--mint)}
+@media(max-width:735px){
+header{flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.grid{grid-template-columns:1fr;gap:16px}main{max-width:545px}
+figcaption{margin:5px 0 7px;font-size:12px}
+button{font-size:14px}
+.counts{margin-top:10px}
+#explain{min-height:0}
+.measure{margin-top:15px}
+}
+@media(max-width:420px){h1{font-size:21px}code{font-size:12.5px}.row{flex-wrap:wrap;gap:4px}.metric{gap:6px}.snippet{padding:7px 10px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>建 BVH，包围盒要算几遍？</h1>
+<div class="select" role="group" aria-label="查看对应实现">
+<button id="raw" aria-pressed="true">逐层重算</button>
+<button id="cached" aria-pressed="false">先算再缓存</button>
+</div>
+</header>
+<div class="grid">
+<figure>
+<canvas id="view" width="1040" height="530" role="img" aria-label="按最长轴中点递归分组的二维三角形"></canvas>
+<figcaption id="caption"></figcaption>
+<label>三角形数<input id="size" type="range" min="4" max="96" value="32"><output id="number" for="size"></output></label>
+<div class="control"><label>递归深度<input id="depth" type="range" min="0" max="4" value="2"><output id="level" for="depth"></output></label><button id="next">下一层</button></div>
+</figure>
+<section>
+<div class="row"><h2 id="file"></h2><small>点原句看逐行讲解 ↗</small></div>
+<div id="source" class="snippet"></div>
+<p id="explain"></p>
+<div class="counts">
+<div class="row"><h2>累计 GetBounds() 调用次数</h2><span id="change"></span></div>
+<div class="metric" style="--tone:var(--gold)"><span>逐层重算</span><div class="track"><i id="oldbar"></i></div><strong id="old"></strong></div>
+<div class="metric" style="--tone:var(--mint)"><span>提前缓存</span><div class="track"><i id="newbar"></i></div><strong id="new"></strong></div>
+</div>
+</section>
+</div>
+<div class="measure"><strong>实测 · 第 23 章</strong><span class="mono">--cache 0 → 1</span><span>建树 <b>31.492 → 14.779 ms</b></span><span>临时数组约 +4.84 MiB</span><span>输出图像一致</span></div>
+<small>同一场景、固定 16 × 16 分块，7 轮建树耗时中位数。上方仅模拟二维划分，拖动滑块不会改变实测值。</small>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const ctx=$('view').getContext('2d');
+ctx.scale(2,2);
+const gold='#ffcf83',mint='#81e1c7';
+let cached=false,levels=[];
+function generate(n){
+ const cols=Math.ceil(Math.sqrt(n*1.9)),rows=Math.ceil(n/cols);
+ const w=488/cols,h=231/rows,r=Math.min(w,h)*.39;
+ return Array.from({length:n},(_,i)=>{
+  const x=16+w*(i%cols+.5+.15*Math.sin(i*19)),y=17+h*(Math.floor(i/cols)+.5+.17*Math.cos(i*11));
+  const pts=[0,1,2].map(j=>{
+   const a=i*1.23+2*Math.PI*j/3;
+   return [x+r*Math.cos(a),y+r*Math.sin(a)];
+  });
+  return {pts,center:[x,y],bounds:[0,1].map(k=>{
+   const values=pts.map(p=>p[k]);return [Math.min(...values),Math.max(...values)];
+  })};
+ });
+}
+function split(tris,depth=0){
+ const bounds=[0,1].map(k=>[Math.min(...tris.map(t=>t.bounds[k][0])),Math.max(...tris.map(t=>t.bounds[k][1]))]);
+ const [x,y]=bounds,axis=y[1]-y[0]>x[1]-x[0]?1:0;
+ const node={bounds,tris,depth};
+ if(tris.length>3){
+  const pivot=(bounds[axis][0]+bounds[axis][1])/2;
+  let left=tris.filter(t=>t.center[axis]<pivot),right=tris.filter(t=>t.center[axis]>=pivot);
+  if(!left.length||!right.length){
+   const sorted=[...tris].sort((a,b)=>a.center[axis]-b.center[axis]);
+   left=sorted.slice(0,tris.length>>1);right=sorted.slice(tris.length>>1);
+  }
+  node.children=[split(left,depth+1),split(right,depth+1)];
+ }
+ return node;
+}
+function build(){
+ const root=split(generate(+$('size').value));
+ levels=[];
+ let current=[root],total=0;
+ for(let d=0;;++d){
+  const calls=current.reduce((sum,g)=>sum+(g.depth===d?g.tris.length:0),0);
+  total+=calls;levels.push({current,calls,total});
+  if(current.every(g=>!g.children))break;
+  current=current.flatMap(g=>g.children||[g]);
+ }
+ $('depth').max=levels.length-1;
+ $('depth').value=Math.min(+$('depth').value,levels.length-1);
+ render();
+}
+function paint(groups,d){
+ ctx.clearRect(0,0,520,265);
+ for(const group of groups){
+  const [[x,x2],[y,y2]]=group.bounds;
+  const active=group.depth===d,color=active?(cached?mint:gold):'#7f9f97';
+  ctx.strokeStyle=color;ctx.fillStyle=color+'0e';ctx.lineWidth=1.35;
+  ctx.setLineDash(active?[]:[3,4]);
+  ctx.fillRect(x-3,y-3,x2-x+6,y2-y+6);
+  ctx.strokeRect(x-3,y-3,x2-x+6,y2-y+6);
+  ctx.setLineDash([]);
+  for(const t of group.tris){
+   const [[a,b],[c,e]]=t.bounds;
+   ctx.strokeStyle=color+'77';ctx.lineWidth=1;
+   ctx.strokeRect(a,c,b-a,e-c);
+   ctx.beginPath();t.pts.forEach(([px,py],i)=>i?ctx.lineTo(px,py):ctx.moveTo(px,py));
+   ctx.closePath();ctx.fillStyle=color+'68';ctx.fill();ctx.strokeStyle=color;ctx.stroke();
+   ctx.fillStyle=color;ctx.beginPath();ctx.arc(...t.center,1.8,0,Math.PI*2);ctx.fill();
+  }
+ }
+}
+function link(n,text){
+ const file=cached?'Chapter23/BVHCache.cpp':'Chapter22/BVH.cpp';
+ return '<a href="阅读器.html#'+file+'/'+n+'" target="_blank" rel="noopener"><small>第 '+n+' 行 ↗</small><code>'+text+'</code></a>';
+}
+function render(){
+ const d=+$('depth').value,n=+$('size').value,{current,calls,total}=levels[d];
+ paint(current,d);
+ $('number').textContent=n+' 个';
+ $('level').textContent=d+' / '+(levels.length-1);
+ $('next').textContent=d===levels.length-1?'回根节点':'下一层';
+ $('caption').textContent='第 '+d+' 层 · '+current.length+' 组，大框包住一组，小框包住单个三角形。'+(calls<n?'虚线组已停止划分。':'');
+ $('change').textContent='缓存少算 '+(total-n)+' 次';
+ $('old').textContent=total+' 次';$('new').textContent=n+' 次';
+ $('oldbar').style.width='100%';$('newbar').style.width=n*100/total+'%';
+ $('explain').textContent=cached?
+  '建树前为 '+n+' 个三角形各算一次包围盒和中心。本层直接读取 '+calls+' 份记录来合并大框，额外调用 GetBounds() 0 次。':
+  (d===0?'根节点先算出每个三角形的小框，再合并成一个大框。点「下一层」看分组后会发生什么。':
+  '沿最长轴的中点分组后，三角形本身没变。本层仍要重新计算 '+calls+' 个小框。每组只剩 3 个或更少时停止划分。');
+}
+function select(useCache){
+ cached=useCache;
+ $('raw').setAttribute('aria-pressed',String(!cached));
+ $('cached').setAttribute('aria-pressed',String(cached));
+ $('source').style.setProperty('--accent',cached?mint:gold);
+ $('file').textContent=cached?'23 · BVHCache.cpp':'22 · BVH.cpp';
+ $('source').innerHTML=cached?
+  link(17,'rows.push_back({p, <em>p-&gt;GetBounds()</em>, p-&gt;GetCenter()});')+
+  link(34,'box.min = glm::min(box.min, <em>p-&gt;bounds.min</em>);'):
+  link(30,'pNode-&gt;aabb = <em>ComputePrimitivesBounds</em>(start, count);')+
+  link(88,'AABB bounds = <em>pPrimitive-&gt;GetBounds()</em>;');
+ render();
+}
+$('raw').onclick=()=>select(false);
+$('cached').onclick=()=>select(true);
+$('depth').oninput=render;
+$('size').oninput=build;
+$('next').onclick=()=>{$('depth').value=(+$('depth').value+1)%levels.length;render()};
+build();select(false);
+</script>
+<a style="position:fixed;z-index:80;bottom:8px;right:9px;display:inline-flex;padding:5px 10px;border-radius:4px;background:#faf9f6f2;box-shadow:0 0 0 1px #0002;color:#643522;font:13px/1.5 system-ui;text-decoration:none" href="../index.html" title="回到学习首页">↖ 自习室</a></body>
+</html>

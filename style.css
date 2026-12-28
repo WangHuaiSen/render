@@ -195,3 +195,18 @@ dialog input{display:block;width:100%;font-size:16px;padding:10px;margin-top:16p
   .byline small{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.model,.extra a{font-size:14px;color:var(--accent);font-weight:550;display:inline-block;padding:10px 0}
+.extra{display:flex;gap:0 18px;flex-wrap:wrap}
+.model:hover,.extra a:hover{text-decoration:underline;text-underline-offset:4px}
+#further{margin-top:0;font-size:14px}
+@media(max-width:760px){
+  :root{--bar:94px}
+  #mast .wrap{flex-direction:column;align-items:stretch;justify-content:center;gap:2px}
+  .brand{font-size:17px}
+  .brand img{height:28px;width:28px}
+  nav{display:flex;gap:0;justify-content:space-between;font-size:14px}
+  nav a,nav button{padding:7px 0}
+  nav [aria-current]::after{bottom:1px}
+}
+@media(max-width:370px){nav{font-size:12px}h2{font-size:19px}}

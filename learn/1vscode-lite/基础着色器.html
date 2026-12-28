@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>基础着色器 · OrbitLab</title>
+<style>
+:root{color-scheme:dark;--bg:#092323;--card:#113130;--edge:#365451;--ink:#f3f4e7;--dim:#abc5bd;--gold:#ffcf83;--mint:#81e1c7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:16px/1.65 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;color:var(--ink)}
+a{color:var(--mint);text-underline-offset:4px;text-decoration-thickness:1px}
+button,input,select{font:inherit;color:inherit;accent-color:var(--gold)}
+button,select{border:1px solid var(--edge);border-radius:8px;padding:7px 13px;cursor:pointer;background:var(--card);line-height:1.55}
+button:hover,select:hover,button[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
+button:disabled{opacity:.38;cursor:default}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button.primary{background:var(--gold);color:#172c26;border-color:var(--gold);font-weight:700}
+button.primary:hover{background:#ffdfa8}
+header,main,footer{width:min(1490px,94%);margin:auto}
+header,.row,nav,.strip,.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding:19px 0 21px;gap:15px}
+header a{text-decoration:none;color:var(--ink);font-size:15px}
+.brand{display:flex;align-items:center;gap:8px;font-size:22px;letter-spacing:-.5px;font-weight:650}
+header h1{font-size:17px;font-weight:500;padding-left:16px;border-left:1px solid var(--edge);margin:0}
+small,.small{font-size:14px;color:var(--dim)}
+.push{margin-left:auto}
+header small:before{display:inline-block;content:'';width:7px;height:7px;border-radius:50%;background:var(--mint);margin-right:9px;vertical-align:2px}
+main{display:grid;grid-template-columns:minmax(0,1.66fr) minmax(405px,1fr);gap:clamp(20px,2vw,36px);align-items:start}
+#scene{position:relative;isolation:isolate;border:1px solid var(--edge);overflow:hidden;border-radius:17px;background:#061616}
+canvas{display:block;width:100%;height:clamp(355px,min(39vw,59vh),690px);cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+.strip{position:absolute;top:15px;left:15px;right:15px;font-size:14px;gap:6px}
+.strip button,.strip select{background:#092222d9;backdrop-filter:blur(8px);padding:6px 11px}
+.hint{position:absolute;bottom:11px;left:17px;right:17px;pointer-events:none;color:#e5f5ee;font-size:13px;text-shadow:0 1px 3px black;display:flex;justify-content:space-between}
+#fault{position:absolute;inset:0;padding:10%;background:#102525;color:var(--gold);overflow:auto}
+.controls{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.controls label{display:flex;align-items:center;gap:10px;font-size:15px}
+input[type=range]{width:0;min-width:30px;flex:1;cursor:pointer}
+output{min-width:42px;text-align:right;font-variant-numeric:tabular-nums;color:var(--gold)}
+.options{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.options label{border:1px solid var(--edge);line-height:1.45;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:7px;justify-content:center;font-size:15px;padding:8px 0;color:var(--dim)}
+.options label:has(:checked){color:#dbfbee;background:#18423f;border-color:#36645f}
+.options input{width:16px;height:16px;margin:0;accent-color:var(--mint);cursor:pointer}
+.explore{margin-top:14px;font-size:15px}
+.explore button:first-child{color:var(--gold);border-color:#806c46}
+.explore span{flex:1}
+article{background:var(--card);border-radius:17px;border:1px solid var(--edge);padding:clamp(15px,1.6vw,26px);min-width:0}
+nav{font-size:15px;flex-wrap:nowrap}
+nav select{flex:1;width:0;min-width:0;border-color:#537570;background:#0b2827}
+nav button{padding:7px 11px}
+#progress{margin:14px 0 17px;display:flex;gap:5px}
+#progress button{width:100%;padding:0;border:0;border-radius:0;height:12px;background:linear-gradient(var(--edge),var(--edge)) center/100% 3px no-repeat}
+#progress .done{background-image:linear-gradient(#72b6a5,#72b6a5)}
+#progress [aria-current=true],#progress button:hover{background-image:linear-gradient(var(--gold),var(--gold))}
+h2{line-height:1.35;font-weight:600;font-size:clamp(23px,1.8vw,30px);margin:0}
+p{margin:10px 0 15px}
+#why{color:#d4e6de}
+#try{padding-left:13px;border-left:3px solid var(--gold);color:#ffe6bd;font-size:15px}
+.codeHead{margin-top:21px;color:var(--dim);font-size:14px}
+#type{color:var(--mint);font-family:Consolas,monospace}
+.editor{margin-top:7px;position:relative;height:143px;background:#071e1e;border-radius:9px;border:1px solid var(--edge);overflow:hidden}
+.editor:focus-within{border-color:var(--mint)}
+textarea,pre{position:absolute;inset:0;margin:0;border:0;padding:13px 14px;white-space:pre;overflow:auto;tab-size:2;font:15px/1.55 Consolas,"Courier New",monospace;letter-spacing:0;resize:none}
+pre{pointer-events:none;color:#e9f4ee;overflow:hidden}
+pre .num{color:#ffce82}pre .kw{color:#82e6c9}pre .fun{color:#9dcaff}pre .comment{color:#9baea9}
+textarea{background:transparent;color:transparent;caret-color:white;outline:none!important}
+textarea::selection{background:#77b0d35e;color:transparent}
+#result{margin:6px 0;color:var(--dim);white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+#result.error{color:#ffad99}
+.actions{margin-top:12px;font-size:15px}
+details{border-top:1px solid var(--edge);margin-top:19px;padding-top:13px;color:#c4d9d1;font-size:15px}
+summary{cursor:pointer;color:var(--mint)}
+footer{display:flex;gap:15px;justify-content:space-between;align-items:start;padding:22px 0 28px;font-size:14px;color:var(--dim)}
+footer div{flex-shrink:0}
+@media(max-width:1050px){main{grid-template-columns:minmax(0,1.24fr) minmax(370px,1fr)}.controls{gap:8px}.options label,.controls label{font-size:14px}.options{grid-template-columns:repeat(3,1fr)}.hint{font-size:12px}nav{gap:6px}nav button{padding:7px 9px}}
+@media(max-width:865px){main{grid-template-columns:100%;gap:18px}canvas{height:clamp(295px,59vw,495px)}header small{display:none}.options{grid-template-columns:repeat(4,1fr)}.push{margin-left:auto}header a{margin-left:auto}footer{display:block}footer div{margin-top:10px}header{gap:10px;padding:13px 0}.brand{font-size:19px}header h1{font-size:15px;padding-left:10px}}
+@media(max-width:560px){header a{font-size:13px}.brand svg{width:26px}.brand{gap:4px}header h1{font-size:14px}.strip{left:8px;top:9px;right:8px}.strip button,.strip select{padding:4px 8px;font-size:13px}.hint{left:10px;right:10px;bottom:6px}.hint span:last-child{display:none}.controls{gap:4px;margin:10px 0}.controls label{font-size:13px;gap:3px}.options{gap:5px}.options label{gap:3px;font-size:13px;padding:8px 0}.options input{width:14px;height:14px}.explore{font-size:14px;gap:6px}.explore button{padding:6px 9px}.editor pre,.editor textarea{padding:10px;font-size:14px}article{padding:14px}nav{font-size:14px}nav button{padding:7px 8px}.codeHead .small,.actions .small{font-size:12px}#progress{margin:8px 0 10px}}
+@media(max-width:390px){.options{grid-template-columns:repeat(3,1fr)}.actions .small{display:none}header a{font-size:12px}}
+@media(max-width:865px) and (min-height:650px){
+ main{gap:10px}
+ main>section{display:contents}
+ #scene{position:sticky;top:0;z-index:3;box-shadow:0 5px 15px #061d1d80}
+ canvas{height:clamp(218px,32vh,350px)}
+ .controls,.explore{margin:0}
+ .explore{margin-bottom:6px}
+ article,.editor,button,summary{scroll-margin-top:calc(clamp(218px,32vh,350px) + 14px)}
+ .strip button,.strip select{padding:4px 8px;font-size:13px}
+ .hint{bottom:5px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="11" stroke="#88dac8" stroke-width="2"/><ellipse cx="20" cy="20" rx="20" ry="6" stroke="#ffcf83" stroke-width="2" transform="rotate(-35 20 20)"/><circle cx="34" cy="8" r="3" fill="#ffcf83"/></svg>OrbitLab</div>
+  <h1>基础着色器</h1>
+  <small class="push">WebGL 2.0 · GLSL ES 3.00</small>
+  <a href="阅读器.html#Chapter24/Scene.hlsl/265" target="_blank" rel="noopener">源码阅读器 ↗</a>
+</header>
+<main>
+<section aria-label="渲染预览">
+  <div id="scene">
+    <canvas id="screen" aria-label="三维场景。拖动或按方向键旋转相机。" tabindex="0"></canvas>
+    <div class="strip">
+      <select id="view" aria-label="调试视图"><option>着色结果</option><option>世界法线</option><option>相机深度</option><option>阴影可见度</option><option>光源深度图</option></select>
+      <button class="push" id="spin" aria-pressed="false">自动旋转</button>
+      <button id="home">重置视角</button>
+    </div>
+    <div class="hint"><button id="save4k" style="pointer-events:auto;font-size:12px;padding:4px 9px">保存 4K ↓</button><span id="hint">拖动旋转 · 滚轮缩放</span><span id="stats"></span></div>
+    <div id="fault" role="alert" hidden></div>
+  </div>
+  <div class="controls">
+    <label>光源角度 <input id="angle" type="range" min="-180" max="180" value="-63"><output id="deg">−63°</output></label>
+    <label>高光指数 <input id="shine" type="range" min="4" max="256" value="80"><output id="exp">80</output></label>
+  </div>
+  <div class="options" id="flags"></div>
+  <div class="row explore"><button id="start">从无光照开始 →</button><button id="all">效果全开</button><span></span><button id="reset">全部重置</button></div>
+</section>
+<article>
+  <nav aria-label="实验步骤"><select id="step" aria-label="选择一个步骤"></select><button id="prev">上一步</button><button id="next">下一步</button></nav>
+  <div id="progress" aria-label="跳转步骤"></div>
+  <h2 id="title"></h2>
+  <p id="why"></p>
+  <p id="try"></p>
+  <div class="row codeHead"><span id="type"></span><span class="push">可编辑 · 真实着色器片段</span></div>
+  <div class="editor">
+    <pre id="preview" aria-hidden="true"></pre>
+    <textarea id="src" wrap="off" spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="off" aria-label="着色器代码编辑区"></textarea>
+  </div>
+  <div class="row actions"><button class="primary" id="apply">应用代码</button><button id="restore">复原本步</button><span class="small push">Ctrl + Enter</span></div>
+  <div id="result" role="status"></div>
+  <details><summary>对照项目中的 HLSL</summary><p id="cross"></p><a id="ref" target="_blank" rel="noopener"></a></details>
+</article>
+</main>
+<footer><span>这页用 WebGL 2 和 GLSL 绘制三角网格。项目第 24 章用 D3D11 和 HLSL，在全屏三角形上为每个像素追踪射线。两边可对照光照公式，代码需分别编译。修改仅保留在当前页面。</span>
+<div><a href="阅读器.html#Chapter24/Scene.hlsl/196" target="_blank" rel="noopener">24 · 光照</a>　<a href="阅读器.html#Chapter25/Post.hlsl/50" target="_blank" rel="noopener">25 · 输出</a></div>
+</footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const screen3d=$('screen');
+const lessons=[
+['无光照','先给每个物体上色','片元着色器给三角形覆盖的像素提供颜色。没有光照变化时，同一材质处处同色，球体看起来像一块圆纸片。','把 1.0 改为 0.5，观察所有物体的亮度变化。','vec3 base = tint * 1.0;',265,'这里从材质色出发。HLSL 的 PSMain 接收屏幕坐标，再求出射线命中的材质。'],
+['MVP 变换','把顶点送到屏幕上','模型矩阵 M 把顶点放到世界里，观察矩阵 V 变换到相机空间，投影矩阵 P 产生裁剪坐标。GPU 接着执行透视除法。','把 1.0 改成 0.65，模型会围绕各自原点缩小。试试拖动画面。','vec4 world = M * vec4(pos * 1.0, 1.0);\ngl_Position = P * V * world;',11,'这里每个网格都有顶点。第 24 章仅需三个顶点覆盖屏幕，利用 SV_VertexID 生成位置。'],
+['深度测试','为什么近处能挡住远处？','深度缓冲保留每个像素目前最近的深度。此处比较方式为 LESS，地面最后绘制。预览把深度还原成相机距离，再用近亮远暗显示。','切到着色结果，关闭深度，观察地面覆盖前景。把 6.0 改成 12.0 可以扩大深度视图范围。','float z = gl_FragCoord.z;\nfloat d = 6.0 / (60.0 - z*59.9);\nfloat shade = 1.0 - (d-3.0)/6.0;',265,'这里近远面为 0.1 与 60，片元深度为 0 到 1。第 24 章在着色器里沿射线计算命中距离。'],
+['表面法线','用颜色检查朝向','法线需要用模型矩阵线性部分的逆转置变换，才能在非均匀缩放后仍垂直于切面。此处把方向从 −1 到 1 映射为 RGB。','把第二行的 n 替换成 -n，观察颜色怎样反转。','vec3 n = normalize(vN);\nvec3 debugN = n * 0.5 + 0.5;',123,'这里的法线由网格顶点插值得到，normalAt 通过对距离场做差分得到方向。'],
+['Lambert 漫反射','让球面显出体积','单位法线 N 与单位光向量 L 点乘，得到入射夹角的余弦。背光侧截到零，再加一盏简化的环境补光，避免暗面完全消失。','转动光源。把 0.0 改成 0.5，看明暗交界线如何被抬亮。','float diffuse = max(dot(n, L), 0.0);',208,'第 24 章还计算了金属度、菲涅耳与能量分配。对照其中的 nl 和 diffuse。'],
+['Blinn-Phong 高光','让亮斑跟着视角走','把光线方向 L 和视线方向 E 相加并归一化，得到半程向量 H。法线越接近 H，高光越亮。指数越高，亮斑越集中。','拖动高光指数，再将 shine 换成 12.0。拖动相机可观察亮斑移动。','vec3 H = normalize(L + E);\nfloat spec = pow(\n  max(dot(n, H), 0.0), shine\n);',196,'这里使用经验高光模型。第 24 章使用 GGX 微表面模型，也会计算半程向量。'],
+['纹理采样','把棋盘铺在地面上','UV 让片元在二维图片中找到对应颜色。这里采样本页生成的棋盘和玉纹，开启漫反射后也补上根据几何位置估算的接触暗部。纹理寻址设置为重复，远处用 mipmap 减少闪烁。','把 1.0 改成 3.0，单位面积内会出现更多格子。','vec2 uv = vUV * 1.0;\nbase *= texture(albedo, uv).rgb;',212,'GLSL 的 texture 用采样器读取图片。第 24 章的部分纹理细节直接由世界坐标生成。'],
+['切线法线贴图','给青玉刻上细纹','把青玉的纹理 RGB 解码为切线空间向量，再用切线 T、副切线 B 和法线 n 组成的矩阵转到世界空间。改变光照朝向就能表现细小凹凸。扰动只作用于青玉，白瓷和金属保留光滑表面。','把 0.65 改成 2.0，观察亮斑和球体轮廓。再切到世界法线查看扰动。','vec3 m = texture(bump, vUV).rgb;\nm = m * 2.0 - 1.0;\nm.xy *= 0.65;\nn = normalize(mat3(T, B, n) * m);',248,'这里通过切线基变换纹理。第 24 章根据水面波纹构造扰动法线，二者都能改变反射方向。'],
+['Shadow Map','从光源看遮挡','先从光源方向把最近深度写进纹理。再把当前片元投影到同一空间，如果它比纹理记录的位置更远，就在阴影里。','把随斜率变化的偏移系数 0.0025 改成 0.04，观察投影从物体下方脱开。切到光源深度图查看输入。','float z = texture(depthTex, uv).r;\nfloat bias = 0.0025*slope + 0.0003;\nreturn p.z - bias <= z ? 1.0 : 0.0;',131,'第 24 章从命中点向光源方向步进，这里先生成一张独立的深度图。两者都需要处理自遮挡。'],
+['PCF 过滤','柔化阴影边缘','对投影点周围 3 × 3 个纹素分别比较深度，再平均九次可见性。边缘能取到介于零和一之间的数值。','把 1.0 改成 2.5，放大观察影子边缘。间距过大时会出现分离的重影。','vec2 offset = vec2(x,y) * texel;\nsum += lit(p, p.xy + offset * 1.0);',131,'PCF 平均一组比较结果，不能模拟任意尺寸的面光源。项目的 visibility 则利用距离场做可见性估算。'],
+['Gamma 输出','让暗部细节显出来','前面的颜色在线性空间相加，最后才做一次显示编码。这里用 1/2.2 次幂近似 sRGB，负值和过亮部分会先被截断。','将 2.2 改为 1.0，观察棋盘和青玉的暗部。尝试关闭 Gamma 对比。','color = pow(clamp(color, 0.0, 1.0),\n            vec3(1.0 / 2.2));',50,'第 25 章在色调映射之后才做显示编码。本页为突出 Gamma 的作用，直接截断过亮部分。']
+];
+const original=lessons.map(l=>l[4]);
+let accepted=original.slice(), drafts=original.slice();
+const flags=['深度测试','漫反射','高光','纹理','法线贴图','阴影','PCF','Gamma'];
+const thresholds=[0,4,5,6,7,8,9,10];
+const enabled=flags.map(()=>true);
+const gl=screen3d.getContext('webgl2',{alpha:false,antialias:true});
+const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]);
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+const norm=a=>a.map(x=>x/Math.hypot(...a));
+const cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
+const sin=Math.sin,cos=Math.cos,pi=Math.PI;
+const model=(x,y,z,r=0)=>[cos(r),0,-sin(r),0, 0,1,0,0, sin(r),0,cos(r),0, x,y,z,1];
+function look(eye,at){
+ const z=norm(sub(eye,at)),x=norm(cross([0,1,0],z)),y=cross(z,x);
+ return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1];
+}
+function shaders(c){
+ const vs=`#version 300 es
+ layout(location=0) in vec3 pos;
+ layout(location=1) in vec3 normal;
+ layout(location=2) in vec3 tangent;
+ layout(location=3) in vec2 coord;
+ uniform mat4 M,V,P,lightV,lightP;
+ out vec3 vN,vT,vWorld;
+ out vec2 vUV;
+ out vec4 lightPos;
+ void main(){
+ ${c[1]}
+ vN=transpose(inverse(mat3(M)))*normal;
+ vT=mat3(M)*tangent;
+ vWorld=world.xyz;
+ vUV=coord;
+ lightPos=lightP*lightV*world;
+ }`;
+ const fs=`#version 300 es
+ precision highp float;
+ precision highp sampler2D;
+ in vec3 vN,vT,vWorld;
+ in vec2 vUV;
+ in vec4 lightPos;
+ uniform vec3 tint,L,eye;
+ uniform int view,kind;
+ uniform bool lambert,gloss,tex,mapped,shadow,pcf,gammaOn;
+ uniform float shine;
+ uniform vec4 spheres[3];
+ uniform mat4 ringWorld;
+ uniform vec2 ringRadius;
+ // 球在接收点上方占据的投影立体角，近似环境遮蔽。
+ float sphereAO(vec3 p, vec4 ball){
+ vec3 toCenter=ball.xyz-p;
+ float r=length(toCenter);
+ return clamp(ball.w*ball.w*max(0.0,toCenter.y)/(r*r*r),0.,1.);
+ }
+ float floorAO(vec3 p){
+ float a=1.;
+ for(int i=0;i<3;++i)a*=1.-sphereAO(p,spheres[i]);
+ vec3 local=transpose(mat3(ringWorld))*(p-ringWorld[3].xyz);
+ vec3 c=(ringWorld*vec4(normalize(local.xy)*ringRadius.x,0.,1.)).xyz;
+ return a*(1.-sphereAO(p,vec4(c,ringRadius.y)));
+ }
+ // 棚顶、地面与柔光板用反射向量解析采样，不需要下载环境贴图。
+ vec3 studio(vec3 r){
+ float y=r.y;
+ vec3 light=mix(vec3(.105,.123,.142),vec3(.008,.012,.02),smoothstep(-.35,.025,y));
+ light+=vec3(.48,.56,.64)*smoothstep(.04,.88,y);
+ float box=smoothstep(.7,.95,dot(r,normalize(vec3(-.65,.75,.4))));
+ float edge=smoothstep(.78,.98,dot(r,normalize(vec3(.8,.3,-.58))));
+ float strip=1.-smoothstep(.075,.17,abs(y-.35-.19*r.x));
+ return light+vec3(1.85,1.75,1.55)*box+vec3(1.1,1.6,1.85)*edge+vec3(.65,.63,.58)*strip*smoothstep(.05,.7,r.z);
+ }
+ uniform sampler2D albedo,bump,depthTex;
+ out vec4 frag;
+ float lit(vec3 p,vec2 uv){
+ float nl=clamp(dot(normalize(vN),L),0.0,1.0);
+ float slope=sqrt(1.0-nl*nl)/max(0.12,nl);
+ ${c[8]}
+ }
+ float visible(){
+ vec3 p=lightPos.xyz/lightPos.w*0.5+0.5;
+ if(any(greaterThan(abs(p-0.5),vec3(0.497))))return 1.0;
+ if(!pcf)return lit(p,p.xy);
+ float sum=0.0;
+ vec2 texel=1.0/vec2(textureSize(depthTex,0));
+ for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+ ${c[9]}
+ }
+ return sum/9.0;
+ }
+ void main(){
+ ${c[0]}
+ if(tex && kind<=1){
+ ${c[6]}
+ }
+ ${c[3]}
+ if(mapped && kind==1){
+ vec3 T=normalize(vT-n*dot(vT,n));
+ vec3 B=cross(n,T);
+ ${c[7]}
+ debugN=n*0.5+0.5;
+ }
+ vec3 E=normalize(eye-vWorld);
+ ${c[4]}
+ ${c[5]}
+ float vis=shadow?visible():1.0;
+ vec3 fill=mix(vec3(.05,.07,.10),vec3(.233,.32,.39),n.y*.5+.5);
+ vec3 key=vec3(.99,.90,.78)*diffuse*vis;
+ if(kind==1)fill+=vec3(.005,.07,.055)*pow(max(0.,dot(-n,L)),2.);
+ vec3 color=lambert?base*(fill+key):base;
+ if(gloss && kind!=0){
+ vec3 R=reflect(-E,n);
+ float rim=pow(1.-clamp(dot(n,E),0.,1.),4.);
+ float direct=pow(spec,kind==2?1.8:(kind==3?.42:1.42))*vis*step(0.,dot(n,L));
+ if(kind==2){
+ vec3 metal=mix(base,vec3(.94),rim);
+ color=.085*color+metal*studio(R)+vec3(1.,.82,.49)*direct*1.2;
+ }else{
+ float polish=kind==1?.07:.028;
+ color+=studio(R)*(polish+.36*rim)+vec3(1.,.96,.9)*direct*(kind==1?.85:.22);
+ }
+ }
+ if(kind==0){
+ float d=length(vWorld.xz);
+ if(lambert && tex)color*=mix(.015,1.,pow(floorAO(vWorld),1.65));
+ float pool=exp(-.081*dot(vWorld.xz,vWorld.xz));
+ color*=.235+.765*pool;
+ color=mix(color,vec3(.005,.014,.023),smoothstep(2.6,8.6,d));
+ }else if(lambert && tex){
+ color*=.3+.7*smoothstep(-.08,.45,vWorld.y);
+ }
+ if(gammaOn){
+ ${c[10]}
+ }
+ if(view==1)color=debugN;
+ if(view==2){
+ ${c[2]}
+ color=vec3(shade);
+ }
+ if(view==3)color=vec3(visible());
+ frag=vec4(color,1.0);
+ }`;
+ return [vs,fs];
+}
+function compile(vs,fs){
+ const program=gl.createProgram();
+ try{
+ for(const [type,source] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
+ const s=gl.createShader(type);
+ gl.shaderSource(s,source);gl.compileShader(s);
+ if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){
+ const log=gl.getShaderInfoLog(s)||'';gl.deleteShader(s);
+ const line=Number(log.match(/ERROR:\s*\d+:(\d+):/)?.[1]);
+ const start=source.indexOf(editor.value);
+ const local=line-source.slice(0,start).split('\n').length+1;
+ const offset=start>=0&&local>0&&local<=editor.value.split('\n').length?'，请检查编辑框第 '+local+' 行':'';
+ throw Error((type===gl.VERTEX_SHADER?'顶点':'片元')+'着色器编译失败'+offset+'。完整程序日志如下\n'+log);
+ }
+ gl.attachShader(program,s);gl.deleteShader(s);
+ }
+ gl.linkProgram(program);
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+ return program;
+ }catch(e){gl.deleteProgram(program);throw e}
+}
+function mesh(nx,ny,point,M,tint,kind){
+ const vertices=[],indices=[];
+ for(let y=0;y<=ny;y++)for(let x=0;x<=nx;x++){
+ vertices.push(...point(x/nx,y/ny));
+ const i=y*(nx+1)+x,j=i+nx+1;
+ if(x<nx&&y<ny)indices.push(i,i+1,j,j,i+1,j+1);
+ }
+ let vao=gl.createVertexArray();gl.bindVertexArray(vao);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
+ [3,3,3,2].forEach((n,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,44,i*12)});
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
+ gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),gl.STATIC_DRAW);
+ return {vao,count:indices.length,M,tint,kind};
+}
+function ball(x,r,z,color,kind){
+ const m=mesh(144,84,(u,v)=>{
+ const a=2*pi*u,b=pi*(v-.5),n=[cos(a)*cos(b),sin(b),-sin(a)*cos(b)];
+ return [...n.map(k=>k*r),...n,-sin(a),0,-cos(a),u*3,v*2];
+ },model(x,r,z),color,kind);
+ m.bound=[x,r,z,r];return m;
+}
+const major=.91,minor=.188;
+function objects(){
+ return [
+ ball(-1.05,1.02,-.22,[.012,.36,.274],1),
+ mesh(192,72,(u,v)=>{
+ const a=2*pi*u,b=2*pi*v,r=major+minor*cos(b);
+ return [r*cos(a),r*sin(a),minor*sin(b),cos(a)*cos(b),sin(a)*cos(b),sin(b),-sin(a),cos(a),0,u*4,v];
+ },model(1.25,major+minor,-.87,-.41),[.98,.55,.165],2),
+ ball(.42,.44,1.19,[.85,.81,.72],3),
+ ball(-1.45,.222,1.34,[.97,.52,.134],2),
+ mesh(1,1,(u,v)=>[(u-.5)*120,0,(.5-v)*120,0,1,0,1,0,0,u*65,v*65],model(0,0,0),[.144,.22,.257],0)
+ ];
+}
+function texture(type){
+ const n=256,pixels=new Uint8Array(n*n*4);
+ const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+ const u=i/n*2*pi,v=j/n*2*pi;
+ const a=u+1.2*sin(v)+.3*sin(3*u+2*v),b=v+.7*cos(2*u)+.21*cos(7*v+u);
+ let c;
+ if(type===0)c=(i%128<1||j%128<1)?[147,144,140]:(i<128)===(j<128)?[201,205,210]:[165,171,178];
+ else if(type===1)c=Array(3).fill(218+14*cos(a)+10*cos(2*b)+6*sin(4*a+3*b));
+ else c=norm([.016*sin(a)+.006*sin(a*4),.014*sin(b),1]).map(k=>127.5*(k+1));
+ pixels.set([...c,255],(j*n+i)*4);
+ }
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,n,n,0,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+ gl.generateMipmap(gl.TEXTURE_2D);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+ return tex;
+}
+let scene,depth,display,items,texs,depthTex,fbo;
+const size=1024;
+function changeProgram(c){
+ const [vs,fs]=shaders(c);
+ const candidate=compile(vs,fs);
+ let shadow;
+ try{shadow=compile(vs,'#version 300 es\nprecision highp float;void main(){}')}
+ catch(e){gl.deleteProgram(candidate);throw e}
+ if(scene){gl.deleteProgram(scene);gl.deleteProgram(depth)}
+ scene=candidate;depth=shadow;
+}
+function setup(){
+ if(!gl)throw Error('当前浏览器没有启用 WebGL 2。请用支持硬件加速的新版 Chrome 或 Edge 打开。');
+ changeProgram(accepted);
+ display=compile(`#version 300 es
+ out vec2 uv;
+ void main(){
+ uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
+ gl_Position=vec4(uv*2.0-1.0,0,1);
+ }`,`#version 300 es
+ precision highp float;
+ uniform highp sampler2D depthTex;
+ in vec2 uv;
+ out vec4 frag;
+ void main(){frag=vec4(vec3(1.0-texture(depthTex,uv).r),1.0);}`);
+ items=objects();texs=[0,1,2].map(texture);
+ depthTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,depthTex);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,size,size,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
+ for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.NEAREST);
+ for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
+ fbo=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
+ gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,depthTex,0);
+ gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
+ if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('无法创建深度纹理。');
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+}
+let yaw=.075,pitch=.375,distance=6.39,spinning=false;
+function draw(uhd=false){
+ if(!screen3d.clientWidth||!screen3d.clientHeight)return;
+ const scale=Math.min(devicePixelRatio||1,1.75,1480/screen3d.clientWidth);
+ const w=uhd?3840:Math.round(screen3d.clientWidth*scale),h=uhd?2160:Math.round(screen3d.clientHeight*scale);
+ if(screen3d.width!==w||screen3d.height!==h){screen3d.width=w;screen3d.height=h}
+ const view=$('view').selectedIndex;
+ const target=[0,.896,0];
+ const eye=add(target,[distance*cos(pitch)*sin(yaw),distance*sin(pitch),distance*cos(pitch)*cos(yaw)]);
+ const a=+$('angle').value*pi/180,L=norm([sin(a),1.05,cos(a)]);
+ const lv=look(L.map(v=>v*7),[0,0,0]),lp=[.24,0,0,0,0,.24,0,0,0,0,-1/7,0,0,0,-1,1];
+ const f=Math.min(3.15,2.12*w/h);
+ const P=[f*h/w,0,0,0,0,f,0,0,0,0,-60.1/59.9,-1,0,0,-12/59.9,0];
+ function bind(i,tex){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex)}
+ function pass(s,V,P,main){
+ gl.useProgram(s);
+ const u=name=>gl.getUniformLocation(s,name);
+ const mat=(name,m)=>gl.uniformMatrix4fv(u(name),false,m);
+ mat('V',V);mat('P',P);
+ if(main){
+ gl.uniform4fv(u('spheres[0]'),items.filter(o=>o.bound).flatMap(o=>o.bound));
+ mat('ringWorld',items[1].M);gl.uniform2f(u('ringRadius'),major,minor);
+ mat('lightV',lv);mat('lightP',lp);
+ gl.uniform3fv(u('eye'),eye);gl.uniform3fv(u('L'),L);
+ gl.uniform1i(u('view'),view);gl.uniform1f(u('shine'),+$('shine').value);
+ ['lambert','gloss','tex','mapped','shadow','pcf','gammaOn'].forEach((k,i)=>gl.uniform1i(u(k),+enabled[i+1]));
+ ['albedo','bump','depthTex'].forEach((k,i)=>gl.uniform1i(u(k),i));
+ bind(1,texs[2]);bind(2,depthTex);
+ }
+ for(const o of items){
+ gl.bindVertexArray(o.vao);mat('M',o.M);
+ if(main){gl.uniform3fv(u('tint'),o.tint);gl.uniform1i(u('kind'),o.kind);bind(0,texs[o.kind?1:0])}
+ gl.drawElements(gl.TRIANGLES,o.count,gl.UNSIGNED_SHORT,0);
+ }
+ }
+ gl.enable(gl.DEPTH_TEST);
+ if(enabled[5]||view>=3){
+ bind(2,null);bind(0,null);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
+ gl.viewport(0,0,size,size);gl.clear(gl.DEPTH_BUFFER_BIT);
+ pass(depth,lv,lp,false);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ }
+ gl.viewport(0,0,w,h);gl.clearColor(.09,.143,.18,1);
+ gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ if(view===4){
+ const side=Math.min(w,h);gl.viewport((w-side)/2,(h-side)/2,side,side);
+ gl.disable(gl.DEPTH_TEST);gl.useProgram(display);gl.bindVertexArray(null);bind(0,depthTex);
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ }else{
+ if(!enabled[0])gl.disable(gl.DEPTH_TEST);
+ pass(scene,look(eye,target),P,true);
+ }
+ $('stats').textContent=view===4?'1024 × 1024 · 深度图':w+' × '+h+' · '+items.reduce((n,o)=>n+o.count/3,0).toLocaleString()+' 个三角形';
+}
+let pending=false,stamp=0;
+function redraw(){
+ if(pending||!scene||document.hidden||gl.isContextLost())return;
+ pending=true;
+ requestAnimationFrame(t=>{
+ pending=false;
+ if(spinning){yaw+=Math.min(50,t-stamp)*.00032;stamp=t}
+ draw();
+ if(spinning)redraw();
+ });
+}
+$('save4k').onclick=()=>{
+ if(!scene)return;
+ spin(false);
+ try{
+   draw(true);
+   if(gl.drawingBufferWidth!==3840||gl.drawingBufferHeight!==2160)throw Error('当前设备无法导出 4K');
+   screen3d.toBlob(blob=>{
+     if(!blob){$('hint').textContent='4K 导出失败';return}
+     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='OrbitLab-WebGL-4K.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+   },'image/png');
+ }catch(e){$('hint').textContent=e.message}
+ finally{draw()}
+};
+function spin(on){
+ spinning=on;$('spin').textContent=on?'暂停旋转':'自动旋转';
+ $('spin').setAttribute('aria-pressed',on);redraw();
+}
+function home(){yaw=.075;pitch=.375;distance=6.39;spin(false)}
+$('home').onclick=home;
+$('spin').onclick=()=>spin(!spinning);
+let pointer;
+const clamp=(v,l,h)=>Math.max(l,Math.min(v,h));
+screen3d.onpointerdown=e=>{
+ pointer=[e.clientX,e.clientY,yaw,pitch,e.pointerId];screen3d.setPointerCapture(e.pointerId);spin(false)
+};
+screen3d.onpointermove=e=>{
+ if(!pointer||e.pointerId!==pointer[4])return;
+ yaw=pointer[2]+(pointer[0]-e.clientX)*.009;
+ pitch=clamp(pointer[3]+(e.clientY-pointer[1])*.008,.13,1.4);redraw();
+};
+screen3d.onlostpointercapture=()=>pointer=null;
+screen3d.onwheel=e=>{e.preventDefault();distance=clamp(distance+e.deltaY*.003,3.7,10);redraw()};
+screen3d.onkeydown=e=>{
+ const i=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].indexOf(e.key);
+ if(i<0)return;e.preventDefault();spin(false);yaw+=[-.1,.1,0,0][i];pitch=clamp(pitch+[0,0,.07,-.07][i],.13,1.4);
+};
+$('view').onchange=redraw;
+$('angle').oninput=()=>{$('deg').textContent=$('angle').value+'°';redraw()};
+$('shine').oninput=()=>{$('exp').textContent=$('shine').value;redraw()};
+document.addEventListener('visibilitychange',redraw);
+new ResizeObserver(redraw).observe(screen3d);
+const editor=$('src');
+let current=10;
+function highlight(){
+ const safe=editor.value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+ $('preview').innerHTML=safe.replace(/(\/\/.*)|(\b(?:float|vec[234]|mat[234]|return|int|bool)\b)|(\b\w+(?=\s*\())|(\b\d+(?:\.\d*)?)/g,(s,a,b,c)=>'<span class="'+(a?'comment':b?'kw':c?'fun':'num')+'">'+s+'</span>')+'\n';
+ sync();
+}
+function sync(){$('preview').scrollTop=editor.scrollTop;$('preview').scrollLeft=editor.scrollLeft}
+function status(msg,err=false){$('result').textContent=msg;$('result').className=err?'error':''}
+editor.onscroll=sync;
+editor.oninput=()=>{drafts[current]=editor.value;highlight();status('尚未应用，预览仍使用上次编译成功的代码。')};
+editor.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();apply()}};
+function apply(){
+ if(!gl||gl.isContextLost()){status('WebGL 2 暂不可用，无法编译。',true);return}
+ const c=accepted.slice();c[current]=editor.value;
+ try{
+ changeProgram(c);accepted=c;drafts[current]=editor.value;
+ status('编译成功，已更新画面。');redraw();
+ }catch(e){status('保留上次成功的画面。'+e.message,true)}
+}
+$('apply').onclick=apply;
+$('restore').onclick=()=>{editor.value=original[current];highlight();apply()};
+function toggles(){
+ Array.from($('flags').querySelectorAll('input')).forEach((el,i)=>el.checked=enabled[i]);
+ redraw();
+}
+flags.forEach((name,i)=>{
+ const label=document.createElement('label'),box=document.createElement('input');
+ box.type='checkbox';label.append(box,name);$('flags').append(label);
+ box.onchange=()=>{
+ enabled[i]=box.checked;
+ if(i===6&&box.checked)enabled[5]=true;
+ if(i===5&&!box.checked)enabled[6]=false;
+ if($('view').selectedIndex!==1||i!==4)$('view').selectedIndex=0;
+ toggles()
+ };
+});
+lessons.forEach(([name],i)=>{
+ const n=String(i+1).padStart(2,'0')+' · '+name;
+ $('step').add(new Option(n,i));
+ const b=document.createElement('button');b.title=n;b.setAttribute('aria-label',n);
+ b.onclick=()=>go(i);$('progress').append(b);
+});
+function go(i){
+ current=i;$('step').selectedIndex=i;
+ $('prev').disabled=i===0;$('next').disabled=i===lessons.length-1;
+ Array.from($('progress').children).forEach((b,n)=>{b.className=n<i?'done':'';b.setAttribute('aria-current',n===i)});
+ const [name,title,why,test,code,line,cross]=lessons[i];
+ $('title').textContent=title;$('why').textContent=why;$('try').textContent='试一试　'+test;
+ $('cross').textContent=cross;
+ const file=i===10?'Chapter25/Post.hlsl':'Chapter24/Scene.hlsl';
+ $('ref').href='阅读器.html#'+file+'/'+line;$('ref').textContent=file+' · 第 '+line+' 行 ↗';
+ $('type').textContent=i===1?'GLSL · 顶点':'GLSL · 片元';
+ editor.value=drafts[i];editor.scrollLeft=editor.scrollTop=0;highlight();
+ status(drafts[i]===accepted[i]?'切换步骤会载入对应的开关组合，保留代码改动。':'本步有未应用的改动。');
+ enabled.forEach((_,j)=>enabled[j]=i>=thresholds[j]);
+ $('view').selectedIndex=i===2?2:i===3?1:0;
+ toggles();
+}
+$('step').onchange=()=>go(+$('step').value);
+$('prev').onclick=()=>go(current-1);$('next').onclick=()=>go(current+1);
+$('start').onclick=()=>go(0);
+$('all').onclick=()=>{enabled.fill(true);$('view').selectedIndex=0;toggles()};
+$('reset').onclick=()=>{
+ accepted=original.slice();drafts=original.slice();if(gl&&!gl.isContextLost())changeProgram(accepted);
+ $('angle').value=-63;$('shine').value=80;$('angle').oninput();$('shine').oninput();home();go(10)
+};
+function openStep(){
+ const m=location.hash.match(/^#step=(\d+)$/);
+ go(m?clamp(+m[1]-1,0,10):10);
+}
+window.onhashchange=openStep;
+function fail(e){$('fault').hidden=false;$('fault').textContent=e.message}
+screen3d.onwebglcontextlost=e=>{e.preventDefault();spin(false);fail(Error('图形上下文已中断，正在等待浏览器恢复。'))};
+screen3d.onwebglcontextrestored=()=>{try{scene=depth=null;setup();$('fault').hidden=true;redraw()}catch(e){fail(e)}};
+openStep();
+try{setup();redraw()}catch(e){fail(e)}
+</script>
+<a style="position:fixed;z-index:80;bottom:8px;right:9px;display:inline-flex;padding:5px 10px;border-radius:4px;background:#faf9f6f2;box-shadow:0 0 0 1px #0002;color:#643522;font:13px/1.5 system-ui;text-decoration:none" href="../index.html" title="回到学习首页">↖ 自习室</a></body>
+</html>
+

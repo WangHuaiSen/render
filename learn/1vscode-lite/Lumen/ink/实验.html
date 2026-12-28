@@ -1,0 +1,346 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>纸鹤 · 渲染实验</title>
+<style>
+:root{color-scheme:dark;--paper:#eef2ed;--muted:#9aafae;--gold:#ffbd86;--line:#2b3b41;--bg:#0c151a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--paper);font:15px/1.7 'Microsoft YaHei',sans-serif}main{width:min(93vw,1820px);margin:auto}header,.row,.controls,.tabs,.f{display:flex;gap:15px;align-items:center}header,.row{justify-content:space-between}header{min-height:88px}h1,h2,p{margin:0;font-weight:400}h1{font:32px SimSun,serif;letter-spacing:2px}h2{font-size:21px;margin:10px 0}p{color:#b9c9ca;margin:9px 0 17px}small,.tiny{font:13px/1.5 Consolas,'Microsoft YaHei',sans-serif;letter-spacing:.06em;color:var(--muted)}a,button,select{font:inherit;color:inherit;text-decoration:none;background:none;border:none;padding:0;cursor:pointer}a:hover,button:hover,.accent{color:var(--gold)}.back{font-size:14px;color:var(--muted)}.f{gap:18px}.sep{height:22px;width:1px;background:var(--line)}.btn,select{padding:7px 14px;border:1px solid var(--line);border-radius:6px;font-size:14px}select{background:#111e25}button:disabled,fieldset:disabled{opacity:.55;cursor:wait}.btn.active,.primary{background:var(--gold);border-color:var(--gold);color:#132128}article{display:grid;grid-template-columns:minmax(0,1fr) clamp(350px,29vw,475px);gap:clamp(22px,2.5vw,54px);align-items:start}.stage{aspect-ratio:16/9;position:relative;background:black;border-radius:10px;overflow:hidden;isolation:isolate;--cut:50%}.stage canvas,.overlay{position:absolute;inset:0;width:100%;height:100%;display:block}.stage canvas{object-fit:contain}#old{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}.overlay input{opacity:0;cursor:ew-resize;position:absolute;inset:0;width:100%;height:100%;z-index:4;margin:0}.overlay:after,.knob{content:"";position:absolute;left:var(--cut);top:0;height:100%;width:2px;background:#fff8dd}.knob{top:50%;height:40px;width:40px;border-radius:50%;display:grid;place-items:center;color:#091115;font-size:20px;z-index:3;transform:translate(-50%,-50%);box-shadow:0 2px 20px #0006}.badge{position:absolute;top:5%;background:#081419cc;padding:5px 14px;border:1px solid #ffffff26;border-radius:6px;font-size:14px}#before{left:3%}#after{right:3%}#fault{padding:18px;position:absolute;bottom:0;left:0;right:0;background:#0a191ee8;color:#ffe0ad}.stage:fullscreen{aspect-ratio:auto}.controls{margin:17px 0;line-height:1.5}.controls input{flex:1;min-width:25px;accent-color:var(--gold)}.controls button{font-size:14px}#toggle{min-width:48px;text-align:left}.controls output{font:14px Consolas;color:var(--muted)}.tabs{gap:clamp(14px,1.55vw,30px);border-bottom:1px solid var(--line);margin-bottom:18px}.tabs button{font-size:16px;color:var(--muted);padding:5px 0 10px;white-space:nowrap;border-bottom:2px solid transparent}.tabs button.active{color:var(--gold);border-color:currentColor}.chip{border-radius:6px;background:#17242a;padding:9px 14px;font-size:14px}#modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:7px 0 20px}#modes button.active{background:#27353b;box-shadow:inset 0 0 0 1px var(--gold);color:var(--gold)}.hr{height:1px;background:var(--line);margin:21px 0}textarea{width:100%;padding:14px;margin:0 0 6px;border:1px solid #32494e;border-radius:6px;background:#071216;color:#ecdfaa;font:14px/1.7 Consolas,monospace;resize:vertical;tab-size:2}#message{color:var(--gold);word-break:break-word;white-space:pre-line;font-size:13px;max-height:100px;overflow:auto;margin-top:5px}.link{color:var(--gold);font-size:14px}.perfRow{display:grid;grid-template-columns:82px 1fr 96px;align-items:center;gap:9px;font-size:14px;margin:12px 0}.perfRow strong{font:16px Consolas;text-align:right}.bar{height:8px;background:#263237}.bar i{display:block;height:100%}.result{font:36px 'Segoe UI';color:var(--gold)}summary{cursor:pointer;color:var(--gold)}details{padding:9px 0}#extra{font-size:14px}#rerun{display:block;font-size:13px;color:var(--gold);margin-top:12px}#bottom{border-top:1px solid var(--line);padding:14px 0 24px;display:flex;align-items:center;justify-content:space-between;gap:13px;flex-wrap:wrap;font-size:13px;color:var(--muted)}#bottom .f{gap:18px}dialog{color:inherit;background:var(--bg);border:1px solid #33494a;border-radius:10px;padding:14px;width:min(92vw,144vh)}dialog::backdrop{background:#02090ce3}dialog video{display:block;width:100%;aspect-ratio:16/9}dialog .row{margin-bottom:10px}[hidden]{display:none!important}
+@media(max-width:990px){article{display:block}aside{padding-top:9px}.tabs{gap:30px}.tabs button{font-size:16px}#modes{grid-template-columns:repeat(4,1fr)}.preview{position:sticky;top:0;z-index:6;background:var(--bg);padding-top:5px}header{min-height:69px}.controls{padding:10px 0;margin:0}}
+@media(max-width:650px){main{width:92vw}header{min-height:62px}.f{gap:10px}h1{font-size:23px}.wide{display:none}.btn,select{font-size:13px;padding:6px 10px}.back{font-size:13px}.tabs{justify-content:space-between;gap:12px}.tabs button{font-size:15px}#modes{grid-template-columns:1fr 1fr}.controls{gap:9px}.controls button{font-size:13px}#toggle{min-width:30px}.controls output{font-size:12px}.badge{font-size:11px;padding:4px 7px}.knob{width:30px;height:30px}.row{gap:9px}.link{font-size:13px}#bottom{margin-top:20px}body{font-size:14px}#bottom .f{gap:11px}}
+</style><main>
+<header><div class=f><a class=back href="../放映厅.html" id=home>← 四景</a><span class=sep></span><h1>纸鹤</h1><span class="tiny wide">风格化渲染</span></div><div class=f><a class="link wide" href="../../../../videos/ink.mp4" download="纸鹤.mp4">下载短片 ↓</a><button id=watch class=btn>▷　看短片</button></div></header>
+<article><div class=preview><div class=stage id=stage><canvas id=view></canvas><div id=overlay class=overlay hidden><canvas id=old></canvas><span id=before class=badge></span><span id=after class=badge>成片</span><span class=knob>↔</span><input type=range id=handle min=0 max=100 value=50 aria-label="拖动分隔线"></div><div id=fault hidden></div></div>
+<div class=controls><button id=toggle>播放</button><input id=clock type=range min=0 max=16 step=0.01 value=0 aria-label="镜头时间"><output id=time>0.0 s</output><button id=reset>复位</button><button id=full>全屏</button></div></div>
+<aside>
+<nav class=tabs><button class=active>画面对比</button><button>改代码</button><button>难点</button><button>性能</button></nav>
+<section><h2 id=look></h2><p id=focus></p><div id=modes></div>
+<div class=row><select id=against aria-label="对比图层"></select><button id=split class="btn primary">拖动对比</button></div>
+<div class=hr></div><small class=accent>观察位置</small><p id=note></p></section>
+<section hidden><div class=row><select id=edits aria-label="着色器片段"></select><small>GLSL</small></div>
+<p id=why></p><textarea spellcheck=false id=src rows=5 aria-label="可编辑 GLSL"></textarea>
+<div class=row><button id=apply class="btn primary">应用代码</button><button class=link id=example>试改一次</button><button id=undo>还原</button></div>
+<div id=message role=status></div><small id=hint style="display:block;margin-top:15px"></small></section>
+<section hidden><small class=accent>01　问题</small><p id=issue></p><small class=accent>02　处理</small><p id=answer></p><small class=accent>03　代价</small><p id=trade></p><button class=btn id=inspect>查看对应图层 ↗</button></section>
+<section hidden><div class=row><span>GPU 绘制耗时降低</span><span id=gain class=result></span></div>
+<div id=stats></div><p id=solution></p><div class=row><button id=slow class="btn">优化前</button><button id=quick class="btn active">优化后</button><button class=link id=diff>左右对照</button></div>
+<div id=extra><p id=delta></p><small>RTX 5060 Laptop GPU　·　1920 × 1080<br>每档 72 帧，取中位数</small><details><summary>测量方法与 P95</summary><p id=method></p><a id=csv class=link download="纸鹤-GPU.csv">保存逐帧数据 ↓</a></details></div>
+<button id=run class=btn>在本机复测</button><output id=rerun></output></section>
+</aside></article>
+<footer id=bottom><span>WebGL 2　 /　风格化渲染</span><div class=f><a id=save download="纸鹤-scene.js">下载场景源码 ↓</a><button id=snap>保存 4K 图像 ↓</button></div></footer>
+</main><dialog id=movie><div class=row><span>纸鹤</span><button id=quit>关闭　×</button></div><video id=v controls playsinline muted preload=none src="../../../../videos/ink.mp4"></video></dialog>
+<script id=module>// 风过群山 · WebGL 2
+window.createScene=function(gl){
+ const V='#version 300 es\n',pixel=V+'precision highp float;\nprecision highp sampler2D;\n';
+ const tri=V+'out vec2 uv; void main(){uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(uv*2.-1.,0.,1.);}';
+ const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+ function program(v,f){
+  const p=gl.createProgram();let shaders=[];
+  try{for(const [type,src] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){
+   const q=gl.createShader(type);shaders.push(q);gl.shaderSource(q,src);gl.compileShader(q);
+   if(!gl.getShaderParameter(q,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(q));
+   gl.attachShader(p,q);
+  }
+  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+  return p}catch(e){gl.deleteProgram(p);throw e}finally{shaders.forEach(q=>gl.deleteShader(q))}
+ }
+ const noise=`
+ float hash(vec2 p){vec3 r=fract(p.xyx*vec3(.1031,.1030,.0973));r+=dot(r,r.yzx+33.33);return fract((r.x+r.y)*r.z);}
+ float noise(vec2 p){vec2 a=floor(p),b=fract(p);b=b*b*(3.-2.*b);
+ return mix(mix(hash(a),hash(a+vec2(1,0)),b.x),mix(hash(a+vec2(0,1)),hash(a+1.),b.x),b.y);}
+ float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<6;i++){v+=a*noise(p);p=mat2(1.86,.92,-.92,1.86)*p+1.6;a*=.5;}return v;}
+ `;
+ const sky=program(tri,pixel+noise+`
+ in vec2 uv;out vec4 col;
+ void main(){
+  vec2 p=vec2((uv.x-.5)*1.77778,uv.y);
+  float rag=fbm(p*vec2(10,66))-.5;
+  float grain=fbm(p*vec2(23.,28.));
+  vec3 cream=vec3(1.,.903,.729);
+  vec3 c=mix(cream,vec3(.975,.69,.518),smoothstep(.29,1.17,p.y+rag*.17));
+  c+=.056*(grain-.5)+.12*rag;
+  vec2 d=p-vec2(-.436,.625);
+  c=mix(c,mix(vec3(.964,.369,.178),vec3(.846,.145,.102),smoothstep(-.2,.15,d.y)),1.-smoothstep(.179,.18,length(d)+.0017*rag));
+  float cloud=fbm(p*vec2(1.65,17)+vec2(.6,4)*rag);
+  c=mix(c,cream,.64*smoothstep(.535,.81,cloud+.12*rag));
+  for(int k=0;k<6;k++){
+    float j=float(k);
+    float x=p.x*(3.1+j*.41)+13.8*j;
+    float r=fbm(vec2(x,5.35+j*.7));
+    float ridge=.44-j*.089+(.41-j*.016)*(r-.52)+.26*abs(p.x+.14)*abs(p.x+.14)+rag*.02;
+    float dist=ridge-p.y;
+    float haze=smoothstep(.012,.19,dist+.039*rag);
+    vec3 ink=mix(vec3(.69,.53,.46),vec3(.045,.126,.175),pow(j*.2,.83));
+    ink+=.084*(fbm(p*vec2(47,19)+8.*j)-.4);
+    c=mix(c,mix(ink,cream,haze*(.70-.092*j)),smoothstep(-.001,.001,dist)*(.76+.048*j));
+  }
+  c+=.045*(hash(floor(uv*vec2(2200,1300)))-.5);
+  col=vec4(c,1.);
+ }`);
+ // 一次建好折纸的三角面，顶点第五个分量决定左右翼。
+ const geom=[];
+ const face=(a,b,c,k,side=0)=>{for(let v of [a,b,c])geom.push(...v,k,side)};
+ const M=[0,.26,0],D=[0,-.22,0],front=[-.68,.012,0],tail=[.67,.008,0];
+ const head=[-1.05,.63,0],neck=[-.96,.512,0],nose=[-1.40,.4,0],rear=[1.34,.57,0];
+ for(let s of [-1,1]){
+  let l=[-.29,-.09,.18*s],r=[.29,-.09,.18*s],cheek=[-1.01,.565,.047*s],lip=[-.531,.012,.078*s],u=[.535,.027,.06*s];
+  face(M,front,l,0);face(M,l,r,1);face(M,r,tail,0);face(front,D,l,2);face(l,D,r,3);face(r,D,tail,2);
+  face(front,head,lip,1);face(head,lip,cheek,0);face(lip,cheek,neck,2);face(cheek,nose,head,4);face(cheek,nose,neck,3);face(lip,l,front,0);face(front,neck,lip,3);
+  face(tail,rear,u,1);face(u,rear,r,0);face(u,r,tail,3);
+  let root=[-.36,-.015,s*.125],back=[.39,-.012,s*.135],joint=[.025,.084,s*.54],fold=[.42,.02,s*.68],tip=[.7,.09,s*1.665];
+  face(l,r,root,3,s);face(r,root,back,2,s);
+  face(back,root,joint,3,s);face(back,joint,fold,5,s);face(joint,fold,tip,5,s);
+  face(root,joint,tip,4,s);
+  face(back,fold,[.56,-.035,s*.56],0,s);face(fold,tip,[.56,-.035,s*.56],1,s);
+ }
+ const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(geom),gl.STATIC_DRAW);
+ for(let i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,i===0?3:1,gl.FLOAT,false,20,[0,12,16][i]);}
+ const vs=V+`
+ layout(location=0) in vec3 a; layout(location=1) in float m; layout(location=2) in float side;
+ uniform float t;uniform vec4 bird;uniform float seed;
+ flat out float mat;out vec3 pos;out vec3 local;
+ mat2 rot(float t){float c=cos(t),s=sin(t);return mat2(c,s,-s,c);}
+ void main(){vec3 p=a;float h=t*1.86+seed;
+ if(side!=0.){p.z-=side*.145;p.zy=rot(side*(.42+.56*sin(h)))*p.zy;p.z+=side*.145;}
+ p.xz=rot(-.59+.165*sin(.43*t+seed))*p.xz;
+ p.zy=rot(.387+.212*cos(.92*t+seed))*p.zy;
+ p.xy=rot(.075*sin(h+.4))*p.xy;
+ mat=m;pos=p;local=a;float depth=1.+p.z*.065;
+ vec2 xy=p.xy*bird.z/depth+bird.xy+bird.z*vec2(.073*sin(.61*t+seed),.104*sin(h-1.57));
+ gl_Position=vec4(xy*vec2(.5625,1.),bird.w+p.z*.15*bird.z,1.);
+ }`;
+ const fs=pixel+noise+`
+ flat in float mat;in vec3 pos;in vec3 local;layout(location=0)out vec4 color; layout(location=1)out vec4 edges;
+ uniform float seed;uniform float t;uniform int mode;
+ void main(){
+  vec3 n=normalize(cross(dFdx(pos),dFdy(pos)));
+  float nl=dot(n,normalize(vec3(-.72,.69,.39)));
+  vec3 c;
+  if(mode==1)c=vec3(.78,.75,.69)*(.63+.37*nl);
+  else {
+  vec3 base=vec3(1.,.934,.758);
+  if(mat==1.)base=vec3(1.,.80,.554);
+  if(mat==2.)base=vec3(.224,.289,.34);
+  if(mat==3.)base=vec3(.072,.135,.205);
+  if(mat==4.)base=vec3(.95,.192,.092);
+  if(mat==5.)base=vec3(.69,.106,.092);
+  // TONES
+  c=base*tone+(1.-tone)*vec3(.09,.116,.177);
+  vec2 st=(local.xz+vec2(.11,.17))*12.;
+  if(mat>3.){
+    float row=floor(st.y);vec2 f=vec2(fract(st.x+row*.5)-.5,fract(st.y));
+    float r=length(vec2(f.x,f.y*.73));
+    float gold=(1.-smoothstep(.023,.068,abs(fract(r*3.5)-.45)))*smoothstep(.05,.35,abs(local.z));
+    c=mix(c,vec3(1.,.77,.365),.54*gold);
+  }
+  c=mix(c,vec3(.83,.585,.376),.45*(1.-smoothstep(.0,.025,abs(abs(local.z)-1.41))));
+  }
+  color=vec4(c,1.);edges=vec4(n*.5+.5,gl_FragCoord.z);
+ }`;
+ const resolve=pixel+`
+ in vec2 uv;out vec4 result;uniform sampler2D stage,shade,normal;
+ uniform vec2 size;uniform float t;uniform int mode;
+ float contrast(vec4 c,vec2 s){vec4 b=texture(normal,uv+s);return max(2.*abs(b.w-c.w),length(c.xyz-b.xyz));}
+ float hash(vec2 p){vec3 h=fract(p.xyx*.1031);h+=dot(h,h.yzx+33.33);return fract((h.x+h.y)*h.z);}
+ void main(){
+ vec4 surface=texture(shade,uv);vec4 n=texture(normal,uv);
+ vec3 c=texture(stage,uv).rgb;
+ if(mode==1)c=mix(vec3(.756,.751,.71),vec3(dot(c,vec3(.333))),.54);
+ c=mix(c,surface.rgb,surface.a);
+ // STROKE
+ vec2 dx=vec2(radius/size.x,0.),dy=vec2(0.,radius/size.y);
+ float e=max(max(contrast(n,dx),contrast(n,-dx)),max(contrast(n,dy),contrast(n,-dy)));
+ float edge=smoothstep(.21,.45,e);
+ vec3 line=vec3(.106,.122,.164);
+ if(mode==2){result=vec4(mix(vec3(.995,.914,.765),line,edge),1.);return;}
+ if(mode==0)c=mix(c,line,edge*.95);
+ if(mode!=1){
+    vec2 q=uv*vec2(32,18)+vec2(.55*t,.91*t);
+    vec2 id=floor(q);float r=hash(id);vec2 dir=fract(q)-.5;
+    dir.x+=.16*sin(t*1.5+40.*r);float a=25.*r+t;
+    dir=mat2(cos(a),sin(a),-sin(a),cos(a))*dir;
+    float speck=step(.80,r)*(1.-smoothstep(.028,.046,length(dir*vec2(.55,1.68))));
+    c=mix(c,vec3(1.,.84,.46),speck*.9);
+    c+=(hash(gl_FragCoord.xy)-.5)*.024;
+ }
+ result=vec4(c,1.);
+ }`;
+ const edit=[
+ {label:'色阶',source:'float tone = nl > 0.38 ? 1.0 : (nl > -0.26 ? 0.76 : 0.50);',why:'把连续的明暗值分为三档。翅膀翻转时，受光面会整块变色，像纸上换了一层颜料。',try:'把 0.38 改成 0.85，亮面会收窄。改成 float tone = 0.85; 可抹去明暗分界。'},
+ {label:'墨线',source:'float radius = max(0.85, size.y / 780.0);',why:'比较邻近像素的法线和深度。深度差找外轮廓，法线差找同一只纸鹤的折痕。',try:'把 780.0 改成 280.0 加粗线条，或把整个右侧改为 0.0 去掉墨线。'}
+ ];
+ let birds,last;
+ edit.forEach((e,i)=>{e.apply=s=>{const fresh=i===0?program(vs,fs.replace('// TONES',()=>s)):program(tri,resolve.replace('// STROKE',()=>s));const old=i?last:birds;if(old)gl.deleteProgram(old);if(i)last=fresh;else birds=fresh;};e.apply(e.source)});
+ let w,h,bg,birdF,cache=false;
+ function drop(f){if(!f)return;for(let a of f.tex)gl.deleteTexture(a);if(f.depth)gl.deleteRenderbuffer(f.depth);gl.deleteFramebuffer(f.fbo)}
+ function target(count){
+  const fbo=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
+  const tex=[],attachments=[];let depth;
+  for(let j=0;j<count;j++){
+   const q=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,q);
+   gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,w,h);
+   for(const x of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,x,gl.CLAMP_TO_EDGE);
+   for(const x of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,x,gl.NEAREST);
+   gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0+j,gl.TEXTURE_2D,q,0);tex.push(q);attachments.push(gl.COLOR_ATTACHMENT0+j);
+  }
+  if(count>1){depth=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,depth);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth);}
+  gl.drawBuffers(attachments);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('画布创建失败');return {fbo,tex,depth}
+ }
+ const loc=(p,n)=>gl.getUniformLocation(p,n);
+ function draw({time:t=0,mode=0,fast=true}){
+  gl.bindVertexArray(vao);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);
+  if(w!==gl.drawingBufferWidth||h!==gl.drawingBufferHeight){
+   w=gl.drawingBufferWidth;h=gl.drawingBufferHeight;drop(bg);drop(birdF);bg=target(1);birdF=target(2);cache=false
+  }
+  gl.viewport(0,0,w,h);gl.disable(gl.DEPTH_TEST);
+  if(!fast||!cache){
+   gl.bindFramebuffer(gl.FRAMEBUFFER,bg.fbo);gl.useProgram(sky);gl.drawArrays(gl.TRIANGLES,0,3);cache=true
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER,birdF.fbo);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);gl.clearDepth(1);
+  gl.clearBufferfv(gl.COLOR,0,[0,0,0,0]);gl.clearBufferfv(gl.COLOR,1,[.5,.5,.5,1]);gl.clear(gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(birds);gl.uniform1i(loc(birds,'mode'),mode);gl.uniform1f(loc(birds,'t'),t);
+  function bird(x,y,sc,z,s){gl.uniform4f(loc(birds,'bird'),x,y,sc,z);gl.uniform1f(loc(birds,'seed'),s);gl.drawArrays(gl.TRIANGLES,0,geom.length/5)}
+  bird(.195-.113*Math.sin(.35*t),.025+.06*Math.cos(t*.64),.66,-.6,0);
+  bird(-1.27-.19*Math.sin(t*.43),-.11+.075*Math.sin(t*.78),.20,-.1,1.5);
+  bird(1.46-.066*Math.cos(.36*t),.09+.071*Math.sin(t),.147,.13,2.4);
+  for(let j=0;j<8;j++)bird(-.71-.17*j-.062*t,.787+.019*j+.035*Math.sin(.78*t+3.5*j),.078-.005*j,.35+.05*j,3.17*j+.6);
+  gl.disable(gl.DEPTH_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(last);
+  [bg.tex[0],...birdF.tex].forEach((x,j)=>{gl.activeTexture(gl.TEXTURE0+j);gl.bindTexture(gl.TEXTURE_2D,x);gl.uniform1i(loc(last,['stage','shade','normal'][j]),j)});
+  gl.uniform1f(loc(last,'t'),t);gl.uniform2f(loc(last,'size'),w,h);gl.uniform1i(loc(last,'mode'),mode);gl.drawArrays(gl.TRIANGLES,0,3);
+ }
+ return {draw,edit,dispose(){drop(bg);drop(birdF);for(let p of [sky,birds,last])gl.deleteProgram(p);gl.deleteVertexArray(vao);gl.deleteBuffer(buf)}}
+};
+
+</script>
+<script>
+const meta={"no":"04","title":"纸鹤","sub":"风格化渲染","en":"CEL SHADING","accent":"#ffbd86","intro":"折纸、朱砂与群山","modes":["成片","素模","轮廓","无描边"],"left":"连续明暗","right":"三档色阶与墨线","focus":"看纸翼翻过来时，亮面怎样整块变色。","diag":"翅膀内部也有折线","diag2":"深度差找外轮廓，法线差找折痕。","solve":"给纸面分三档明暗","solve2":"折痕交给墨线，受光方向交给色块。","a":"逐帧画山","b":"复用背景","perf":"远山静止，纸鹤在动","fix":"将六层山雾存成纹理，后续帧只读取背景。","cost":"镜头或尺寸改变时，需要重画山景。","issue":"只检查深度，翅膀内部的折线会消失。只看法线，又容易勾出远处的山脊。","answer":"把纸鹤的法线和深度写进一张纹理。比较上下左右四个邻点，取两类变化中更大的一项画线。背景不参与描边。","trade":"固定视角下，第一帧多画一次背景，之后每帧读一张纹理。1080p 的 RGBA8 背景占约 7.91 MiB。移动山景或换尺寸时要重建缓存。","poster":3.3,"id":"ink","examples":[["0.38","0.85"],["780.0","280.0"]],"notes":["把时间拖到 3 秒，红色翅膀下方的墨线从哪里来？","素模保留了纸的折面。对照朱砂红的色块，找一找高光切换的边界。","外轮廓来自深度差，内部折线由法线变化补足。","颜色和纹样保留，细线消失。看远处的小纸鹤，线宽决定了它们还能保留多少细节。"]},record={"gpu":"ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)","w":1920,"h":1080,"warmup":12,"agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36","measurements":[[0,2,3.418784],[1,2,0.108896],[1,2.1666666666666665,0.11008],[0,2.1666666666666665,3.41184],[0,2.3333333333333335,3.415584],[1,2.3333333333333335,0.10832],[1,2.5,0.109696],[0,2.5,3.371104],[0,2.6666666666666665,3.269568],[1,2.6666666666666665,0.105056],[1,2.8333333333333335,0.104544],[0,2.8333333333333335,3.271584],[0,3,3.271104],[1,3,0.106432],[1,3.166666666666667,0.106944],[0,3.166666666666667,3.275872],[0,3.333333333333333,3.270752],[1,3.333333333333333,0.105056],[1,3.5,0.10608],[0,3.5,3.382112],[0,3.666666666666667,3.538752],[1,3.666666666666667,0.110656],[1,3.833333333333333,0.110304],[0,3.833333333333333,3.538816],[0,4,3.541376],[1,4,0.110144],[1,4.166666666666666,0.110048],[0,4.166666666666666,3.538336],[0,4.333333333333334,3.538048],[1,4.333333333333334,0.10912],[1,4.5,0.109312],[0,4.5,3.473312],[0,4.666666666666666,3.363424],[1,4.666666666666666,0.108224],[1,4.833333333333334,0.10784],[0,4.833333333333334,3.366304],[0,5,3.36848],[1,5,0.108896],[1,5.166666666666666,0.108512],[0,5.166666666666666,3.447744],[0,5.333333333333334,3.53808],[1,5.333333333333334,0.11008],[1,5.5,0.109504],[0,5.5,3.542208],[0,5.666666666666666,3.538624],[1,5.666666666666666,0.11072],[1,5.833333333333334,0.110272],[0,5.833333333333334,3.537984],[0,6,3.555744],[1,6,0.11216],[1,6.166666666666667,0.111808],[0,6.166666666666667,3.560256],[0,6.333333333333333,3.556096],[1,6.333333333333333,0.112096],[1,6.5,0.111424],[0,6.5,3.55984],[0,6.666666666666667,3.527232],[1,6.666666666666667,0.104768],[1,6.833333333333333,0.1368],[0,6.833333333333333,3.317248],[0,7,3.31776],[1,7,0.106656],[1,7.166666666666667,0.106752],[0,7.166666666666667,3.319008],[0,7.333333333333333,3.317568],[1,7.333333333333333,0.106848],[1,7.5,0.106656],[0,7.5,3.31552],[0,7.666666666666667,3.319648],[1,7.666666666666667,0.10704],[1,7.833333333333333,0.106176],[0,7.833333333333333,3.454784],[0,8,3.561184],[1,8,0.110272],[1,8.166666666666668,0.110144],[0,8.166666666666668,3.554496],[0,8.333333333333332,3.558528],[1,8.333333333333332,0.110816],[1,8.5,0.110976],[0,8.5,3.39632],[0,8.666666666666668,3.4016],[1,8.666666666666668,0.108448],[1,8.833333333333332,0.108608],[0,8.833333333333332,3.376],[0,9,3.375744],[1,9,0.1088],[1,9.166666666666668,0.108256],[0,9.166666666666668,3.380096],[0,9.333333333333332,3.402464],[1,9.333333333333332,0.109728],[1,9.5,0.110368],[0,9.5,3.538112],[0,9.666666666666668,3.53728],[1,9.666666666666668,0.111136],[1,9.833333333333332,0.111008],[0,9.833333333333332,3.536832],[0,10,3.544768],[1,10,0.110112],[1,10.166666666666666,0.110176],[0,10.166666666666666,3.537536],[0,10.333333333333334,3.537824],[1,10.333333333333334,0.110368],[1,10.5,0.109312],[0,10.5,3.368416],[0,10.666666666666666,3.364832],[1,10.666666666666666,0.134368],[1,10.833333333333334,0.109536],[0,10.833333333333334,3.367104],[0,11,3.39696],[1,11,0.109408],[1,11.166666666666666,0.109472],[0,11.166666666666666,3.51152],[0,11.333333333333334,3.511264],[1,11.333333333333334,0.109664],[1,11.5,0.109536],[0,11.5,3.51264],[0,11.666666666666666,3.511552],[1,11.666666666666666,0.10896],[1,11.833333333333334,0.109184],[0,11.833333333333334,3.511552],[0,12,3.528512],[1,12,0.10928],[1,12.166666666666666,0.109632],[0,12.166666666666666,3.52528],[0,12.333333333333334,3.552608],[1,12.333333333333334,0.11008],[1,12.5,0.110368],[0,12.5,3.496128],[0,12.666666666666666,3.281056],[1,12.666666666666666,0.105152],[1,12.833333333333334,0.104256],[0,12.833333333333334,3.281024],[0,13,3.282304],[1,13,0.103776],[1,13.166666666666666,0.105824],[0,13.166666666666666,3.28192],[0,13.333333333333334,3.28624],[1,13.333333333333334,0.10464],[1,13.5,0.104576],[0,13.5,3.357248],[0,13.666666666666666,3.554432],[1,13.666666666666666,0.111168],[1,13.833333333333334,0.110752],[0,13.833333333333334,3.554752]],"check":{"time":6,"any":0,"over":0,"max":0,"mean":0,"pixels":2073600},"stats":[{"median":3.451264,"p95":3.558528,"best":3.269568,"worst":3.561184},{"median":0.10944000000000001,"p95":0.112096,"best":0.103776,"worst":0.1368}],"gain":96.8289878722694};
+(()=>{
+const $=id=>document.getElementById(id),text=(id,v)=>$(id).textContent=v,c=$('view'),old=$('old'),layer=old.getContext('2d',{alpha:false}),d=meta;
+const link=(id,v,mime)=>{$(id).href=URL.createObjectURL(new Blob([v],{type:mime}))};
+link('save',$('module').textContent,'text/javascript');link('csv','path,time_s,gpu_ms\n'+record.measurements.map(([f,t,x])=>[f?'optimized':'baseline',t.toFixed(6),x].join(',')).join('\n'),'text/csv');
+let gl=null,sc=null,mode=0,fast=true,split=0,t=d.poster,playing=false,busy=false,previous=0,which=0,tab=0,accepted=[],draft=[];
+const fail=e=>{$('fault').hidden=false;text('fault',e.message||e);pause()};
+const pause=()=>{playing=false;text('toggle','播放')};
+function showTime(){$('clock').value=t;text('time',t.toFixed(1)+' s')}
+function paint(){
+ if(!sc||busy)return;
+ if(split){
+   sc.draw({time:t,mode:split===2?0:Number($('against').value),fast:split!==2});
+   if(old.width!==c.width||old.height!==c.height){old.width=c.width;old.height=c.height}
+   layer.drawImage(c,0,0);
+ }
+ sc.draw({time:t,mode:split?0:mode,fast:split?true:fast});
+ showTime();
+}
+function size(){
+ if(busy)return;
+ const w=document.fullscreenElement?Math.min(3840,screen.width*devicePixelRatio):Math.min(1920,Math.max(896,$('stage').clientWidth*devicePixelRatio*1.3));
+ const nw=Math.floor(w/16)*16;
+ if(c.width!==nw){c.width=nw;c.height=nw*9/16}
+ paint()
+}
+function choose(m,duo=0){
+ mode=m;split=duo;
+ $('overlay').hidden=!split;
+ text('before',split===2?'优化前':d.modes[Number($('against').value)]);text('after',split===2?'优化后':d.modes[0]);
+ text('split',split===1?'结束对比':'拖动对比');text('diff',split===2?'结束对照':'左右对照');
+ $('modes').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('active',!split&&i===m));
+ $('slow').classList.toggle('active',!fast&&!split);$('quick').classList.toggle('active',fast&&!split);
+ if(split){pause();$('handle').value=50;$('handle').oninput()}
+ if(tab===0)text('note',d.notes[split?Number($('against').value):m]);
+ paint()
+}
+function showTab(i){
+ if(busy)return;
+ tab=i;document.querySelectorAll('aside section').forEach((el,j)=>el.hidden=j!==i);
+ document.querySelectorAll('.tabs button').forEach((b,j)=>b.classList.toggle('active',j===i));
+ fast=true;pause();choose(0)
+}
+document.querySelectorAll('.tabs button').forEach((b,i)=>b.onclick=()=>showTab(i));
+d.modes.forEach((m,i)=>{let q=document.createElement('button');q.textContent=m;q.className='chip';q.onclick=()=>choose(i);$('modes').append(q);
+ if(i)$('against').add(new Option(m+' / '+d.modes[0],String(i)))});
+$('split').onclick=()=>choose(0,split===1?0:1);
+$('handle').oninput=()=>$('stage').style.setProperty('--cut',$('handle').value+'%');
+$('against').onchange=()=>choose(0,1);$('inspect').onclick=()=>{showTab(0);choose(d.diagMode||2)};
+$('clock').oninput=()=>{pause();t=+$('clock').value;paint()};
+$('reset').onclick=()=>{pause();t=d.poster;fast=true;choose(0)};
+$('toggle').onclick=()=>{if(playing)pause();else{previous=performance.now();playing=true;text('toggle','暂停');requestAnimationFrame(loop)}};
+function loop(now){
+ if(!playing)return;
+ if(now-previous>31){t=(t+Math.min(.12,(now-previous)/1000))%16;previous=now;try{paint()}catch(e){fail(e)}}
+ requestAnimationFrame(loop)
+}
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('stage').requestFullscreen()}catch(e){text('full','不支持全屏')}};
+document.addEventListener('fullscreenchange',()=>{text('full',document.fullscreenElement?'退出':'全屏');size()});
+$('watch').onclick=()=>{pause();$('movie').showModal();$('v').play().catch(()=>{if($('v').error)$('movie').querySelector('span').textContent='请把 ../../../../videos/ink.mp4 放在本页旁边'})};
+$('quit').onclick=()=>$('movie').close();$('movie').onclose=()=>$('v').pause();
+$('snap').onclick=()=>{
+ if(!sc||busy)return;
+ pause();c.width=3840;c.height=2160;paint();
+ const dest=document.createElement('canvas');dest.width=c.width;dest.height=c.height;let g=dest.getContext('2d');g.drawImage(c,0,0);
+ if(split){let w=Math.round(dest.width*Number($('handle').value)/100);if(w>0)g.drawImage(old,0,0,w,dest.height,0,0,w,dest.height)}
+ dest.toBlob(b=>{let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=d.title+'-4K.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2500)});size()
+};
+for(let key of ['issue','answer','trade','focus'])text(key,d[key]);text('look',d.right);text('solution',d.fix);
+const n=record.check;
+text('delta',n.any===0?'第 6 秒的两帧逐像素一致。':n.max<=1?'第 6 秒的两帧，单通道差值最大为 1 / 255。':'第 6 秒有 '+n.over.toLocaleString()+' 个像素的单通道差值超过 12 / 255。细节变化集中在轮廓附近。');
+text('gain',record.gain.toFixed(1)+'%');
+record.stats.forEach((s,j)=>{
+ const el=document.createElement('div');el.className='perfRow';
+ el.innerHTML='<span>'+[d.a,d.b][j]+'</span><div class="bar"><i style="width:'+100*s.median/record.stats[0].median+'%;background:'+(j?'var(--gold)':'#889baf')+'"></i></div><strong>'+s.median.toFixed(3)+' ms</strong>';$('stats').append(el)
+});
+text('method','相同镜头和分辨率，全部效果开启。每档预热 12 帧，再交替绘制 72 对画面。P95 从 '+record.stats[0].p95.toFixed(3)+' 降至 '+record.stats[1].p95.toFixed(3)+' ms。GPU 时间查询不含浏览器合成和显示，也不能替代整帧 CPU 计时。这里保留默认着色器的记录。');
+$('slow').onclick=()=>{fast=false;choose(0)};$('quick').onclick=()=>{fast=true;choose(0)};$('diff').onclick=()=>{fast=true;choose(0,split===2?0:2)};
+function editor(){
+ which=Number($('edits').value);const e=sc.edit[which];text('why',e.why);text('hint',e.try);$('src').value=draft[which];text('message','')
+}
+$('edits').onchange=editor;$('src').oninput=()=>{draft[which]=$('src').value};
+function change(code){
+ text('message','');if(!sc||busy)return;
+ $('src').value=draft[which]=code;pause();
+ try{sc.edit[which].apply(code);accepted[which]=code;fast=true;choose(d.id==='csm'&&which===1?2:0);text('message','已应用到当前画面')}
+ catch(e){text('message','编译失败，保留上次画面。\n'+e.message.slice(0,160))}
+}
+$('apply').onclick=()=>change($('src').value);
+$('example').onclick=()=>{let [a,b]=d.examples[which];change(sc.edit[which].source.replace(a,b))};
+$('undo').onclick=()=>change(sc.edit[which].source);
+$('src').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('apply').click()}};
+const csvRows=[];
+$('run').onclick=async()=>{
+ if(!sc||busy)return;pause();busy=true;
+ const controls=[...document.querySelectorAll('button,select,input,textarea')];controls.forEach(b=>b.disabled=true);
+ text('rerun','正在按当前着色器交替测量…');
+ const ext=gl.getExtension('EXT_disjoint_timer_query_webgl2'),wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const sample=[[],[]],pix=new Uint8Array(4);
+ try{
+  c.width=1920;c.height=1080;await wait(60);
+  for(let k=0;k<7;k++){
+    const queries=[];
+    if(ext)gl.getParameter(ext.GPU_DISJOINT_EXT);
+    for(let j=0;j<12;j++)for(const f of(j%2?[1,0]:[0,1])){
+     const tm=2+((Math.max(0,k-1)*12+j)/6),q=ext?gl.createQuery():null,start=performance.now();
+     if(ext)gl.beginQuery(ext.TIME_ELAPSED_EXT,q);
+     sc.draw({time:tm,mode:0,fast:!!f});
+     if(ext){gl.endQuery(ext.TIME_ELAPSED_EXT);queries.push([q,f])}
+     else{gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pix);if(k)sample[f].push(performance.now()-start)}
+    }
+    if(ext){
+     gl.flush();let tries=0;
+     do{await wait(3);if(++tries>900)throw Error('计时超时')}while(!gl.getQueryParameter(queries.at(-1)[0],gl.QUERY_RESULT_AVAILABLE));
+     if(gl.getParameter(ext.GPU_DISJOINT_EXT))throw Error('显卡时钟变化，本轮数据无效');
+     for(const [q,f] of queries){if(k)sample[f].push(gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6);gl.deleteQuery(q)}
+    }
+    if(gl.isContextLost()||gl.getError())throw Error('绘制失败');
+    text('rerun',k?'已测 '+(k*12)+' / 72 对画面':'预热完成');await wait(8)
+  }
+  let vals=sample.map(arr=>{arr.sort((a,b)=>a-b);return ((arr[35]+arr[36])*.5).toFixed(3)});
+  text('rerun',(ext?'本机 GPU 中位数':'本机 CPU 提交到同步读回的中位数')+'　'+vals[0]+' → '+vals[1]+' ms。'+(ext?'':'浏览器未开放 GPU 计时，两组数值口径不同。'))
+ }catch(e){text('rerun',e.message)}
+ finally{busy=false;controls.forEach(b=>b.disabled=false);size()}
+};
+try{
+ gl=c.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});
+ if(!gl)throw Error('此浏览器无法运行 WebGL 2，请用开启硬件加速的 Chrome 或 Edge。仍可播放短片。');
+ sc=createScene(gl);
+ sc.edit.forEach((e,i)=>{$('edits').add(new Option(e.label,i));accepted.push(e.source);draft.push(e.source)});
+ editor();size();choose(0);window.addEventListener('resize',size);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+ c.onwebglcontextlost=e=>{e.preventDefault();fail('显卡上下文丢失，请刷新页面。')};
+}catch(e){fail(e)}
+})();
+
+</script></html>

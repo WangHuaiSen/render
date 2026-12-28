@@ -1,0 +1,78 @@
+*{box-sizing:border-box}
+:root{--red:#a5371d;--line:#deddd7;--quiet:#565e5b;color:#212825;background:#faf9f6;font:16px/1.7 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+body,h1,h2,p{margin:0}
+[hidden]{display:none!important}
+a,button{text-decoration:none;color:inherit;font:inherit;cursor:pointer}
+a:hover,button:hover{color:var(--red)}
+button{border:none;background:none}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.wrap{width:min(89%,1230px);margin:auto}
+.bar,nav,.brand,.head,.cards strong,label,#timelist,#filters{display:flex;align-items:center;justify-content:space-between}
+.bar{min-height:82px}
+.brand{font-size:20px;font-weight:650;letter-spacing:.05em;gap:10px}
+nav{gap:clamp(18px,3vw,48px);font-size:15px}
+.hero,.row{display:grid;grid-template-columns:1fr 1.07fr;gap:5%;align-items:center;border-top:1px solid var(--line);padding-top:34px}
+h1{font-size:clamp(26px,2.65vw,40px);letter-spacing:.01em;line-height:1.4}
+h2{font-size:clamp(21px,2.1vw,26px);line-height:1.5}
+p,.cards span{color:var(--quiet);text-wrap:pretty}
+.lead p{margin:13px 0 24px;max-width:27em;font-size:17px}
+small{font:14px/1.55 ui-monospace,Consolas,monospace;color:var(--red)}
+.lead small{display:block;margin-bottom:10px}
+.primary{padding:10px 18px;color:white;background:var(--red);display:inline-block;border-radius:4px;font-size:15px}
+.primary:hover{color:#fff;background:#852811}
+.plain{font-size:15px;display:inline-block;padding:8px 16px}
+.experiment{padding:12px 18px 18px;background:#1a2d32;border-radius:6px;color:white}
+.experiment svg{display:block;width:100%;margin-bottom:9px}
+text{text-anchor:middle;font:14px system-ui;fill:#fff4d6}
+label{font-size:14px;gap:16px;padding:0 8px}
+output{text-align:right;min-width:48px;font-variant-numeric:tabular-nums}
+input{flex:1;min-width:0;accent-color:#ffae6c}
+#lastRead{font-size:14px;margin-top:16px;overflow-wrap:anywhere}
+.head{gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.head a,#lastRead{font-size:15px;color:var(--red)}
+.block{margin-top:42px;border-top:1px solid var(--line);padding-top:28px}
+.cards,.links{display:grid;gap:26px 24px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.cards img,video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;background:#152025}
+.cards strong{margin-top:9px;gap:6px;font-size:18px}
+.cards small{font-size:13px;font-weight:400;color:var(--quiet)}
+.cards span{font-size:15px;display:block}
+.links{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 38px;margin-top:18px}
+.links a,#actions a:not(.primary){padding:12px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.links a:after{content:'↗';color:var(--red)}
+#course,#works,#detail{border-top:1px solid var(--line);padding-top:28px}
+.row{grid-template-columns:1.9fr 1fr;gap:4%;padding:0;align-items:start;border:none}
+.row h1{font-size:29px}
+.row h2{font-size:18px}
+.row p{margin:12px 0 20px}
+#actions .primary{margin:0 0 6px}
+#timelist,#filters{justify-content:flex-start;flex-wrap:wrap;gap:8px 25px;margin:16px 0 28px}
+#timelist button,#filters a{padding:5px 0;font-size:15px}
+#filters [aria-current]{color:var(--red);border-bottom:2px solid}
+footer.wrap{border-top:1px solid var(--line);margin-top:52px;padding:24px 0 30px;font-size:13px;color:var(--quiet)}
+@media(max-width:900px){
+ .wrap{width:92%}
+ .hero,.row{gap:25px}
+ .hero{grid-template-columns:1fr 1fr}.lead p{font-size:16px}
+ .row{grid-template-columns:1.5fr 1fr}
+ .cards strong{font-size:16px}
+}
+@media(max-width:740px){
+ .wrap{width:90%}
+ .bar{flex-direction:column;align-items:stretch;padding:14px 0;gap:13px}
+ .brand{align-self:start;font-size:18px}.brand img{width:30px;height:30px}
+ nav{font-size:14px;gap:8px}
+ .hero,.row,.links{grid-template-columns:1fr}
+ .hero{padding-top:22px;gap:18px}
+ .lead p{margin:8px 0 15px}
+ .primary{font-size:14px;padding:9px 12px}
+ .plain{font-size:14px;padding:5px 6px}
+ .experiment{padding:8px 10px 12px}
+ .cards{grid-template-columns:1fr;gap:22px}
+ .block{margin-top:26px;padding-top:20px}
+ .head{margin-bottom:14px}
+ .head a,#lastRead{font-size:14px}
+ #timelist,#filters{gap:7px 14px;margin:8px 0 16px}
+ #timelist button,#filters a{font-size:14px}
+ .row{gap:0}
+}
+.sceneRow{display:flex;gap:13px;align-items:center;flex-wrap:wrap}.sceneRow a{font-size:14px}

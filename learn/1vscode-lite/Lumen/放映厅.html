@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>四景 · 渲染作品集</title>
+<style>
+:root{color-scheme:dark;--gold:#f0ce93;--line:#2a383e;--bg:#0b1317}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.55 "Microsoft YaHei",sans-serif;color:#fcf9ef}
+main{margin:auto;width:min(92vw,1500px,calc(200svh - 215px));min-width:min(92vw,940px)}header,nav,footer,.meta,.ops{display:flex;gap:23px;align-items:center}header,footer,.meta{justify-content:space-between}header{min-height:87px}h1,h2{margin:0;font-weight:400;font-family:SimSun,serif}h1{font-size:36px;letter-spacing:5px}header>div{display:flex;gap:16px;align-items:center}strong{font:14px Consolas,monospace;font-weight:400;letter-spacing:.15em;color:#b5c0bd}a,button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:none}button:hover,a:hover{color:var(--gold)}.solid{padding:8px 17px;border:1px solid #58615d;color:var(--gold);border-radius:30px}.solid:hover{background:#f0ce93;color:#121f23}section{display:grid;grid-template-columns:1fr 1fr;gap:19px}
+article{position:relative;aspect-ratio:2.03;overflow:hidden;isolation:isolate;border-radius:9px;box-shadow:0 8px 30px #0002;background:#132630}img,.hit,.shade{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.shade{pointer-events:none;background:linear-gradient(0deg,#030c14ed,transparent 55%),linear-gradient(105deg,#09131a33,transparent 62%)}img{transition:transform .7s ease}article:hover img{transform:scale(1.028)}.num{position:absolute;top:6%;left:4%;font:14px Consolas;color:#fff;background:#080d1399;padding:4px 10px;letter-spacing:.08em;border-radius:20px}.meta{position:absolute;bottom:7%;left:5%;right:5%;pointer-events:none;gap:10px}.cap{color:#f2e8d3;font-size:14px;font-weight:400;letter-spacing:1px}h2{font-size:clamp(29px,2.9vw,52px);letter-spacing:.07em;margin-bottom:3px;line-height:1.25}.ops{gap:14px;pointer-events:auto}.ops a{border:1px solid #eee9da73;border-radius:30px;background:#0e191a80;padding:7px 15px;white-space:nowrap}.round{width:43px;height:43px;border-radius:100%;display:grid;place-items:center;background:#fff4d5;color:#08141c}.round i{border-left:12px solid currentColor;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}.round:hover{color:#7e3703;background:white}
+footer{margin:20px 0 24px;padding-top:14px;border-top:1px solid var(--line);color:#91a5a9;font-size:13px}footer a{color:#e0c697}
+dialog{background:#101f24;border:1px solid #44575b;border-radius:12px;color:#fff;width:min(94vw,143vh);padding:14px}dialog::backdrop{background:#01070aeb}video{display:block;width:100%;aspect-ratio:16/9;background:#060d0f}dialog nav{padding:0 3px 12px;gap:20px}dialog nav b{margin-right:auto}#study{color:var(--gold)}#error{color:#ede1c6}button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+@media(max-width:950px){header{height:72px}article{aspect-ratio:1.58}strong{display:none}section{gap:14px}.ops{gap:10px}.ops a{font-size:13px;padding:6px 12px}.round{width:37px;height:37px}.cap{font-size:12px;letter-spacing:0}}
+@media(max-width:700px){section{grid-template-columns:1fr;gap:15px}article{aspect-ratio:1.84}header{min-height:71px}h1{font-size:28px}nav{font-size:13px;gap:14px}.solid{padding:6px 13px}footer{gap:12px;flex-wrap:wrap}dialog nav{gap:9px;font-size:12px}.round{width:33px;height:33px}.num{font-size:12px}.meta{bottom:8%}}
+@media(prefers-reduced-motion:reduce){img{transition:none}}
+</style>
+<main><header><div><h1>四景</h1><strong>RENDERING STUDIES</strong></div><nav><a href="ai/降噪实验.html">AI 降噪实验 ↗</a><button class=solid id=all>▷　连播 01:20</button></nav></header>
+<section id=wall></section><footer><span>WebGL 2　 /　GLSL　 /　1080p</span><a href="说明.html">技术说明与素材来源 ↗</a></footer>
+</main><dialog id=player><nav><b id=name></b><a id=study>改代码 ↗</a><a id=save>下载 ↓</a><button id=close>关闭　×</button></nav><video id=film playsinline muted controls></video><div id=error hidden>当前环境无法播放 H.264，请下载后用本机播放器打开。</div></dialog>
+<script>
+const scenes=[{"id":"deferred","title":"灯市","no":"01","intro":"雨后的灯笼与石板路","sub":"延迟渲染"},{"id":"ssao","title":"石廊","no":"02","intro":"石柱的落脚处，衣褶的转折处","sub":"屏幕空间环境光遮蔽"},{"id":"csm","title":"山门秋照","no":"03","intro":"一条石阶，从檐下通向山林","sub":"级联阴影"},{"id":"ink","title":"纸鹤","no":"04","intro":"折纸、朱砂与群山","sub":"风格化渲染"}], $=id=>document.getElementById(id),v=$('film');let pos=0,playlist=false;
+function play(i,loop=false){
+ pos=i;playlist=loop;
+ let d=scenes[i];$('name').textContent=d.title+(loop?'　'+(i+1)+' / 4':'');$('study').href=d.id+'/实验.html';$('save').href=v.src='../../../videos/'+d.id+'.mp4';$('save').download=d.title+'.mp4';$('error').hidden=true;
+ if(!$('player').open)$('player').showModal();
+ v.play().catch(e=>{if(v.error)$('error').hidden=false})
+}
+scenes.forEach((d,i)=>{
+ const a=document.createElement('article');a.innerHTML='<img src="'+d.id+'/cover.jpg" alt="'+d.intro+'"><div class="shade"></div><span class="num">'+d.no+'　/　00:20</span><button class="hit" aria-label="播放'+d.title+'"></button><div class="meta"><div><h2>'+d.title+'</h2><div class="cap">'+d.sub+'</div></div><div class="ops"><a href="'+d.id+'/实验.html">改代码 ↗</a><button class="round" aria-label="播放短片"><i></i></button></div></div>';
+ a.querySelectorAll('button').forEach(b=>b.onclick=()=>play(i));$('wall').append(a)
+});
+$('all').onclick=()=>play(0,true);$('close').onclick=()=>$('player').close();
+v.onended=()=>{if(playlist&&pos<3)play(pos+1,true)};
+$('player').onclose=()=>{v.pause();playlist=false};
+</script></html>

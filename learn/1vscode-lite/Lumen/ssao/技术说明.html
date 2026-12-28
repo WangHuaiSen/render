@@ -1,0 +1,21 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>石廊 · 屏幕空间环境光遮蔽</title><style>body{background:#0b1419;color:#d9e2e1;font:16px/1.95 "Microsoft YaHei",sans-serif;margin:auto;padding:40px 6vw;max-width:960px;overflow-wrap:anywhere}h1,h2,h3{color:#f2efe4;font-weight:500;line-height:1.5;margin:1.5em 0 .5em}h1{font:38px/1.5 SimSun,serif}h2{font-size:23px}a{color:#ffd699;text-underline-offset:5px;text-decoration-color:#987849}nav{border-bottom:1px solid #284047;padding-bottom:14px}div{overflow:auto}table{border-collapse:collapse;font-size:14px;min-width:690px;width:100%;background:#142229}td,th{padding:10px 14px;border-bottom:1px solid #30444b;text-align:left;vertical-align:top}th{color:#f6d49c}code{font:14px Consolas;background:#222f34;padding:2px 5px;color:#e6d4ae}li{padding:6px}p{margin:.8em 0} @media(max-width:650px){body{font-size:15px;padding:20px 5vw} h1{font-size:28px}}</style>
+<nav><a href="../放映厅.html">← 四景</a>　　 <a href="实验.html">打开实验</a></nav>
+<h1>石廊 · 屏幕空间环境光遮蔽</h1>
+<p>把机位停在 0 秒，观察两根前柱与地面的交线。关掉遮蔽，柱脚和圆台下方的细暗带会变淡。地上横跨画面的长阴影仍在，它来自太阳方向的深度图。8 秒时镜头靠近雕像，最容易看清肩颈、头发和衣褶内部的明暗。</p>
+<h2>画面怎么生成</h2>
+<p>1. 主相机画出石廊与雕塑，记录深度、世界空间法线和材质编号。太阳和几何体都不动，太阳的 2048 × 2048 深度图只在建场景时生成一次。</p>
+<p>2. 用主相机深度和投影参数还原观察空间坐标。在每个遮蔽像素周围沿旋转螺线取 40 个深度样本。邻点越靠近中心、越高于切平面，贡献越大。</p>
+<p>3. 遮蔽可见度写入单通道 R8 纹理。合成时根据邻点距离、深度差和法线夹角做 3 × 3 加权，防止衣褶暗色扩散到远处的山上。</p>
+<p>4. 石材用有色漫反射和多尺度颗粒表达。遮蔽只压低天空和侧向补光，太阳直射由光源深度图控制。背景的云、山在合成阶段计算。</p>
+<h2>难点与取舍</h2>
+<li>柱面与袖口的细节容易被平均掉。单纯模糊会越过轮廓，加入深度和法线权重后，距离太远或朝向不同的像素影响变小。</li>
+<li>固定方向的采样容易留下条纹。每个像素旋转螺线，先把方向性偏差打散，再过滤散点。对照模式 3 和 2 能看到过滤前后的差别。</li>
+<li>第一版拱门的石块之间留了极窄空隙，远看变成点状亮线。把相邻石块的扇面端点放回相同角度，接缝不再露出天空。</li>
+<li>螺线估算最费采样。优化后只把遮蔽缓冲的宽、高各减半，偶数分辨率下该阶段的估算点降至四分之一。几何与最终合成仍按全尺寸绘制。细羽毛、远处栏杆和近景轮廓可能损失遮蔽细节，屏幕外和已被挡住的几何也不会参与估算。</li>
+<li>性能对照使用同机位、同尺寸的模式 0，两条路径都开启 SSAO。仅关闭遮蔽适合观察画面差异，不能用作性能基线。</li>
+<h2>操作</h2>
+<p><code>draw({time, mode, fast})</code> 的 time 单位为秒，16 秒循环。0 秒全景，8 秒近景，12 秒侧面。mode 为 0 显示完整着色，1 关闭 SSAO，2 输出过滤后的可见度，3 输出原始可见度。fast 为 false 使用全尺寸，true 使用半尺寸。宽和高每次绘制时取自 WebGL 绘图缓冲。</p>
+<p>可改动采样半径、切平面偏差和遮蔽强度。错误代码编译失败后，上一版仍可绘制。衣褶黑得像裂缝时，先降低强度，再缩小半径，分别观察。</p>
+<h2>资源</h2>
+<p>雕塑来自 FortuneRenderer 随附的 <code>scenes/mesh/lucy.obj</code>，49,987 个顶点、99,970 个三角形。位置和法线经过量化，索引与网格一起内嵌到脚本。柱廊、栏杆和台阶通过旋转截面与分段拱券生成。</p>
+</html>

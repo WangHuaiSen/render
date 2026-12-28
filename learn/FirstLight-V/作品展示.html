@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>风车岛 · 追光 · FirstLight V</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:#102f3b;background:#f5f4ee;font:16px/1.8 'Segoe UI','Microsoft YaHei',sans-serif}
+a,button{color:inherit;background:none;text-decoration:none;font:inherit;cursor:pointer;border:0;padding:0}button:hover,a:hover{opacity:.78}
+.wrap{margin:auto;width:min(86%,1360px)}.line,nav,header,.row,footer{display:flex;justify-content:space-between;gap:24px;align-items:center}
+header{height:76px}header strong{font-size:22px;letter-spacing:-.04em}b{font-weight:600}header i{font:normal 18px Georgia,serif;color:#ae562e}
+nav{font-size:15px;gap:32px}nav a:last-child,.accent{color:#04695e}
+.hero{display:flex;align-items:center;height:min(52vw,880px);min-height:516px;color:#fffef0;background:linear-gradient(90deg,#0c1e3ae6,#11294c8c 29%,transparent 58%),url(assets/hero.jpg) center 44%/cover}
+.k{font:600 13px/1.6 'Segoe UI',sans-serif;letter-spacing:.17em;color:#99532c}.hero .k{color:#ffdb9a}
+h1,h2,p{margin:0}h1{font:600 clamp(46px,5.25vw,100px)/1.25 SimSun,serif;letter-spacing:.025em;margin:.25em 0 .15em}
+.hero p{font-size:clamp(16px,1.25vw,22px);letter-spacing:.07em}.row{justify-content:flex-start;gap:19px;margin-top:32px}
+.gold{display:inline-flex;gap:12px;padding:12px 23px;background:#ffda9f;color:#122d37;border-radius:40px;font-weight:600;align-items:center}.gold span{font:13px Consolas,monospace;border-left:1px solid #77543765;padding-left:12px}
+section{display:grid;grid-template-columns:.76fr 1.27fr;gap:6%;align-items:center;padding:85px 0;border-bottom:1px solid #29454733}
+h2{font:600 clamp(26px,2.2vw,42px)/1.45 'Microsoft YaHei',sans-serif;margin:.4em 0;text-wrap:balance}
+section p{color:#43606a;margin:12px 0;max-width:30em}.compare{aspect-ratio:16/9;position:relative;overflow:hidden;background:#0e1a29;--pos:50%;border-radius:10px;box-shadow:0 9px 30px #23354221}
+canvas,input[type=range],.fallback{position:absolute;inset:0;width:100%;height:100%;margin:0}.fallback{object-fit:cover}#left{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+.compare input{opacity:0;cursor:ew-resize;z-index:3}.compare:focus-within{outline:2px solid #047465}.compare i{position:absolute;left:var(--pos);height:100%;background:white;width:2px;top:0;box-shadow:0 0 5px #143044}
+.compare i:after{content:"◂   ▸";position:absolute;top:50%;transform:translate(-50%,-50%);white-space:pre;font:16px/36px Arial;width:36px;text-align:center;border-radius:50%;background:#fff;color:#172c36;box-shadow:0 2px 10px #03101c44}
+.compare b,.compare em{position:absolute;top:5%;left:3%;background:#041929e8;color:#fff;border-radius:5px;padding:4px 12px;font:normal 14px/1.6 'Microsoft YaHei',sans-serif}.compare em{right:3%;left:auto;color:#b8ffe8}.modes{display:flex;gap:16px;margin-top:15px;font-size:14px;flex-wrap:wrap}
+.modes button{border-bottom:2px solid transparent;padding:3px 0}.modes [aria-pressed=true]{color:#086d62;border-color:currentColor;font-weight:600}
+.modes button:last-child{margin-left:auto}small{font-size:13px;color:#596b70}
+.line{gap:12px;padding:18px 0;border-bottom:1px solid #30464430;display:grid;grid-template-columns:1fr 1fr .9fr .9fr .9fr;text-align:right;font-variant-numeric:tabular-nums}
+.line>*:first-child{text-align:left}.line strong{color:#05665d}.list{font-size:15px}.list p{max-width:none;font-size:14px}
+footer{padding:32px 0 60px;font-size:14px}
+dialog{background:#101f2a;color:white;width:min(94%,1320px);border:0;border-radius:8px;padding:12px}dialog::backdrop{background:#030c14ee}dialog header{height:auto;margin:0 8px 10px}dialog button{font-size:24px}
+video{width:100%;display:block;max-height:76vh}
+@media(max-width:980px){section{display:block;padding:45px 0}.wrap{width:90%}.compare,.list{margin-top:22px}section p{max-width:100%}.hero{min-height:450px}}
+@media(max-width:680px){header{height:64px}header strong{font-size:19px}nav{gap:14px;font-size:13px}nav a:first-child{display:none}.hero{min-height:590px;background:linear-gradient(0deg,#0c2b3d 30%,#0c2b3d33 55%,transparent 73%),url(assets/hero.jpg) 85% top/auto 71% no-repeat,#0c2b3d}.hero .wrap{margin:auto auto 32px}h1{font-size:clamp(38px,10.7vw,58px)}.row{margin-top:20px;gap:18px;font-size:14px}.gold{padding:9px 16px}.hero p{font-size:14px}.k{font-size:11px}.compare b,.compare em{font-size:12px;padding:3px 6px}.modes{font-size:13px;gap:12px}.line{font-size:12px;gap:5px;padding:14px 0}.list p{font-size:13px}footer{flex-wrap:wrap;gap:6px}body{font-size:15px}}
+
+.plate{position:absolute;inset:0;overflow:hidden}
+.plate img{width:100%;height:100%;object-fit:cover;display:block}
+.zoom .plate img{transform:scale(4);transform-origin:56% 35%;image-rendering:pixelated}
+.compare .plate[id=left]{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+.hero h1{font-size:clamp(64px,7.2vw,136px);letter-spacing:.10em}
+.hero .k{letter-spacing:.28em}
+.hero .sub{font-size:15px;color:#e6f1ff;margin-top:11px;letter-spacing:.04em}
+.line{grid-template-columns:1.4fr 1fr 1fr .8fr}
+@media(max-width:680px){.hero h1{font-size:56px}.hero .sub{font-size:13px}.line{font-size:13px}.hero p{letter-spacing:0}.hero .wrap{margin-bottom:22px}}
+</style></head>
+<body>
+<header class="wrap"><strong>FirstLight　<i>V</i></strong><nav><a href="#look">局部对照</a><a href="#cost">实测</a><a href="开始学习.html">交互课堂 ↗</a></nav></header>
+<main><div class="hero"><div class="wrap">
+<div class="k">FIRSTLIGHT V　 /　 TEMPORAL SR</div>
+<h1>追光</h1>
+<p>风车岛 · 神经时序超分辨率</p>
+<p class="sub">1280 × 720 输入　→　2560 × 1440 输出</p>
+<div class="row"><button class="gold" id="play">▶　播放短片 <span>00:40</span></button><a href="#look">查看对照 ↓</a></div>
+</div></div>
+<section class="wrap" id="look"><div>
+<div class="k">01　 /　 REPROJECTION</div>
+<h2>叶片转走了，墙上为什么还有影子？</h2>
+<p>如果把前一帧同一位置的颜色直接叠上去，刚露出的墙面就会沾上叶片的颜色。</p>
+<p>先把叶片上的点转回上一帧，再检查那个位置的深度。原来挡在前面的物体一旦移开，就丢掉不匹配的旧颜色。</p>
+<a class="accent" href="开始学习.html#25">在渲染器里重现拖影 ↗</a></div>
+<div><div class="compare"><div class="plate"><img id="new" src="assets/flow0.jpg" alt="修复后的叶片"></div><div class="plate" id="left"><img id="old" src="assets/flow3.jpg" alt="故意复现的拖影"></div><i></i><b id="tag">故障复现</b><em id="other">正常重建</em><input id="line" type="range" value="50" aria-label="拖动分界线"></div>
+<div class="modes"><button aria-pressed="true" data-k="0">拖影复现</button><button data-k="1">铜环细节</button><button data-k="2">叶片细节</button><button data-k="3">对照原生</button></div>
+<small id="hint">拖动分界线。两边机位和时刻相同，左边故意在原坐标混入旧颜色。</small>
+</div></section>
+<section class="wrap" id="cost"><div>
+<div class="k">02　 /　 IMAGE QUALITY</div><h2>多花 0.05 毫秒，值吗？</h2>
+<p>先用 720p 绘制场景，减少着色开销。再用一个有 134 个参数的小网络，逐像素决定保留多少上一帧的颜色、补多少局部细节。</p>
+<p>RTX 上，网络比手写的融合规则多花约 0.050 毫秒。四段测试镜头的平均颜色误差降低了 <b>8.81%</b>，帧间变化误差降低了 <b>13.44%</b>。</p>
+<a class="accent" href="开始学习.html#data">查看复测与逐镜头结果 ↗</a><br><a class="accent" href="开始学习.html#failure">看一个网络预测更差的像素 ↗</a></div>
+<div class="list"><small>输出 2560 × 1440　 /　 首轮整帧 GPU 中位数，毫秒</small>
+<div class="line"><b>方案</b><span>RTX 5060<br>Laptop</span><span>Intel<br>核显</span><span>颜色<br>误差</span></div>
+<div class="line"><b>原生 2K</b><span>1.099</span><span>7.467</span><span>基准</span></div>
+<div class="line"><b>双线性放大</b><span>0.390</span><span>2.321</span><span>2.676</span></div>
+<div class="line"><b>传统时序</b><span>0.517</span><span>2.873</span><span>2.333</span></div>
+<div class="line"><strong>神经时序</strong><strong>0.567</strong><strong>3.358</strong><strong>2.127</strong></div>
+<p>两种时序方法都使用四相位抖动、运动矢量和深度检查。每块显卡每轮测 144 组。画质另取 RTX 上 48 帧，与同时刻原生 2K 对照，误差单位为 0–255 色阶。</p></div></section>
+</main>
+<footer class="wrap"><span>C++17　/　Direct3D 11　/　HLSL　/　NumPy</span><a href="开始学习.html#26">看网络如何融合两帧 ↗</a></footer>
+<dialog><header><span>风车岛 · 追光　 /　 2K</span><button aria-label="关闭视频">×</button></header><video id="film" src="../../videos/motion.mp4" preload="none" controls playsinline muted></video></dialog>
+<script>
+const $=id=>document.getElementById(id),dlg=document.querySelector('dialog'),box=document.querySelector('.compare')
+$('play').onclick=()=>{dlg.showModal();$('film').play().catch(()=>{})}
+dlg.querySelector('button').onclick=()=>dlg.close();dlg.onclose=()=>$('film').pause()
+$('line').oninput=e=>box.style.setProperty('--pos',e.target.value+'%')
+const options=[
+ ['assets/flow3.jpg','assets/flow0.jpg','故障复现','正常重建','拖动分界线。两边机位和时刻相同，左边故意在原坐标混入旧颜色。'],
+ ['measurements/dock-1.png','measurements/dock-3.png','双线性','神经时序','码头第 17 号帧，局部放大 4 倍。留意铜环和细杆上的锯齿。'],
+ ['measurements/sails-2.png','measurements/sails-3.png','传统时序','神经时序','风车第 17 号帧，局部放大 4 倍。观察叶片边缘。'],
+ ['measurements/dock-0.png','measurements/dock-3.png','原生 2K','神经时序','同一帧放大 4 倍，细线和遮挡交界处还有差异。']]
+let request=0
+for(const el of document.querySelectorAll('[data-k]'))el.onclick=async()=>{
+ const n=+el.dataset.k,[a,b,t,u,h]=options[n],k=++request
+ const pair=[new Image(),new Image()]
+ pair[0].src=a;pair[1].src=b
+ try{await Promise.all(pair.map(x=>x.decode()))}catch{$('hint').textContent='请保留 assets 和 measurements 文件夹。';return}
+ if(k!==request)return
+ $('old').src=a;$('new').src=b;$('old').alt=t;$('new').alt=u
+ $('tag').textContent=t;$('other').textContent=u;$('hint').textContent=h
+ box.classList.toggle('zoom',!!n)
+ for(const im of box.querySelectorAll('img'))im.style.transformOrigin=n===2?'40% 30%':'56% 35%'
+ for(const button of document.querySelectorAll('[data-k]'))button.setAttribute('aria-pressed',button===el)
+ $('line').value=50;box.style.setProperty('--pos','50%')
+}
+</script><a style="position:fixed;z-index:80;bottom:8px;right:9px;display:inline-flex;padding:5px 10px;border-radius:4px;background:#faf9f6f2;box-shadow:0 0 0 1px #0002;color:#643522;font:13px/1.5 system-ui;text-decoration:none" href="../index.html" title="回到学习首页">↖ 自习室</a></body></html>

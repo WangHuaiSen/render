@@ -1,0 +1,4 @@
+D3D11 hardware
+Intel(R) Graphics
+ID 7 ID3D11DeviceContext::PSSetShaderResources: Resource being set to PS shader resource slot 0 is still bound on output! Forcing to NULL.
+Intentional warnings: 1. After fix and 20 passes through the graph: 0

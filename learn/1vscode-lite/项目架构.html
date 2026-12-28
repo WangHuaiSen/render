@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>项目架构</title><style>:root{--paper:#f8f9f6;--ink:#173438;--muted:#506869;--line:#d6e0da;--green:#036854;--light:#e6f2ec;--rust:#965025;--arrow:#719890}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+h1,h2,h3,p{margin:0}button,a,summary{font:inherit;cursor:pointer}a{color:var(--green);text-decoration:none}a:hover,summary:hover{color:var(--rust)}button{background:transparent;color:inherit;padding:0;border:0}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #c18a52;outline-offset:3px}
+[hidden]{display:none!important}.line{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px}.right{margin-left:auto}.wrap{width:min(91%,1150px);margin:auto}
+header{border-bottom:1px solid var(--line);background:white}header .wrap{height:66px;font-size:14px;flex-wrap:nowrap}#logo{font-size:20px;font-weight:700;letter-spacing:-.6px;display:flex;align-items:center;color:#173438;gap:9px}.brand{font-size:16px;font-weight:600;color:var(--green);padding-left:18px;border-left:1px solid var(--line)}
+#library{position:relative;color:var(--muted)}#library summary{white-space:nowrap;list-style:none}#library summary::-webkit-details-marker{display:none}#library summary:after{content:" ⌄";color:var(--green)}#libraryList{position:absolute;right:0;top:35px;z-index:8;min-width:275px;background:white;box-shadow:0 12px 34px #0f3a311a;padding:11px;border:1px solid var(--line);border-radius:8px;overflow:auto;max-height:70vh}#libraryList a{display:block;padding:6px 10px;color:#234444}#libraryList a:hover{background:var(--light)}
+main{padding:12px 0 45px}#projects{gap:clamp(32px,6vw,85px);border-bottom:1px solid var(--line);flex-wrap:nowrap}#projects a{display:flex;gap:10px;align-items:baseline;padding:11px 0 12px;color:var(--muted);font-size:17px;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent}#projects span{font-size:14px;font-weight:400}#projects i{font:15px Consolas,monospace;letter-spacing:.03em;color:#7a8d88}
+#projects [aria-current],#projects a:hover{color:var(--green);border-color:var(--green)}#projects [aria-current] i{color:var(--green)}
+#scenes{font-size:14px;gap:6px;margin-top:18px}#scenes a{padding:4px 11px;border-radius:5px;color:#506869}#scenes span{padding-right:8px;color:var(--muted)}#scenes [aria-current]{background:#e1eee7;color:#06604d;font-weight:600}
+#hero{display:grid;grid-template-columns:minmax(0,1fr) 30%;gap:5%;align-items:center;padding:27px 0 23px}
+h1{font-size:clamp(28px,2.6vw,38px);line-height:1.35;letter-spacing:-.02em}
+#intro{font-size:18px;margin:12px 0 7px;color:#1d4141}#role{color:var(--muted);max-width:40em}
+#player{position:relative;border-radius:9px;overflow:hidden;display:block;background:#1c3839}#photo{display:block;aspect-ratio:16/9;object-fit:cover;width:100%}#player span{position:absolute;bottom:12px;right:12px;color:white;padding:4px 10px;background:#092929d9;border-radius:5px;font-size:13px}
+h2{font-size:20px;line-height:1.5}.cut{gap:12px 18px;min-height:35px}.cut span{font-size:14px;color:var(--muted)}.cut a{font-size:15px}
+#flow{position:relative;margin:10px 0 23px;background:#eef3ef;border:1px solid #dce6df;border-radius:12px;padding:23px 26px;isolation:isolate}
+#paths{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:-1;pointer-events:none}
+#stages{display:grid;gap:clamp(36px,4vw,65px);align-items:center;grid-template-columns:repeat(var(--count),minmax(0,1fr))}
+.col{display:grid;gap:14px;align-items:center;position:relative}
+.node{display:flex;justify-content:center;flex-direction:column;min-height:74px;line-height:1.5;gap:4px;text-align:center;border:1px solid #b8d0c6;background:white;border-radius:7px;color:var(--ink);padding:10px 4px;box-shadow:0 3px 7px #17383105}
+.node b{font-size:16px;font-weight:650}.node small{font-size:13px;color:#54706c}.node:hover{background:#f4fbf6;border-color:#338573}.node.active{background:#0c6356;color:white;border-color:#105849}.node.active small{color:#e0f5eb}
+.node.touched{border-color:#529181}#flow[data-id=orbit]{padding-top:59px}#bypass{font-size:12px;background:#eef3ef;padding:0 9px;position:absolute;top:14px;color:#41645e;transform:translate(-50%,-50%);white-space:nowrap}
+#bridge{justify-content:space-between;padding:0 4px;gap:10px 24px}#bridge>div{flex:1}#prereq{font-size:14px;font-weight:600}#bridge p{font-size:15px;color:#435f5e;margin:4px 0;max-width:50em}
+.cta{font-size:15px;background:#066351;color:white!important;border-radius:6px;font-weight:500;padding:10px 19px;display:inline-block}.cta:hover{background:#064f42}
+body[data-focus] #hero{display:none}body[data-focus] .cut{margin-top:21px}
+#module{padding:0 2px}.heading{gap:5px 15px}#owned{color:#925129;font-size:14px;overflow-wrap:anywhere}.arrows a{font-size:14px}#why{font-size:17px;margin:11px 0 18px;max-width:53em}
+.links{font-size:15px;gap:13px 24px}.links a:not(.cta):hover{text-decoration:underline}
+#micro{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:3.2%;margin-bottom:21px;align-items:center}#micro p{color:#324f50;line-height:1.78;font-size:16px}#key{font-size:15px;color:#8f4b22;margin-bottom:5px}
+.deep{margin-top:12px;gap:8px 15px;font-size:14px}.deep a{border-bottom:1px solid #94b9a7}
+.editor{background:#11282e;border-radius:8px;color:#e8f1ef;overflow:hidden}#filename{font:14px/1.5 Consolas,"Microsoft YaHei",monospace;color:#b5e5d9;border-bottom:1px solid #385058;padding:10px 15px;overflow-wrap:anywhere}
+#source{max-height:280px;overflow:auto;overscroll-behavior:auto;scrollbar-color:#436466 #10252a;padding:7px 0}
+#source>div{display:flex;font:14px/1.55 Consolas,"Microsoft YaHei",monospace;padding:1px 10px 1px 0;border-left:3px solid transparent}
+#source i{font:inherit;color:#91adae;flex:none;width:3.5em;text-align:right;margin-right:15px}#source code{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}#source .key{background:#3a4137;border-color:#f6ba68}#source .key i{color:#ffcb8a}.kw{color:#a0cbfa}.fun{color:#9be6d5}.cm{color:#a1b5ab}
+#film{background:#10272d;color:white;border:0;border-radius:10px;padding:12px 18px;width:min(92vw,1200px)}#film::backdrop{background:#0b1f20c9}video{display:block;margin:10px auto 0;width:100%;max-height:77vh;background:#10272d}
+@media(max-width:990px){.wrap{width:94%}#projects{gap:6%;justify-content:space-between}#projects span{display:none}#flow{padding:18px 12px}#stages{gap:26px}.node b{font-size:14px}.node small{font-size:12px}.node{min-height:66px}#intro{font-size:16px}#role{font-size:15px}#micro{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}#micro p{font-size:15px}}
+@media(max-width:760px){.wrap{width:92%}header .wrap{height:57px;gap:9px}#logo{font-size:16px;gap:6px}#logo svg{width:23px}.brand{font-size:14px;padding-left:10px}#projects{gap:8px}#projects a{font-size:15px;gap:6px}#projects i{font-size:12px}#hero{padding:19px 0;grid-template-columns:1fr 30%;gap:14px}h1{font-size:24px}.cut span{font-size:12px}h2{font-size:17px}.cut{gap:5px 10px}#scenes{margin-top:13px}#role{font-size:14px}#intro{font-size:15px;margin:7px 0 4px}#flow,#flow[data-id=orbit]{padding:12px 14px;margin:9px 0 15px}#stages{grid-template-columns:1fr;gap:19px;justify-items:center}.col{width:100%;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:12px}.node{min-height:44px;padding:5px;gap:0;line-height:1.4}.col.one{width:65%}.col.one .node{flex-direction:row;gap:12px;align-items:center}.col:not(.one) .node{gap:2px}.node b{font-size:14px}.node small{font-size:12px}#flow[data-id=orbit] .col{width:76%;margin-right:15%}#bypass{top:50%;padding:4px 1px;writing-mode:vertical-rl;font-size:11px}#bridge{padding:0;display:block}#bridge p{font-size:14px}.cta{font-size:14px;padding:8px 13px}#start{margin-top:7px}.heading{align-items:center}#owned{font-size:12px;order:4;flex-basis:100%}.arrows{gap:10px}#why{font-size:15px;margin:7px 0 13px}#micro{display:block;margin:0 0 18px}#micro h3{margin-top:11px}#source>div{font-size:13px}#source i{width:2.5em;margin-right:8px}#filename{font-size:13px}#source{max-height:225px}.links{gap:12px 17px;font-size:14px}.links .right{margin-left:0}body[data-focus] .cut{margin-top:12px}main{padding-top:2px}}
+@media(max-width:575px){#logo{font-size:0;gap:0}.brand{padding:0;border:0}header .wrap{font-size:13px}header .right{max-width:51%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}#hero{display:block;position:relative}#photo{display:none}#player{position:absolute;top:19px;right:0;background:none}#player span{display:block;position:static;background:none;color:var(--green);font-size:13px;padding:3px 0}#name{padding-right:64px;font-size:21px}#projects i{display:none}#scenes{font-size:13px}#scenes span{display:none}.cut span{display:none}.cut a{font-size:13px}.cut h2{font-size:17px}#intro{font-size:15px}#bridge p{font-size:14px}.col.one{width:88%}#module .heading{justify-content:space-between}.heading h2{font-size:16px}.links{font-size:13px;gap:9px 14px}#flow[data-id=orbit] .col{width:83%;margin-right:15%}#film{padding:10px}.arrows a{font-size:13px}}
+@media(max-width:365px){#projects a{font-size:14px}#logo{display:none}header .wrap{font-size:12px}.col.one .node{gap:6px}.col.one{width:100%}.arrows{gap:8px}.links{gap:8px 10px}.links .cta{font-size:13px;padding:7px 10px}}
+#switcher{display:flex;align-items:center;gap:24px}#switcher a{font-size:18px;color:#576d68;line-height:1.8;font-weight:550;border-bottom:3px solid transparent}#switcher a[aria-current]{color:#056451;border-color:#056451;font-weight:700}#switcher a:hover{color:#964819}
+#hint{margin-left:auto}#division{margin-top:11px;border-top:1px solid var(--line)}
+.unit{border-bottom:1px solid var(--line)}.unit>a{display:grid;grid-template-columns:21% minmax(0,1fr) 26% 20px;align-items:center;gap:3%;padding:13px 15px;font-size:16px;color:#163b3a}
+.unit>a:hover,.unit>a[aria-current]{background:#eaf1eb;color:#066452}.unit .mono,.unit>a span{font:15px/1.6 Consolas,"Microsoft YaHei",monospace}.unit .mono{color:#8a4a28}.unit i{font:20px/1.2 "Segoe UI";color:#006453}.unitnote{display:flex;justify-content:space-between;gap:7px;flex-wrap:wrap;color:var(--muted);font-size:14px;margin:13px 0}
+.purpose{display:grid;align-items:center;grid-template-columns:1fr 1.1fr;gap:3%;font-size:15px;padding:15px}.purpose code{overflow-wrap:anywhere;min-width:0;font:14px/1.6 Consolas,monospace;background:#122b30;color:#def2ed;padding:12px 16px;border-radius:7px}.purpose a{font-size:14px;font-weight:600;display:inline-block;margin-top:6px}#role{max-width:42em;text-wrap:pretty}#intro{max-width:40em;text-wrap:pretty}
+#module{scroll-margin-top:16px}#stageName{font-weight:650}
+@media(max-width:840px){.unit>a{grid-template-columns:25% auto 23px;gap:6px 10px}.unit .mono{grid-column:2}.unit i{grid-row:1/3;grid-column:3}.unit>a b{grid-row:1/3}.purpose{grid-template-columns:1fr;gap:10px}.cut #hint{display:none}}
+@media(max-width:575px){.unit>a{padding:11px 3px;font-size:14px;grid-template-columns:31% auto 17px;gap:2px 5px}.unit .mono,.unit>a span{font-size:13px;overflow-wrap:anywhere}.unitnote{font-size:13px}.purpose{padding:9px 2px;font-size:14px}.purpose code{padding:9px;font-size:13px}#switcher a{font-size:16px}#projects a{font-size:14px}.deep{font-size:13px}}
+
+.purpose a+a{margin-left:16px}
+@media(min-height:610px){header{position:sticky;top:0;z-index:10}#module{scroll-margin-top:80px}}
+
+</style></head>
+<body>
+<header><div class="wrap line">
+<a id="logo" href="阅读器.html"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 32 32"><path fill="#3a8677" d="m16 1 14 7-14 8L2 8Z"/><path d="m2 11 12 7v13L2 24Z" fill="#14443c"/><path d="m18 18 12-7v13L18 31Z" fill="#b5804a"/></svg>FortuneRenderer</a>
+<span class="brand">项目架构</span>
+<a id="backlink" class="right" href="阅读器.html">← 原课阅读器</a>
+<details id="library"><summary>全部专题</summary><div id="libraryList"></div></details>
+</div></header>
+<main class="wrap">
+<nav class="line" id="projects" aria-label="三个项目">
+<a href="#island"><i>01</i>风车岛<span>实时渲染器</span></a>
+<a href="#market"><i>02</i>灯市与山门<span>光照和阴影</span></a>
+<a href="#orbit"><i>03</i>星仪光环<span>后处理</span></a></nav>
+<div id="scenes" class="line" hidden><span>切换场景</span><a href="#market">灯市 · 千灯光照</a><a href="#gate">山门 · 级联阴影</a></div>
+<section id="hero">
+<div><h1 id="name"></h1><p id="intro"></p><p id="role"></p></div>
+<button id="player"><img alt="" id="photo"><span>▶　看效果</span></button>
+</section>
+<section class="diagram" aria-label="架构图">
+<div class="line cut"><nav id="switcher" aria-label="架构视图"><a id="viewFlow">一帧怎么画</a><a id="viewRoles">代码怎么分工</a></nav><h2 id="chartTitle">一帧怎么画出来</h2><span id="hint">点选模块，查看它的作用和代码</span><a class="right" id="overall" hidden>↑ 回到总览</a></div>
+<div id="division" hidden></div><div id="flow"><svg id="paths" aria-hidden="true"></svg><div id="stages"></div><span id="bypass" hidden>原图直接参与合成</span></div>
+</section>
+<section id="bridge" class="line">
+<div><a id="prereq"></a><p id="bridgeText"></p></div>
+<a class="cta" id="start">从第一步开始 →</a>
+</section>
+<section id="module" hidden>
+<div class="line heading"><h2 id="stageName"></h2><span id="owned"></span><div class="line right arrows"><a id="stepBack"></a><a id="stepNext"></a></div></div>
+<p id="why"></p>
+<div id="micro" hidden>
+<div class="editor"><div id="filename"></div><div id="source" tabindex="0"></div></div>
+<div><h3 id="key"></h3><p id="how"></p><div class="line deep"><a id="study"></a><a id="additional"></a></div></div>
+</div>
+<div class="line links"><a id="zoom" class="cta"></a><a id="trade">技术取舍</a><a id="interview">面试题</a><a class="right" id="example"></a></div>
+</section>
+</main>
+<dialog id="film"><div class="line"><b id="videoName"></b><button id="close" class="right">关闭 ×</button></div><video id="video" controls playsinline preload="none"></video></dialog>
+<script>const catalog={"maps":{"island":{"title":"风车岛实时渲染器","tag":"风车岛","intro":"要让叶片转动、影子跟着走，镜头移动时还得看清细线。","role":"C++ 每帧更新相机和叶片，安排绘制顺序。显卡分别画出阴影和可见表面，合并计算光照，再处理亮部和细节。","bridge":"第 2 章从 Run 进入绘制循环。这里保留了这个入口，循环里多了相机、光照和前后两帧的管理。","origin":"Chapter02/main.cpp/6","img":"FirstLight-V/assets/hero.jpg","film":"../videos/motion.mp4","cols":[["frame"],["sun","surface"],["light"],["bloom"],["output"]],"nodes":{"frame":{"name":"安排一帧","out":"相机、时间、尺寸","owner":"CPU · Sequence::draw","why":"按键改变相机角度，时间决定叶片位置。先选好这一帧的绘制尺寸，后面所有步骤才能用同一个视角画同一座岛。","how":"模式 0 直接按窗口大小画完，立刻返回。其他模式先画小图，最后再放大。两条路径都由渲染图安排绘制顺序。","file":"FirstLight-V/src/Sequence.cpp","start":85,"key":88,"lines":["    reused=false;active=-1;","    s.jitterX=s.jitterY=0;","    s.packed=true;s.view=0;","    if(mode==0){full.render(s);return;}","    if(mode==1){","        reduced.render(s);","        dispatch(bilinear.Get(),width,height,out.screen.color.GetAddressOf(),1,nullptr);","        return;","    }"],"lesson":"first/3","board":"first","quiz":"first-graph","extra":"graph/3"},"sun":{"name":"从太阳看","out":"阴影深度图","owner":"GPU · shadowPass","why":"光照阶段要知道墙面有没有被叶片挡住。先从太阳方向画一次，只记下离太阳最近的表面。","how":"beginPass 没有绑定颜色图，只写 shadow。光照时将墙上的点投到同一个位置，与保存的深度比较。","file":"FirstLight-V/src/Renderer.cpp","start":99,"key":100,"lines":["void Renderer::shadowPass() {","    beginPass(shadowSize,shadowSize,nullptr,&shadow);","    ctx->IASetInputLayout(layout.Get());","    ctx->VSSetShader(shadowVS.Get(),nullptr,0);","    ctx->PSSetShader(nullptr,nullptr,0);","    scene.draw(ctx);","}"],"lesson":"base/8","board":"base","quiz":"first-graph","extra":"base/6"},"surface":{"name":"从相机看","out":"表面记录与深度","owner":"GPU · geometryPass","why":"先记下镜头里看得到的材质、朝向和深度。之后计算接触暗部和多盏灯的亮度时，都能查同一份记录。","how":"这里的表面记录叫 G-buffer。packed 打开时只绑定两张颜色图，法线和材质共享通道。深度仍单独保存。","file":"FirstLight-V/src/Renderer.cpp","start":107,"key":113,"lines":["void Renderer::geometryPass() {","    beginPass(d.width,d.height,nullptr,&d.zBuffer);","    ID3D11RenderTargetView* outputs[] = {","        (packed?d.packedAlbedo:d.albedo).color.Get(),","        (packed?d.packedNormals:d.normals).color.Get(),d.properties.color.Get()","    };","    ctx->OMSetRenderTargets(packed?2:3,outputs,d.zBuffer.depth.Get());","    const float blank[4]{};","    for (int j=0;j<(packed?2:3);++j) ctx->ClearRenderTargetView(outputs[j],blank);"],"lesson":"graph/7","board":"graph","quiz":"graph-gpu","extra":"first/5"},"light":{"name":"计算光照","out":"高动态范围原图","owner":"GPU · SSAO / Filter / Lighting","why":"桶底的暗部取决于附近的遮挡，墙面上的投影取决于太阳。光照阶段把两者与材质一起用，算出表面亮度。","how":"SSAO 读表面与深度，滤波后得到 smooth。lit 汇集两路输入，Lighting 写出 hdr。它能保留超过显示范围的亮度，下一步用来做泛光。","file":"FirstLight-V/src/Renderer.cpp","start":28,"key":32,"lines":["    g.add(\"Shadow\",{},{\"sun\"},[&]{shadowPass();});","    g.add(\"Geometry\",{},{\"surface\",\"depth\"},[&]{geometryPass();});","    g.add(\"SSAO\",{\"surface\",\"depth\"},{\"raw\"},[&]{occlusionPass(!s.fullAO);});","    g.add(\"Filter\",{\"surface\",\"depth\",\"raw\"},{\"smooth\"},[&]{filterPass(raw);});","    std::vector<std::string> lit{\"sun\",\"surface\",\"depth\",\"smooth\"};","    if(needFull && !s.fullAO){","        g.add(\"FullAO\",{\"surface\",\"depth\"},{\"full\"},[&]{occlusionPass(false);});","        lit.push_back(\"full\");","    }","    g.add(\"Lighting\",lit,{\"hdr\"},[&]{lightingPass(d.hdr,raw);});"],"lesson":"defer/6","board":"defer","quiz":"first-deferred","extra":"ao/6"},"bloom":{"name":"处理亮部","out":"调色后的画面","owner":"GPU · PostPS","why":"从 HDR 原图挑出最亮的部分，在缩小的图上做光晕，再叠回原图。改曝光时不必改材质和光照算法。","how":"color 是场景，aura 是可选的光晕。成片先相加，再调曝光、压缩亮度并编码。这里完成之后才会按模式重建。","file":"FirstLight-V/shaders/Post.hlsl","start":12,"key":15,"lines":["float4 PostPS(ScreenPixel i) : SV_TARGET {","    float3 color = hdr.SampleLevel(linearEdge,i.uv,0).rgb;","    float3 aura = glow.SampleLevel(linearEdge,i.uv,0).rgb;","    color = viewMode == 9 ? aura : color + aura*bloomStrength;","    float2 offset = i.uv*2-1;","    color *= (1-.13*dot(offset,offset));","    color *= float3(1.06,1.0,.94)*exposure;","    return float4(encodeRGB(film(max(color,0))),1);","}"],"lesson":"first/6","board":"first","quiz":"first-graph","extra":""},"output":{"name":"重建与显示","out":"屏幕与历史图","owner":"CPU + GPU · Sequence / Temporal","why":"原尺寸直接显示。小图可以只放大当前帧，也可以参考上一帧补细节。叶片刚移开时，旧颜色可能属于另一件物体。","how":"这里只看时序分支。dispatch 同时写本帧画面和新的历史图，随后交换读写位置。训练在程序外完成，每帧只做预测。","file":"FirstLight-V/src/Sequence.cpp","start":118,"key":123,"lines":["    f.valid=reused;","    f.inspect=debug;","    out.ctx->UpdateSubresource(constants.Get(),0,nullptr,&f,0,0);","    // 另一个目标保存线性相机深度和本次重建颜色。诊断图不写入正常颜色历史。","    ID3D11RenderTargetView* outputs[]={out.screen.color.Get(),path.maps[path.write].color.Get()};","    dispatch(mode==2?temporal.Get():learned.Get(),width,height,outputs,2,&path.maps[1-path.write]);","    path.write=1-path.write;","    path.ready=true;path.camera=s;path.last=frame;path.fault=debug==3;active=mode-2;"],"lesson":"tsr/5","board":"tsr","quiz":"first-motion","extra":"tsr/7"}},"tech":"C++ · Direct3D 11 · HLSL","plan":"风车岛把跨帧状态和单帧绘制分开。切换重建算法时，阴影和材质仍沿用同一套绘制代码。","units":{"loop":{"name":"接收输入","owner":"run","why":"主循环把按键、相机和时间装进设置 s。每一帧只调用一次 seq.draw。","file":"FirstLight-V/src/Main.cpp","start":139,"key":139,"lines":["        seq.draw(s,o.mode,k++,o.debug,o.reset);o.reset=false;"],"focus":"frame"},"state":{"name":"管理前后帧","owner":"Sequence::draw","why":"根据模式选择绘制尺寸。用到上一帧时，读旧历史图，写新历史图，再交换位置。","file":"FirstLight-V/src/Sequence.cpp","start":123,"key":123,"lines":["    dispatch(mode==2?temporal.Get():learned.Get(),width,height,outputs,2,&path.maps[1-path.write]);"],"focus":"output"},"passes":{"name":"声明依赖","owner":"Renderer::render","why":"声明光照需要哪些图、会写出哪张图。换成查看法线时，指定另一张输出图即可。","file":"FirstLight-V/src/Renderer.cpp","start":37,"key":37,"lines":["    g.add(\"Lighting\",lit,{\"hdr\"},[&]{lightingPass(d.hdr,raw);});"],"focus":"light","learn":"graph/1"},"schedule":{"name":"安排执行顺序","owner":"RenderGraph::compile","why":"从需要的输出倒着找输入，先安排生产这些图的步骤。随后由 execute 按排好的顺序提交绘制。","file":"FirstLight-V/src/RenderGraph.cpp","start":33,"key":33,"lines":["        for(const auto& dep:nodes[i].reads) visit(dep);"],"focus":"frame","learn":"graph/3"}}},"market":{"title":"灯市的千灯光照","tag":"灯市与山门","intro":"从 88 盏灯加到 1,000 盏，怎样让脚下的石板只算附近的灯？","role":"CPU 给每块屏幕列出候选灯，显卡记录街道表面。两份数据在光照阶段汇合。","bridge":"第 8 章在每个着色点遍历光源。灯市保留逐灯计算作对照，先筛掉不可能照到这里的灯。","origin":"Chapter08/Renderer.cpp/92","img":"Renderfolio/assets/deferred.jpg","film":"../videos/market-1000.mp4","cols":[["scene"],["list","street"],["shade"],["finish"]],"nodes":{"scene":{"name":"准备场景","out":"相机与灯位","owner":"CPU · draw","why":"相机移动时，灯在屏幕上的位置也跟着变。需要用这一帧的相机参数给灯分块，同时用它绘制街景。","how":"configureLights 准备灯位和半径。lastView 存相机与投影参数，交给 assignLights 建表。千灯实验会沿街补充固定灯位。","file":"1vscode-lite/advanced/market.js","start":534,"key":541,"lines":["    const eye=[.39*sin(time*.38-.97),1.29+.145*sin(time*.31),.224*time];","    const front=norm([-.036*sin(time*.38-.97),.063+.024*cos(time*.32),1]),right=norm(cross([0,1,0],front)),up=cross(front,right);","    const basis=[...right,...up,...front];","    const near=.14,far=95;","    const lens=[1.84*h/w,1.84,(far+near)/(far-near),2*near*far/(far-near)];","    configureLights(count,crowded);","    resizeList(tile,capacity);","    lastView=[eye,right,up,front,lens,count];","    const stats=fast||mode===3 ? assignLights()","                              : {cpuMs:0,avg:count,max:count,overflow:0,tiles:nx*ny,bytes:0};"],"lesson":"lights/1","board":"lights","quiz":"lights-project","extra":""},"list":{"name":"给灯分块","out":"每块的灯号表","owner":"CPU · buildList","why":"按灯光能覆盖的范围，把灯号填进相交的屏幕块。邻近像素共用这张表，省掉大量重复检查。","how":"投影得到横纵边界。表头记录真实数量，后面才存灯号。空间不够就只增加计数，显卡据此知道哪一块需要重查全部灯。","file":"1vscode-lite/advanced/market.js","start":498,"key":503,"lines":["      const z=dot(p,forward);","      const [a,b]=bounds(dot(p,right),z,r,lens[0],width);","      const [c,d]=bounds(dot(p,up),z,r,lens[1],height);","      for(let y=max(0,c);y<=min(ny-1,d);y++)for(let x=max(0,a);x<=min(nx-1,b);x++){","        const base=(x+y*nx)*stride;","        const size=++indices[base];","        if(size<stride)indices[base+size]=id;","        else if(size===stride)overflow++;  // 只在第一次装不下时给此块计一次。","        total++;peak=max(peak,size);"],"lesson":"lights/1","board":"lights","quiz":"lights-overflow","extra":""},"street":{"name":"画街道表面","out":"底色、法线、深度","owner":"GPU · material","why":"先画出相机能看到的石板和屋檐，记下表面信息。此时还不需要知道每个像素会被哪些灯照到。","how":"第一次 drawArrays 提交街景网格。切到 lighting 后，代码把三张表面图和灯号表一起绑定，交给下一步。","file":"1vscode-lite/advanced/market.js","start":561,"key":563,"lines":["    let u=activate(material);gl.bindVertexArray(mesh);","    bind(0,sign);gl.uniform1i(u('wording'),0);","    gl.drawArrays(gl.TRIANGLES,0,vertexCount);","    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(tri);","    u=activate(lighting);","    ['albedoBuf','normalBuf','depthBuf','lightList'].forEach((name,i)=>{bind(i,textures[i]);gl.uniform1i(u(name),i);});","    bind(4,lampTable);gl.uniform1i(u('lampTable'),4);"],"lesson":"lights/2","board":"lights","quiz":"lights-project","extra":""},"shade":{"name":"按块查灯","out":"表面的受光颜色","owner":"GPU · lighting / lightPoint","why":"定位像素所属的块，再逐盏计算候选灯的贡献。若表里放不下所有编号，这一块就退回逐灯计算，避免漏光。","how":"fast 打开且这一块的灯号没溢出，才走短表。否则遍历所有灯，避免漏光。两条路径都用 lightPoint 算亮度。","file":"1vscode-lite/advanced/market.js","start":371,"key":373,"lines":["      if(mode==0) {","        // 一块装不下时重新查所有的灯，否则那些落在表外的灯会变成黑块。","        if(fast && !overflow){","          for(int i=0;i<candidates;++i) {","            int id=readList(base+1+i);","            c+=lightPoint(P,n,V,diffuse,rough,id);","          }","        }else{","          for(int i=0;i<lightCount;++i)c+=lightPoint(P,n,V,diffuse,rough,i);","        }"],"lesson":"lights/4","board":"lights","quiz":"lights-cost","extra":"lights/3"},"finish":{"name":"合成街景","out":"显示颜色","owner":"GPU · 片元着色器","why":"将光照和远处的雾混合，再把很亮的灯笼映射到屏幕可以显示的范围。逐灯和分块两种做法共用这个结尾。","how":"outColor 是最终输出。在同一个机位读回两张图比较 RGB，可以检查提速是否以漏光为代价。","file":"1vscode-lite/advanced/market.js","start":382,"key":387,"lines":["      float distanceToEye=length(ray)*viewZ;","      ${sources[2]}","      c=mix(c,vec3(.016,.079,.177),fog);","    }","    float frame=dot(uv-.5,uv-.5);","    outColor=vec4(mapColor(c*(1.18-.83*frame)),1.);","  }`;"],"lesson":"lights/3","board":"lights","quiz":"lights-cost","extra":""}},"tech":"JavaScript · WebGL 2 · GLSL","plan":"灯市把筛灯留在 CPU，把逐像素光照放在 GPU。两边交换一张灯号表，切换算法时能复用同一份街景。","units":{"draw":{"name":"接收场景参数","owner":"draw","why":"入口接收相机时间、灯数和分块大小。逐灯和分块共用同一个绘制函数。","file":"1vscode-lite/advanced/market.js","start":529,"key":529,"lines":["  function draw({time=6,mode=0,fast=true,count=88,tile=32,crowded=false,capacity=128}={}){"],"focus":"scene"},"cpu":{"name":"筛选候选灯","owner":"assignLights","why":"buildList 把灯号填到对应块里。把编号当整数上传，着色器就能按块读出候选灯。","file":"1vscode-lite/advanced/market.js","start":525,"key":525,"lines":["    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,listWidth,indices.length/listWidth,gl.RED_INTEGER,gl.UNSIGNED_SHORT,indices);"],"focus":"list"},"bind":{"name":"交给显卡","owner":"draw → lighting","why":"先画街道。把底色、法线、深度以及灯号表一起绑定给下一次全屏绘制。","file":"1vscode-lite/advanced/market.js","start":566,"key":566,"lines":["    ['albedoBuf','normalBuf','depthBuf','lightList'].forEach((name,i)=>{bind(i,textures[i]);gl.uniform1i(u(name),i);});"],"focus":"street"},"gpu":{"name":"计算每个像素","owner":"GLSL · lightPoint","why":"着色器逐个取灯号，按表面方向和距离算亮度。某块装不下时，只有该块回到逐灯计算。","file":"1vscode-lite/advanced/market.js","start":376,"key":376,"lines":["            c+=lightPoint(P,n,V,diffuse,rough,id);"],"focus":"shade","learn":"lights/4"}}},"gate":{"title":"山门的级联阴影","tag":"灯市与山门","intro":"走上台阶时，脚边需要清楚的叶影，山门上的影子也不能在远处突然断掉。","role":"CPU 把相机视野分成三段。显卡从太阳方向分段画深度图，再从相机视角查图，让相邻两段的阴影平滑过渡。","bridge":"第 7 章向光源发射射线，判断路上有没有遮挡。山门把同一问题改成比较两份深度。","origin":"Chapter07/Renderer.cpp/96","img":"Renderfolio/assets/csm.jpg","film":"../videos/csm.mp4","cols":[["view"],["maps","pre"],["pcf"],["blend"]],"nodes":{"view":{"name":"确定观察范围","out":"相机与三级范围","owner":"CPU · draw","why":"同一张阴影图覆盖的范围越大，脚边能分到的纹素越少。先把近、中、远分开，为每一段单独计算太阳投影。","how":"每段取八个角点。下一层提前开始覆盖，给最后的阴影过渡留出重叠区域。相机矩阵另用于预绘。","file":"1vscode-lite/Lumen/csm/scene.js","start":360,"key":361,"lines":["    for(let layer=0;layer<3;layer++){","      const start=layer?cuts[layer-1]*.84:near,end=cuts[layer];","      const points=[];","      for(let dist of [start,end])for(let a of [-1,1])for(let b of [-1,1]){","        points.push(add(eye,mul(add(add(f,mul(u,a*fx)),mul(v,b*fy)),dist)));","      }","      const bounds=dir=>{const p=points.map(q=>dot(q,dir));return [min(...p),max(...p)]};","      const [x0,x1]=bounds(lx),[y0,y1]=bounds(ly);","      const span=Math.ceil(max(x1-x0,y1-y0)*1.16);","      spans.push(span);"],"lesson":"csm/1","board":"csm","quiz":"csm-stability","extra":""},"maps":{"name":"从太阳画三层","out":"阴影深度图","owner":"GPU · depth","why":"太阳看见的最近表面决定哪些地方被挡住。每个距离段都有一层自己的深度记录，近处可以画得更细。","how":"framebufferTextureLayer 选定要写的那一层。用相应的光源矩阵画几何，稍后从相机可见的表面查它。","file":"1vscode-lite/Lumen/csm/scene.js","start":378,"key":378,"lines":["      G.framebufferTextureLayer(G.FRAMEBUFFER,G.DEPTH_ATTACHMENT,maps,0,layer);","      G.clear(G.DEPTH_BUFFER_BIT);","      G.uniformMatrix4fv(G.getUniformLocation(depth,'light'),false,m);","      for(const b of batches)if(!clipped(b,m))bind(b);","    }"],"lesson":"csm/1","board":"csm","quiz":"csm-stability","extra":""},"pre":{"name":"相机预绘（可选）","out":"可见表面深度","owner":"GPU · 深度预绘（可选）","why":"被台阶和门楼挡住的表面也可能触发昂贵的阴影查询。先从相机方向记下最近深度，正式着色时跳过看不到的部分。","how":"fast 模式先关闭颜色写入，再用 EQUAL 让相同深度通过。它筛掉被遮挡的表面，太阳深度图仍负责判定阴影。","file":"1vscode-lite/Lumen/csm/scene.js","start":385,"key":391,"lines":["    G.enable(G.DEPTH_TEST);","    G.depthFunc(G.LEQUAL);","    if(fast) {","      G.colorMask(false,false,false,false);","      G.useProgram(depth);G.uniformMatrix4fv(G.getUniformLocation(depth,'light'),false,view);","      for(const b of batches)if(!clipped(b,view))bind(b);","      G.colorMask(true,true,true,true);G.depthFunc(G.EQUAL);","    }"],"lesson":"csm/2","board":"csm","quiz":"csm-pcf","extra":""},"pcf":{"name":"选层与过滤","out":"每层的可见度","owner":"GPU · visibility / pcf","why":"对可见表面按相机前向深度选层。只查一个位置会有锯齿，于是比较附近多个深度，再把结果加权平均。","how":"优化版每个方向取四个带权位置。两轴共 16 次查询，权重和仍是 49。接缝处还要对相邻层再做一次过滤。","file":"1vscode-lite/Lumen/csm/scene.js","start":247,"key":253,"lines":["   vec2 pixel=uv*1024.-.5, a=floor(pixel)+.5,f=fract(pixel);","   vec2 low=2.-f,high=1.+f;","   vec2 offsets[4]=vec2[4](-3.+1./low,vec2(-.5),vec2(1.5),3.+f/high);","   vec2 weights[4]=vec2[4](low,vec2(2.),vec2(2.),high);","   for(int i=0;i<4;i++)for(int j=0;j<4;j++){","     vec2 q=(a+vec2(offsets[i].x,offsets[j].y))/1024.;","     sum+=weights[i].x*weights[j].y*texture(maps,vec4(q,layer,ref));","   }"," }"," return sum/49.;"],"lesson":"csm/4","board":"csm","quiz":"csm-pcf","extra":""},"blend":{"name":"混合接缝","out":"连续的阴影","owner":"GPU · 主着色器","why":"到达分界线时直接换图，影子会突然变软。两层都覆盖的区间里，用距离逐渐改变它们的占比。","how":"先取本层可见度。处于重叠区而且还有下一层时，再计算下一层并 mix。结果控制这个表面能收到多少阳光。","file":"1vscode-lite/Lumen/csm/scene.js","start":276,"key":283,"lines":[" int layer=dist<cuts.x?0:dist<cuts.y?1:2;"," if(mode==3)layer=2;"," float split=cuts[layer];"," ${src[1]}"," float vis=1.;"," if(mode!=1&&dist<cuts.z){","   vis=visibility(layer,n);","   if(layer<2&&fade>0.)vis=mix(vis,visibility(layer+1,n),fade);"," }"],"lesson":"csm/3","board":"csm","quiz":"csm-stability","extra":""}},"tech":"JavaScript · WebGL 2 · GLSL","plan":"山门把阴影图的生成和使用拆开。太阳方向负责记录遮挡物，相机方向只需要查图，就能知道地面有没有被挡住。","units":{"camera":{"name":"划分视野","owner":"draw","why":"用相机的远近范围划出三段。相邻段留一截重叠区，移动镜头时才能平滑切换。","file":"1vscode-lite/Lumen/csm/scene.js","start":361,"key":361,"lines":["      const start=layer?cuts[layer-1]*.84:near,end=cuts[layer];"],"focus":"view"},"depth":{"name":"保存三张图","owner":"framebufferTextureLayer","why":"每层使用自己的太阳投影，最近的表面写入深度纹理数组的对应层。","file":"1vscode-lite/Lumen/csm/scene.js","start":378,"key":378,"lines":["      G.framebufferTextureLayer(G.FRAMEBUFFER,G.DEPTH_ATTACHMENT,maps,0,layer);"],"focus":"maps"},"matrix":{"name":"传递坐标关系","owner":"uniformMatrix4fv","why":"把三套光源矩阵和深度图交给相机绘制。查哪一层，就用哪一层的矩阵变换坐标。","file":"1vscode-lite/Lumen/csm/scene.js","start":396,"key":396,"lines":["    G.uniformMatrix4fv(loc('view'),false,view);G.uniformMatrix4fv(loc('light[0]'),false,matrices);"],"focus":"pcf"},"filter":{"name":"查图与过渡","owner":"GLSL · visibility","why":"先比较周围的深度，得到受光比例。靠近分界线时再查下一层，按距离混合。","file":"1vscode-lite/Lumen/csm/scene.js","start":283,"key":283,"lines":["   if(layer<2&&fade>0.)vis=mix(vis,visibility(layer+1,n),fade);"],"focus":"blend"}}},"orbit":{"title":"星仪光环与泛光","tag":"星仪光环","intro":"金环的轮廓要清晰，亮线周围又要有柔和的光晕。怎样把两种效果分开算？","role":"着色器先画金环，保留一份清晰原图。只模糊亮线，最后把光晕叠回原图。","bridge":"第 4 章用二次方程求射线与球的交点。星仪也要找第一个交点，改为沿视线逐步靠近金环。","origin":"Chapter04/Sphere.cpp/16","img":"Renderfolio/assets/orbit.jpg","film":"../videos/night.mp4","cols":[["trace"],["surface"],["glow"],["merge"]],"nodes":{"trace":{"name":"沿视线求交","out":"距离与材质号","owner":"GPU · PSMain / march","why":"从相机沿像素的视线出发，先找到金环表面。离物体远时走大步，接近表面时缩小步长。","how":"field 估计离表面还有多远。第 118 行只走这段距离的 92%，给估算误差留一点余量。例如还差 1 米，就先走 0.92 米，再从新位置重新估算。","file":"Renderfolio/lab/Orbit.hlsl","start":112,"key":118,"lines":["    float d=.008;","    int i=0;","    [loop] for (;i<count && d<limit;i++)","    {","        float2 hit = field(ro + rd*d);","        if (hit.x < .00024*d + .0001) return float3(d,hit.y,i+1);","        d += hit.x*.92;","    }","    return float3(limit,0,i);"],"lesson":"orbit/1","board":"orbit","quiz":"orbit-march","extra":""},"surface":{"name":"计算表面颜色","out":"全尺寸 HDR 原图","owner":"GPU · surface","why":"有了交点和材质号，就能区分金属和发光细线。高亮数值先保留下来，一份留给最终合成，另一份用于生成光晕。","how":"这一步和求交在同一个场景着色器里。p 是交点，n 是表面朝向，hit.y 用来选材质。先写出带高亮信息的原图。","file":"Renderfolio/lab/Orbit.hlsl","start":282,"key":289,"lines":["    float3 p = ro+rd*(land ? hit.x : ground);","    float3 n = land ? normalAt(p) : float3(0,1,0);","    if (mode==1) return float4(n*.5+.5,1);","    float vis = shadows>.5 ? visibility(p+n*.005,normalize(float3(-.69,.73,-.36))) : 1;","    if (mode==2) return float4(vis.xxx,1);","    float ao = land && useAO>.5 ? cavity(p,n) : 1;","    float3 c;","    [branch] if(land) c=surface(p,n,-rd,hit.y,vis,ao);","    else c=water(p,rd,vis);"],"lesson":"orbit/1","board":"orbit","quiz":"orbit-threshold","extra":""},"glow":{"name":"扩散亮部","out":"多层光晕","owner":"GPU · PSExtract / PSDown / PSMerge","why":"只把明亮部分逐级缩小。半尺寸图保留细亮线，小图用较少的采样就能得到更宽的光晕。","how":"PSMerge 把三种尺度的亮部按权重叠加。原先的螺线采样是对照算法，开启这条路径时会绕过它。","file":"Renderfolio/lab/Pyramid.hlsl","start":34,"key":40,"lines":["float4 PSMerge(float4 pixel : SV_Position) : SV_Target","{","    float2 uv = pixel.xy * 2 / resolution;","    float3 core = hdr.SampleLevel(linearClamp,uv,0).rgb;","    float3 halo = four(glow,uv,.55 * 8 / resolution);","    float3 haze = four(farLevel,uv,16.0 / resolution);","    return float4(.09 * core + .64 * halo + .27 * haze,1);","}"],"lesson":"orbit/3","board":"orbit","quiz":"orbit-pyramid","extra":"orbit/4"},"merge":{"name":"叠回原图","out":"最终画面","owner":"GPU · PSFinal","why":"如果只显示模糊后的图，金属边缘也会糊。保留完整原图，只把扩散出来的亮光加上去。","how":"先读全尺寸 hdr，再加上 0.84 倍的 glow。最后调曝光、映射亮度并编码。原图一直保留到这里。","file":"Renderfolio/lab/Post.hlsl","start":42,"key":46,"lines":["    float2 uv = pixel.xy/resolution;","    float3 c = hdr.SampleLevel(linearClamp,uv,0).rgb;","    if (mode>0 && mode<4) return float4(c,1);","    if (mode==4) return float4(pow(saturate(c*exposure),1/2.2),1);","    if (bloom>.5) c += glow.SampleLevel(linearClamp,uv,0).rgb*.84;","    float2 v = uv*2-1;","    c *= 1-.115*dot(v,v);","    c = film(max(c*exposure,0));","    return float4(pow(c,1/2.2),1);","}"],"lesson":"orbit/4","board":"orbit","quiz":"orbit-bench","extra":"orbit/2"}},"tech":"C++ · Direct3D 11 · HLSL","plan":"星仪把绘制金环、生成光晕、合成画面分成三段。比较两种泛光算法时，只替换中间一段。","units":{"entry":{"name":"驱动镜头","owner":"main","why":"导出视频时，每一帧用时间算出相机，把参数传给 render。第二个参数选择多级泛光。","file":"OrbitBloom/night.cpp","start":26,"key":26,"lines":["            app.render(camera(i/30.f),true);"],"focus":"trace"},"hdr":{"name":"先画清晰原图","owner":"OrbitBench::render","why":"C++ 提交场景绘制。Orbit.hlsl 负责找金环、算材质，结果写到 hdr，保留超出屏幕亮度范围的值。","file":"OrbitBloom/Bench.h","start":29,"key":29,"lines":["        pass(hdr,scenePS.Get());"],"focus":"surface"},"bloom":{"name":"单独生成光晕","owner":"Pyramid.hlsl · PSMerge","why":"先提取亮线，连续缩图，再把不同范围的光晕合到 glow。原图 hdr 不会被覆盖。","file":"OrbitBloom/Bench.h","start":37,"key":37,"lines":["            pass(glow,merge.Get(),half.src.Get(),eighth.src.Get());"],"focus":"glow"},"post":{"name":"合成与输出","owner":"Post.hlsl · PSFinal","why":"把原图和光晕一起交给最终着色器。改光晕宽度时，金环的轮廓依然来自清晰原图。","file":"OrbitBloom/Bench.h","start":44,"key":44,"lines":["        pass(color,finalPS.Get(),hdr.src.Get(),glow.src.Get());"],"focus":"merge"}}}},"titles":{"first/1":"从哪个函数开始？","first/2":"按住方向键，谁让画面转动？","first/3":"同一个场景怎么跑四种算法？","first/4":"渲染器怎么知道先画谁？","first/5":"哪句代码真的把几何画进纹理？","first/6":"灯算完了，为什么画面还不能直接显示？","first/7":"绘制完成后，哪一步把结果送到窗口？","base/1":"代码怎样决定画到窗口还是保存图片？","base/2":"窗口从哪里拿到绘制结果？","base/3":"叶片一直在转，为什么网格只上传一次？","base/4":"为什么暂停动画后仍能绕岛观察？","base/5":"同一座岛怎样同时从相机和太阳看？","base/6":"何时能少画一遍阴影图？","base/7":"两次绘制如何让影子跟着叶片？","base/8":"墙上的点怎样知道自己在阴影里？","base/9":"比白色更亮的数值怎样显示出来？","defer/1":"如何一次画出三张表面记录图？","defer/2":"铜环的颜色和粗糙度具体放在哪？","defer/3":"没有保存世界坐标，离灯多远怎么求？","defer/4":"桶底为何比开阔木板更暗？","defer/5":"半尺寸遮蔽图怎样避开栏杆边缘？","defer/6":"怎样让遮蔽只影响环境光？","defer/7":"八盏灯都需要算反射吗？","defer/8":"铜和木头用同一盏灯，为什么高光不同？","graph/1":"怎样让渲染器知道哪一步依赖哪张图？","graph/2":"单看法线时，哪些步骤可以省？","graph/3":"沿依赖往回找，怎样避免重复和死循环？","graph/4":"两张中间图什么时候能共用显存？","graph/5":"为何三张颜色图能变成两张？","graph/6":"C++ 端少绑一张图，着色器也要换吗？","graph/7":"材质编号、金属度和粗糙度搬到哪里？","graph/8":"法线只存两个数，背面朝向会丢吗？","graph/9":"图看着变暗，怎样证明确实是读取错误？","ao/1":"为什么四次采样容易漏掉桶壁？","ao/2":"为什么相邻像素不能简单平均？","ao/3":"九个邻居怎样变成八个输入？","ao/4":"网络训练时，到底拿什么当正确答案？","ao/5":"导出后不运行 Python，结果为什么仍然一致？","ao/6":"怎么把预测结果接回原来的渲染器？","tsr/1":"为什么每一帧都故意移动四分之一格？","tsr/2":"C++ 的纹理怎么传给 HLSL？","tsr/3":"屏幕位置如何找回三维表面？","tsr/4":"相机停住了，为什么叶片还有速度？","tsr/5":"算出旧位置后，为什么还要检查深度？","tsr/6":"没人标出正确权重，网络怎么学？","tsr/7":"模型说要借用历史，就一定采纳吗？","tsr/8":"下一帧从哪里读到这一帧？","tsr/9":"画面本来在动，怎样衡量重建误差？","orbit/1":"从屏幕上的一个点，怎样找到金环？","orbit/2":"旧算法一次循环要读几次图？","orbit/3":"缩图前为什么先挑出亮点？","orbit/4":"小图变模糊后，怎样留下清晰的灯芯？","lights/1":"怎么知道一盏灯照得到哪些块？","lights/2":"一遍画街道，另一遍为什么只画三个顶点？","lights/3":"第 98 列、第 52 行去哪里查灯？","lights/4":"灯表装不下时，怎样避免漏光？","csm/1":"为什么同样大的三张图，近处更清楚？","csm/2":"为什么在正式着色前再画一次深度？","csm/3":"8.6 米的交界处，怎样把两张图接起来？","csm/4":"为什么只查 16 次还要除以 49？","hall/1":"哪一张图可以缩小？","hall/2":"沿屏幕找邻居，半径该用多少像素？","hall/3":"贴着石板的邻点也算遮挡物吗？","hall/4":"恢复全尺寸时怎么避免把暗色抹到背景？","ink/1":"为什么翅膀动了，身体没有一起扇动？","ink/2":"折面为什么整片变亮？","ink/3":"怎样同时找到外轮廓与内部折痕？","ink/4":"为什么山雾只用画一次？","cpu/1":"为什么三角形的包围盒只需要算一次？","cpu/2":"如果图元全被分到左边怎么办？","cpu/3":"谁来决定线程负责哪几个像素？","cpu/4":"线程顺序不同，为什么仍能得到相同的噪点？","denoise/1":"训练标签为何要减去高斯结果？","denoise/2":"显卡怎么知道哪里起伏大？","denoise/3":"沿哪一个方向平滑更能保住金环？","denoise/4":"为什么网络强度为零时仍然有平滑？","denoise/5":"为什么 Python 每次额外读上下四行？","sea/1":"屏幕上的点落在天空还是海面？","sea/2":"直视灯塔和画倒影为什么能共用代码？","sea/3":"怎样让近处有细浪，远处不闪？","sea/4":"为什么贴着海面看，天空倒影更明显？","site/1":"点星仪卡片后，浏览器怎样知道该打开哪一项？","site/2":"阅读器怎样把链接还原成文件和行号？","site/3":"选中第 20 行时，为什么源码和讲解用了不同下标？","site/4":"改错着色器为什么不会让画布变黑？"},"list":[["first","风车岛实时渲染器"],["base","Ⅰ 基础管线　从窗口到第一帧"],["defer","Ⅱ 延迟光照　把几何和光照分开"],["graph","Ⅲ 渲染图　渲染图与法线压缩"],["ao","Ⅳ 神经 SSAO　让网络修正低采样遮蔽"],["tsr","Ⅴ 时序重建　把 720p 重建为 2K"],["orbit","星仪光环与多级泛光"],["lights","灯市的分块延迟光照"],["csm","山门秋照的级联阴影"],["hall","石廊的接触暗部"],["ink","纸鹤的折痕与描边"],["cpu","CPU 路径追踪与 BVH 优化"],["denoise","回廊的路径追踪降噪"],["sea","程序化海面与灯塔"],["site","作品展示与着色器实验"]]};</script><script>(()=>{
+const $=id=>document.getElementById(id);
+function el(name,label='',cl=''){
+ const e=document.createElement(name);e.textContent=label;if(cl)e.className=cl;return e
+}
+function link(id,to,label){const a=$(id);a.href=to;if(label)a.textContent=label;return a}
+function label(id,t){$(id).textContent=t}
+const maps=catalog.maps;
+let m,key,id,code;
+for(const [topic,name] of catalog.list){
+ const a=el('a',name);a.href='实现精读.html#'+topic+'/1';$('libraryList').append(a)
+}
+addEventListener('click',e=>{if(!e.target.closest('#library'))$('library').open=false});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('library').open=false});
+function draw(){
+ if(!m||$('flow').hidden)return;
+ const svg=$('paths'),r=svg.getBoundingClientRect(),vert=matchMedia('(max-width:760px)').matches;
+ svg.setAttribute('viewBox','0 0 '+r.width+' '+r.height);
+ const pos={};
+ for(const a of $('stages').querySelectorAll('a')){
+  const t=a.getBoundingClientRect();
+  pos[a.dataset.node]={l:t.left-r.left,t:t.top-r.top,r:t.right-r.left,b:t.bottom-r.top,x:t.left-r.left+t.width/2,y:t.top-r.top+t.height/2}
+ }
+ let d='<defs>';
+ for(const [c,color] of [['dim','#71978e'],['on','#056457']]){
+  d+=`<marker id="${c}" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8L2 4Z" fill="${color}"/></marker>`
+ }
+ d+='</defs>';
+ function arrow(from,to,path){
+  const hit=from===id||to===id;
+  d+='<path fill="none" stroke="'+(hit?'#056457':'#71978e')+'" stroke-width="'+(hit?2.2:1.6)+'" marker-end="url(#'+(hit?'on':'dim')+')" d="'+path+'"/>'
+ }
+ for(let c=1;c<m.cols.length;c++){
+  for(const from of m.cols[c-1])for(const to of m.cols[c]){
+   const a=pos[from],b=pos[to],x=(a.r+b.l)/2,y=(a.b+b.t)/2;
+   const path=vert?['M',a.x,a.b,'V',y,'H',b.x,'V',b.t-2]:['M',a.r,a.y,'H',x,'V',b.y,'H',b.l-2];
+   arrow(from,to,path.join(' '))
+  }
+ }
+ $('bypass').hidden=key!=='orbit';
+ if(key==='orbit'){
+  const a=pos.surface,b=pos.merge,x=r.width-16,y=25;
+  const path=vert?['M',a.r,a.y,'H',x,'V',b.y,'H',b.r+2]:['M',a.x,a.t,'V',y,'H',b.x,'V',b.t-2];
+  arrow('surface','merge',path.join(' '));
+  $('bypass').style.left=(vert?x:(a.x+b.x)/2)+'px';
+  $('bypass').style.top=(vert?(a.y+b.y)/2:y)+'px'
+ }
+ svg.innerHTML=d
+}
+function source(n){
+ label('filename',n.file.split('/').slice(-2).join('/')+'　'+n.start+'–'+(n.start+n.lines.length-1));
+ const box=$('source');box.replaceChildren();
+ const pad=Math.min(...n.lines.filter(x=>x.trim()).map(x=>x.search(/\S/)));
+ n.lines.forEach((line,i)=>{
+  const no=n.start+i,row=el('div','',no===n.key?'key':''),text=el('code');
+  for(const token of line.slice(pad).split(/(\/\/.*|\b(?:int|const|return|if|else|float[234]?|auto|for|uint|let|void|bool|break)\b|\b\w+(?=\())/g)){
+   if(!token)continue;
+   if(token.startsWith('//'))text.append(el('span',token,'cm'));
+   else if(/^\w+$/.test(token))text.append(el('span',token,/^(int|const|return|if|else|float[234]?|auto|for|uint|let|void|bool|break)$/.test(token)?'kw':'fun'));
+   else text.append(token)
+  }
+  row.append(el('i',no),text);box.append(row)
+ });
+ const focus=box.querySelector('.key');box.scrollTop=0;
+ if(focus)box.scrollTop=focus.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientHeight/2+15;
+ label('key','第 '+n.key+' 行');label('how',n.how);
+ link('study','实现精读.html#'+n.lesson,(key==='market'?(n.lesson==='lights/4'?'千灯实验精读':'回看 88 盏灯的基础版'):'逐步精读')+' →');
+ $('additional').hidden=!n.extra;
+ if(n.extra)link('additional','实现精读.html#'+n.extra,catalog.titles[n.extra]+' →')
+}
+function responsibilities(section,unit){
+ const root='#'+key,system=root+'/files',selected=Object.hasOwn(m.units,unit)?unit:'';
+ const toggle=(anchor,url,state)=>{
+  const a=link(anchor,url);
+  if(state)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+ };
+ toggle('viewFlow',root,!section);toggle('viewRoles',system,section);
+ $('switcher').hidden=!!id;
+ $('flow').hidden=section;$('division').hidden=!section;
+ $('chartTitle').hidden=!id;
+ $('hint').hidden=!!id||section;
+ $('bridge').hidden=!!id||section;
+ if(!section)return;
+ label('intro',m.plan);label('role',m.tech);
+ document.title=m.title+' · 代码分工';
+ const list=$('division');list.replaceChildren();
+ for(const [s,u] of Object.entries(m.units)){
+  const item=el('div','','unit'),a=el('a'),open=s===selected;
+  a.href=open?system:system+'/'+s;a.setAttribute('aria-expanded',String(open));
+  a.append(el('b',u.name),el('span',u.owner),el('span',u.file.split('/').pop()+' · '+u.key,'mono'),el('i',open?'−':'+'));
+  item.append(a);
+  if(open){
+   const panel=el('div','','purpose'),target=el('a','在图中看「'+m.nodes[u.focus].name+'」 →');
+   target.href=root+'/'+u.focus+'/via-'+s;
+   const copy=el('div');copy.append(el('p',u.why),target);
+   if(u.learn){const lesson=el('a','逐步精读 →');lesson.href='实现精读.html#'+u.learn;copy.append(lesson)}
+   const line=el('code',u.lines[0].trim());line.title=u.file;
+   panel.append(copy,line);item.append(panel);
+   a.setAttribute('aria-current','step')
+  }
+  list.append(item)
+ }
+ const caption=el('div','','unitnote');caption.append(el('span','点开一行，看这段代码把什么交给了下一步。'));
+ if(key==='orbit'){
+  const archive=el('a','下载星仪源码 ↓');archive.href='../Renderfolio/lab/OrbitBloom.zip';archive.download='OrbitBloom.zip';caption.append(archive)
+ }
+ list.append(caption)
+}
+function render(){
+ const [k,s,mode,origin]=location.hash.slice(1).split('/');
+ key=Object.hasOwn(maps,k)?k:'island';m=maps[key];
+ id=Object.hasOwn(m.nodes,s)?s:'';const n=m.nodes[id],all=m.cols.flat(),i=all.indexOf(id);
+ code=!!id&&mode==='code'; const home='#'+key,route=home+'/'+id;
+ const saved=mode?.startsWith('via-')?mode:origin,unit=saved?.slice(4);
+ const fromFiles=!!id&&Object.hasOwn(m.units,unit),suffix=fromFiles?'/'+saved:'';
+ document.title=(n?n.name+' · ':'')+m.title+' · 项目架构';
+ document.body.toggleAttribute('data-focus',!!id);
+ $('scenes').hidden=!['market','gate'].includes(key);
+ for(const a of document.querySelectorAll('#projects a,#scenes a')){
+  if(a.hash===(key==='gate'&&a.closest('#projects')?'#market':home))a.setAttribute('aria-current','page');
+  else a.removeAttribute('aria-current')
+ }
+ label('name',m.title);label('intro',m.intro);label('role',m.role);
+ $('photo').src='../'+m.img;$('photo').alt=m.title+'画面';label('videoName',m.title);
+ label('chartTitle',id?m.title+' · 一帧流程':'一帧怎么画出来');
+ $('overall').hidden=!n;$('hint').hidden=!!n;
+ link('overall',fromFiles?home+'/files/'+unit:home,fromFiles?'← 回到代码分工':'↑ 回到总览');
+ const stages=$('stages');stages.replaceChildren();stages.style.setProperty('--count',m.cols.length);
+ $('flow').dataset.id=key;
+ for(const col of m.cols){
+  const group=el('div','','col'+(col.length===1?' one':''));group.style.setProperty('--cols',col.length);
+  for(const name of col){
+   const v=m.nodes[name],a=el('a','','node');
+   a.href=home+'/'+name;a.dataset.node=name;
+   a.append(el('b',v.name),el('small',v.out));group.append(a);
+   if(name===id){a.classList.add('active');a.setAttribute('aria-current','step')}
+  }
+  stages.append(group)
+ }
+ $('module').hidden=!n;$('bridge').hidden=!!n;
+ const [chapter,file,row]=m.origin.split('/');
+ const ref='第 '+Number(chapter.slice(-2))+' 章 · '+file+' 第 '+row+' 行';
+ link('prereq','阅读器.html#'+m.origin,'回看原课　'+ref+' →');label('bridgeText',m.bridge);
+ link('start',home+'/'+all[0]);
+ if(n){
+  label('stageName',n.name);label('owned',n.owner);
+  label('why',n.why);$('micro').hidden=!code;
+  const move=(j)=>home+'/'+all[j]+(code?'/code':'');
+  $('stepBack').hidden=!i;link('stepBack',i?move(i-1):home,'← 上一个').title=i?m.nodes[all[i-1]].name:'';
+  $('stepNext').hidden=i===all.length-1;link('stepNext',i<all.length-1?move(i+1):home,'下一个 →').title=i<all.length-1?m.nodes[all[i+1]].name:'';
+  link('zoom',(code?route:route+'/code')+suffix,code?'收起代码 ↑':'看关键代码 ↓');
+  $('zoom').setAttribute('aria-expanded',String(code));
+  if(code)source(n);
+  link('trade','../notes/选型.html#'+n.board+'/choice','为什么这样选');
+  link('interview','项目面试.html#'+n.quiz,'面试追问');
+  link('example','阅读器.html#'+m.origin,'回看第 '+Number(chapter.slice(-2))+' 章 →')
+ }
+ responsibilities(s==='files',mode);
+ draw();
+ if($('film').open)$('film').close();
+ $('library').open=false;
+ if('scrollRestoration' in history)history.scrollRestoration='manual';
+ scrollTo(0,0);
+ if(n&&matchMedia('(max-width:760px)').matches&&code)$('module').scrollIntoView({block:'start'});
+ if(s==='files'&&mode&&matchMedia('(max-width:760px)').matches) $('division').querySelector('.purpose')?.scrollIntoView({block:'nearest'})
+}
+$('player').onclick=()=>{
+ $('film').showModal();$('video').src='../'+m.film;$('video').play().catch(()=>{})
+};
+$('film').onclose=()=>{$('video').pause();$('video').removeAttribute('src');$('video').load()};
+$('close').onclick=()=>$('film').close();
+$('film').onclick=e=>{if(e.target===$('film'))$('film').close()};
+new ResizeObserver(draw).observe($('flow'));
+addEventListener('resize',draw);addEventListener('hashchange',render);
+render()
+})();
+</script>
+<script>
+(()=>{
+const {page,files}={"page":"m","files":{"r":"阅读器.html","s":"实现精读.html","i":"项目面试.html","b":"../notes/选型.html","a":"进阶课.html","m":"项目架构.html"}}, $=id=>document.getElementById(id);
+const names={r:'原课',s:'精读',i:'面试题',m:'架构',b:'技术详解',a:'进阶课'};
+const urlOf=(k)=>new URL((page==='b'?'../1vscode-lite/':'')+files[k],location.href);
+const clean=s=>{try{return decodeURIComponent(s||'')}catch{return ''}};
+const hash=()=>clean(location.hash.slice(1))||{m:'island',b:'first',i:'lights-cost',s:'first/1',a:'lights',r:'Chapter02/main.cpp/6'}[page];
+const par=new URLSearchParams(location.search),path=/^[\w.-]+(?:\/[\w.-]+){0,3}$/,chapter=/^[\w.-]+\/[\w.-]+\/\d+$/;
+let orig=par.get('from')||clean(location.search.slice(1));
+if(!chapter.test(orig))orig='';
+const stack=(par.get('via')||'').slice(0,960).split('~').map(s=>s.split('!')).filter(([p,h])=>Object.hasOwn(names,p)&&path.test(h||'')).slice(-8);
+const prev=stack.at(-1);
+function route(k,h,trail){
+ const url=urlOf(k),from=page==='r'?hash():orig;
+ if(k!=='r'&&chapter.test(from))url.searchParams.set('from',from);
+ if(trail.length)url.searchParams.set('via',trail.slice(-8).map(t=>t.join('!')).join('~'));
+ url.hash=h;
+ return url.href
+}
+function forward(k,h){
+ const trail=stack.slice(),here=hash();
+ if(prev&&prev[0]===k&&prev[1]===h)return route(k,h,trail.slice(0,-1));
+ if(path.test(here))trail.push([page,here]);
+ return route(k,h,trail)
+}
+function topic(){
+ const [id,n]=hash().split('/');
+ if(page==='r'){
+  if(/^(Chapter04|Chapter25|reel)$/i.test(id))return ['orbit','orbit/1','orbit-march'];
+  if(id==='Chapter07')return ['gate','csm/1','csm-stability'];
+  if(id==='Chapter08')return ['market','lights/1','lights-cost'];
+  if(id==='Chapter17')return ['island','graph/7','graph-gpu'];
+  if(id==='Chapter18')return ['island','defer/8','first-deferred'];
+  if(id==='Chapter24')return ['island','base/1','first-graph'];
+  if(id==='Chapter03')return ['island','base/4','first-motion'];
+  return ['island','first/1','first-graph']
+ }
+ if(page==='m')return [id];
+ if(page==='a')return [{lights:'market',csm:'gate',ray:'orbit',ao:'island',ai:'island'}[id]||'island'];
+ const root=/^(lights|lights-)/.test(id)?'market':/^(csm|csm-)/.test(id)?'gate':/^(orbit|orbit-)/.test(id)?'orbit':'island';
+ let point='';
+ if(page==='i')point=({'lights-project':'list','lights-overflow':'list','lights-cost':'shade','csm-stability':'maps','csm-pcf':'pcf','first-graph':'frame','graph-gpu':'surface','first-deferred':'light','first-oct':'surface','first-motion':'output','first-mlp':'output','orbit-march':'trace','orbit-threshold':'surface','orbit-pyramid':'glow','orbit-bench':'merge'})[id];
+ if(page==='s'){
+  const paths={first:'frame frame frame frame surface bloom output',base:'frame output surface frame sun sun sun sun bloom',defer:'surface surface light light light light light light',graph:'frame frame frame frame surface surface surface surface surface',orbit:'trace glow glow merge',lights:'list street shade shade',csm:'maps pre blend pcf'};
+  point=paths[id]?.split(' ')[+n-1]||({ao:'light',tsr:'output'})[id]
+ }
+ return [root,point]
+}
+const back=$(({m:'backlink',i:'back',s:'return',a:'trailBack',b:'last',r:'trailBack'})[page]);
+function sync(){
+ const [root,point,q]=topic();
+ if(page==='r'){
+  $('deepOpen').href=forward('s',point);$('interviewLink').href=forward('i',q);
+  if($('contextJump')){
+   $('contextJump').hidden=!hash().startsWith('Chapter04/Sphere.cpp/');
+   $('contextJump').href=forward('m','orbit')
+  }
+ }
+ if($('mapLink')){
+  $('mapLink').href=forward('m',root);
+  if($('where')){
+   $('where').hidden=!point;
+   if(point){
+    $('where').textContent={"island/frame":"风车岛实时渲染器 · 安排一帧","island/sun":"风车岛实时渲染器 · 从太阳看","island/surface":"风车岛实时渲染器 · 从相机看","island/light":"风车岛实时渲染器 · 计算光照","island/bloom":"风车岛实时渲染器 · 处理亮部","island/output":"风车岛实时渲染器 · 重建与显示","market/scene":"灯市的千灯光照 · 准备场景","market/list":"灯市的千灯光照 · 给灯分块","market/street":"灯市的千灯光照 · 画街道表面","market/shade":"灯市的千灯光照 · 按块查灯","market/finish":"灯市的千灯光照 · 合成街景","gate/view":"山门的级联阴影 · 确定观察范围","gate/maps":"山门的级联阴影 · 从太阳画三层","gate/pre":"山门的级联阴影 · 从相机预绘","gate/pcf":"山门的级联阴影 · 选层与过滤","gate/blend":"山门的级联阴影 · 混合接缝","orbit/trace":"星仪光环与泛光 · 沿视线求交","orbit/surface":"星仪光环与泛光 · 计算表面颜色","orbit/glow":"星仪光环与泛光 · 扩散亮部","orbit/merge":"星仪光环与泛光 · 叠回原图"}[root+'/'+point]+' ↗';
+    $('where').href=forward('m',root+'/'+point)
+   }
+  }
+ }
+ if(prev){
+  back.hidden=false;back.textContent='← 回到'+(prev[0]==='m'&&prev[1].includes('/')?'刚才的模块':names[prev[0]]);
+  back.href=route(prev[0],prev[1],stack.slice(0,-1));
+  back.title='回到'+names[prev[0]]+' · '+prev[1];
+  document.body.classList.add('hasBack')
+ }else if(page==='m'&&orig){
+  back.href=route('r',orig,[]);back.textContent='← 回到原课'
+ }
+ if(page==='m'&&orig)$('logo').href=route('r',orig,[]);
+ if(page==='a'){
+  const id=hash().split('/')[0];
+  const target={lights:['lights/4','lights-cost'],csm:['csm/1','csm-stability'],ao:['ao/1','first-deferred'],ai:['tsr/6','first-mlp'],pixel:['base/1','first-graph'],ray:['orbit/1','orbit-march'],ink:['ink/1','first-deferred']}[id];
+  if(target){$('deepLink').href=forward('s',target[0]);$('interviewLink').href=forward('i',target[1]);$('interviewLink').textContent='面试练习'}
+ }
+}
+function update(e){
+ const a=e.target.closest('a[href]');
+ if(!a||a.hasAttribute('download')||a===back||a.target==='_blank')return;
+ const u=new URL(a.href),k=Object.keys(files).find(k=>urlOf(k).pathname===u.pathname);
+ if(!k||k===page||u.protocol!==location.protocol||u.host!==location.host)return;
+ const h=clean(u.hash.slice(1))||(k==='r'&&(orig||'Chapter02/main.cpp/6'));
+ if(!h||!path.test(h))return;
+ a.href=forward(k,h)
+}
+document.addEventListener('click',update,true);
+document.addEventListener('auxclick',update,true);
+document.addEventListener('contextmenu',update,true);
+addEventListener('hashchange',sync);
+addEventListener('pageshow',sync);
+if(page==='r')window.updateArchitecture=sync;
+sync()
+})();
+
+</script><a style="position:fixed;z-index:80;bottom:8px;right:9px;display:inline-flex;padding:5px 10px;border-radius:4px;background:#faf9f6f2;box-shadow:0 0 0 1px #0002;color:#643522;font:13px/1.5 system-ui;text-decoration:none" href="../index.html" title="回到学习首页">↖ 自习室</a></body></html>

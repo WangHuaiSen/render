@@ -1,0 +1,14 @@
+{
+  "baseline": {
+    "max_abs_diff": 0,
+    "different_channels": 0,
+    "total_channels": 11059200,
+    "gpu_psnr_db": 24.104169
+  },
+  "model": {
+    "max_abs_diff": 1,
+    "different_channels": 91,
+    "total_channels": 11059200,
+    "gpu_psnr_db": 29.382338
+  }
+}

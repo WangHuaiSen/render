@@ -1,0 +1,37 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>一条路径里的噪点</title><style>body{background:#0b1419;color:#d9e2e1;font:16px/1.95 "Microsoft YaHei",sans-serif;margin:auto;padding:40px 6vw;max-width:960px;overflow-wrap:anywhere}h1,h2,h3{color:#f2efe4;font-weight:500;line-height:1.5;margin:1.5em 0 .5em}h1{font:38px/1.5 SimSun,serif}h2{font-size:23px}a{color:#ffd699;text-underline-offset:5px;text-decoration-color:#987849}nav{border-bottom:1px solid #284047;padding-bottom:14px}div{overflow:auto}table{border-collapse:collapse;font-size:14px;min-width:690px;width:100%;background:#142229}td,th{padding:10px 14px;border-bottom:1px solid #30444b;text-align:left;vertical-align:top}th{color:#f6d49c}code{font:14px Consolas;background:#222f34;padding:2px 5px;color:#e6d4ae}li{padding:6px}p{margin:.8em 0} @media(max-width:650px){body{font-size:15px;padding:20px 5vw} h1{font-size:28px}}</style>
+<nav><a href="../放映厅.html">← 四景</a>　　 <a href="降噪实验.html">降噪实验</a></nav>
+<h1>一条路径里的噪点</h1>
+<p>先看左下角的黑色镜球。高斯滤波能把墙面颗粒抹开，也把镜面里的矩形灯揉成了软边。这个实验让小网络判断在什么地方该把颜色补回来。镜球边缘和中央金环更清楚了，雕像的脸和远处的细金线依然有损失。</p>
+<p><a href="降噪实验.html">打开实验</a>　·　<a href="../../../../videos/ai.mp4">看 18 秒短片</a>　·　<a href="input.png">单样本原图</a>　·　<a href="baseline.png">高斯</a>　·　<a href="model.png">降噪结果</a>　·　<a href="target.png">64 SPP 对照</a></p>
+<h2>从渲染器到模型</h2>
+<li>用同一座雕塑、同一套材质和灯光渲染三台相机。每台相机输出 1 SPP 和 64 SPP 两张图。SPP 表示每个像素的路径样本数。</li>
+<li>训练只用 trainA 和 trainB 两个机位，各 512 × 288。总共 294,912 个像素，邻域彼此有重叠。第三个机位 valid 为 2560 × 1440，训练不读取该机位的输入或目标。</li>
+<li>每次渲染使用不同的随机种子。路径追踪器会把种子和像素线性索引做异或。六个种子的高位互不相同，图像索引只改变低位，避免低采样图直接复用高采样图中的第一条路径。</li>
+<li>网络输入仅包含低采样图的 RGB 信息。在原图、三个尺度的高斯平滑、局部标准差、四方向加权均值上各取 RGB，得到 18 个数。沿线条方向颜色更稳定时，该方向权重更大。</li>
+<li>隐藏层有 24 个 ReLU 神经元，输出 3 个 RGB 修正量，连同偏置共有 531 个参数。训练用 Adam，批量 1,024，固定随机种子 74891，共 22 轮。损失函数是相对 64 SPP 目标的均方误差。推理时把修正量加回 5 × 5 高斯底图。</li>
+<li>本实验在渲染器完成色调映射、显示编码和 8 位量化后运行。游戏里如果要把模型接到 HDR 渲染阶段，需要重新准备对应的线性图像数据，再训练和验证。</li>
+<h2>2560 × 1440 出图时间</h2>
+<p>每像素追踪一条路径时，CPU 需要 4.43 秒。加入模型加载、建树和保存 BMP 的时间，整次命令耗时 5.36 秒。使用 64 条路径时，追踪耗时 356.79 秒，整次命令耗时 5 分 57.68 秒。两档各跑一次，12 线程，分块边长 16。两次使用不同的种子。计时不含后续 PNG 转换及降噪。原始记录见 <a href="render-log.json">render-log.json</a>。</p>
+<p>验证机位直接按 2560 × 1440 生成光线。模型权重保持不变，能单独检验原有的局部滤波器在高分辨率新机位上的表现。镜头、采样数和滤波器都影响画质，本次没有测量连续运动时的闪烁。</p>
+<h2>降噪成本</h2>
+<div><table>
+<tr><th>方法</th><th>RGB PSNR</th><th>GPU 中位数</th><th>GPU P95</th></tr>
+<tr><td>1 SPP 输入</td><td>17.71 dB</td><td>—</td><td>—</td></tr>
+<tr><td>5 × 5 高斯</td><td>24.10 dB</td><td>0.486 ms</td><td>0.514 ms</td></tr>
+<tr><td>残差网络</td><td>29.38 dB</td><td>2.128 ms</td><td>2.187 ms</td></tr>
+</table></div>
+<p>PSNR 按全图 8 位 RGB 计算，峰值为 255。对照图使用同一机位的 64 SPP 结果，仍有噪声。网络比高斯多用 1.64 毫秒，PSNR 提高 5.28 dB。数据只覆盖一个新机位。GPU 计时范围和逐像素检查见 <a href="notes.html">GPU 实现</a>。</p>
+<h2>大图的内存开销</h2>
+<p>同时展开整幅图的 24 个浮点隐藏通道，仅这一步就要约 338 MiB。Python 和浏览器的 CPU 版本每次处理 128 行。三轮滤波最远要读取上下 1 + 1 + 2 行，块与块之间各多读 4 行，只写回中间部分。这样中间结果可以复用内存，块边界也能看到完整邻域。测试中，JS 对一张 137 × 395 图分块与整图计算的输出完全一致。</p>
+<p>CPU 回退也做了计时。JavaScript 在 Chrome 上测得高斯 335.8 ms，网络 3072.5 ms，测试时另有 12 线程渲染任务。该任务结束后，单线程 NumPy 高斯耗时 261.37 ms，网络耗时 2690.42 ms。两组各预热一次，再取 7 次中位数。JS 从 ImageData 开始，NumPy 从归一化 RGB 数组开始，都包含输出量化。运行负载和输入格式有区别，不能直接用这两项数据计算加速比。</p>
+<h2>复现</h2>
+<p>用 Python 3、NumPy 和 Pillow。进入本目录。若已有六张训练和验证用 PNG，可从第二步开始。</p>
+<p>1. 运行 <code>python render.py &quot;../..&quot;</code>。这里的 ../.. 指向本工作区根目录。脚本读取 Gallery.xml 和工程自带的 lucy.obj，调用工程 bin 目录里的 Windows x64 渲染程序。三台相机和全部种子都写在 render.py。</p>
+<p>2. 运行 <code>python train.py</code>。训练脚本读取 trainA1.png、trainA64.png、trainB1.png、trainB64.png，只在拟合完成后读取 valid1.png 和 valid64.png。输出模型参数、训练曲线、四张对照图和 metrics.json。infer.template.js 在同目录时会把新参数嵌入 infer.js。</p>
+<p>3. 页面加载 infer.js 后，调用 <code>window.infer(imageData, 1)</code> 完成一次推理。传入 0 返回输入的副本。调用 <code>window.gaussian5(imageData)</code> 可单独计算高斯基线。两者均返回新的 ImageData，源数据保持不变。</p>
+<p>4. 如需更新离线页面，回到上级目录运行 <code>python 同步页面.py</code>。打开生成的“我的降噪实验.html”。成本表保留原始结果，可点“重测 GPU”检查修改后的开销。</p>
+<h2>文件</h2>
+<li>input.png、baseline.png、model.png、target.png 为低采样图、固定高斯结果、模型结果和高采样目标。</li>
+<li>weights.json 保存已折叠输入标准化的参数，按行存放 A、b、B、c。infer.js 内嵌同一份数据，可以离线加载。</li>
+<li>render-log.json 记录采样与渲染计时，train-log.json 保存逐轮训练损失。metrics.json 和 js-metrics.json 分别记录 NumPy 与浏览器的计时和误差。不同机器重跑时结果可能略有差异。</li>
+</html>
