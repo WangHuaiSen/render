@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>知识地图 · 渲染自习室</title>
+<link rel="icon" href="../../orbit.svg">
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="atlas.css">
+<script defer src="reading.js"></script>
+<script defer src="records.js"></script>
+<script defer src="work-index.js"></script>
+<script defer src="learning.js"></script>
+<script defer src="search.js"></script>
+<script defer src="source-index.js"></script>
+<script defer src="course.js"></script>
+<script defer src="syllabus.js"></script><script defer src="references.js"></script><script defer src="models.js"></script><script defer src="paths.js"></script><script defer src="tutorials.js"></script><script defer src="walkthrough.js"></script><script defer src="pipeline.js"></script><script defer src="atlas.js"></script>
+<link rel="stylesheet" href="reading.css">
+</head>
+<body class="atlasPage">
+<header><div class="wrap top">
+  <a class="brand" href="../index.html"><img src="../../orbit.svg" alt="" width="33" height="33">渲染自习室</a>
+  <nav aria-label="学习工作站"><a href="#map" id="home" aria-label="知识地图"><span class="wideName">知识</span>地图</a><a href="#routes" id="routes" aria-label="学习路线"><span class="wideName">学习</span>路线</a><a href="index.html" id="labNav" aria-label="互动实验"><span class="wideName">互动</span>实验</a><a href="practicum.html" id="practiceNav" aria-label="像素实战"><span class="wideName">像素</span>实战</a><a href="workshop.html" id="workNav" aria-label="进阶工坊"><span class="wideName">进阶</span>工坊</a><a href="#library" id="lib">资料库</a><a href="#review" id="review">复习本</a><a href="center.html" aria-label="学习中心" class="centerLink"><span class="wideName">学习</span>中心</a></nav>
+  <div id="density" role="group" aria-label="阅读模式">
+   <button type="button" data-view="quick" title="先看要点，按需展开">速读</button>
+   <button type="button" data-view="full" title="展开讲解和示例">详读</button>
+  </div>
+</div></header>
+<div class="wrap layout">
+ <aside id="outline">
+  <div class="sideTop">
+  <div class="row"><h2>知识目录</h2><span id="tally"></span><button id="hide" class="mobile">关闭</button></div>
+  <progress max="208" value="0" aria-label="知识点进度"></progress>
+  <a href="#find" id="findLink"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>搜索知识点与源码</a>
+  </div>
+  <div id="modules"></div>
+  <button id="backupOpen">备份与恢复</button>
+ </aside>
+ <button id="veil" aria-label="关闭目录" hidden></button>
+ <main>
+  <div class="mobile mobileTools"><button id="browse">☰　目录</button><a href="#find">搜索</a><span id="mTally"></span></div>
+  <div id="body"></div>
+  <div class="bottom"><small id="storageHint"></small> <button id="backupBottom">管理备份</button></div>
+ </main>
+</div>
+<dialog id="transfer">
+ <div class="row"><h2>知识地图备份</h2><button id="dismiss">关闭</button></div>
+ <p>包含知识点完成记录、练习结果、复习标记和笔记。互动实验的进度在实验页单独管理。</p>
+ <p>导入会合并记录，已有的笔记会保留。换设备或移动文件夹前建议先导出。</p>
+ <div class="row backups"><button id="export">导出 JSON</button><button id="import">导入 JSON</button><input type="file" id="upload" hidden accept=".json"></div>
+ <a class="allBackup" href="center.html#backup">备份整个工作站（含代码与作品） →</a><div role="status" id="msg"></div>
+</dialog>
+<button id="focusMode" title="切换专注模式" aria-pressed="false">专注</button></body></html>

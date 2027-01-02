@@ -7,7 +7,7 @@
 <script defer src="../films.js?v=4"></script><script defer src="chapters.js"></script><script defer src="desk.js?v=5"></script></head>
 <body>
 <header><div class="wrap bar"><a class="brand" href="#home"><img width="36" height="36" src="../orbit.svg" alt="">渲染自习室</a>
-<nav aria-label="学习导航"><a href="#course">原课程</a><a href="#works">作品与代码</a><a href="training/">AI 训练</a><a href="interview/index.html">面试追问</a><a href="../">作品集 ↗</a></nav></div></header>
+<nav aria-label="学习导航"><a href="station/index.html" style="color:var(--red);font-weight:600">学习工作站</a><a href="#course">原课程</a><a href="#works">作品与代码</a><a href="training/">AI 训练</a><a href="interview/index.html">面试追问</a><a href="../">作品集 ↗</a></nav></div></header>
 <main class="wrap">
 <section id="home">
  <div class="hero">
@@ -35,6 +35,12 @@
   </div>
  </div>
  <p id="lastRead" hidden><a id="last"></a></p>
+ <section class="block"><div class="head"><h2>学习工作站</h2><a href="station/index.html">进入工作站 →</a></div>
+  <p>208 个知识点 · 20 个实验 · 3 个像素项目 · 26 项工坊练习</p>
+  <div class="links"><a href="station/atlas.html">知识地图</a><a href="station/atlas.html#routes">学习路线</a><a href="station/index.html">互动实验</a><a href="station/practicum.html">像素实战</a><a href="station/atlas.html#library">资料库</a><a href="station/atlas.html#review">复习本</a></div>
+  <div class="links"><a href="station/center.html">学习中心 · 进度与作品</a><a href="station/workshop.html#shader/orbit">Shader 编程</a><a href="station/workshop.html#math/dot">数学可视化</a><a href="station/workshop.html#build/buffer">从零写渲染器</a><a href="station/workshop.html#debug/groove">故障诊断</a><a href="station/workshop.html#ta/toon">TA 项目库</a></div>
+  <details><summary>从一节课开始</summary><div class="links"><a href="station/index.html#dot">向量点乘</a><a href="station/index.html#rough">粗糙度与高光</a><a href="station/index.html#dissolve">溶解材质</a><a href="station/index.html#lights">分块光照</a></div></details>
+ </section>
  <section class="block"><div class="head"><h2>作品拆解</h2><a href="#works">全部 21 段 →</a></div>
   <div class="cards" id="features"></div>
  </section>
@@ -58,6 +64,7 @@
 <section id="course" hidden>
  <div class="head"><h1>从零打造渲染器</h1><a href="https://github.com/woyaofacai/FortuneRenderer/tree/b868def830aa166960a88d75d3ca69e0df15cfdf" rel="noopener">发财学长的原课 ↗</a></div>
  <p>章节编号沿用原仓库。进入章节后，点代码行就能看到这一步的计算过程。</p>
+ <div class="links" style="margin-top:8px"><a href="station/center.html">学习中心 · 接着学</a><a href="station/center.html#works">我的作品集</a><a href="station/workshop.html#build/buffer">动手搭建软渲染器 · 七步课</a><a href="station/workshop.html#shader/orbit">进阶工坊 · 实时编写 Shader</a></div>
  <div class="links" id="chapters"></div>
  <section class="block"><h2>课程扩展</h2><div class="links" id="extensions"></div>
  <div class="links"><a href="1vscode-lite/一帧入门/跟着算.html">跟着算一个像素</a><a href="1vscode-lite/基础着色器.html">材质与投影</a><a href="1vscode-lite/进阶课.html#lights">千灯实验</a><a href="1vscode-lite/优化实验.html">BVH 缓存</a></div></section>

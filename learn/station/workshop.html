@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>进阶工坊 · 渲染自习室</title>
+<link rel="icon" href="../../orbit.svg">
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="reading.css">
+<link rel="stylesheet" href="workshop.css">
+<script defer src="reading.js"></script>
+<script defer src="records.js"></script>
+<script defer src="work-index.js"></script>
+<script defer src="learning.js"></script>
+<script defer src="renderers.js"></script>
+<script defer src="materials.js"></script>
+<script defer src="versions.js"></script>
+<script defer src="shader.js"></script>
+<script defer src="geometry.js"></script>
+<script defer src="pipeline.js"></script>
+<script defer src="diagnosis.js"></script>
+<script defer src="workshop.js"></script>
+</head>
+<body class="workPage">
+<header><div class="wrap top">
+<a class="brand" href="../index.html"><img src="../../orbit.svg" alt="" width="33" height="33">渲染自习室</a>
+<nav aria-label="学习工作站"><a href="atlas.html" aria-label="知识地图"><span class="wideName">知识</span>地图</a><a href="atlas.html#routes" aria-label="学习路线"><span class="wideName">学习</span>路线</a><a href="index.html" aria-label="互动实验"><span class="wideName">互动</span>实验</a><a href="practicum.html" aria-label="像素实战"><span class="wideName">像素</span>实战</a><a href="workshop.html" aria-current="page" aria-label="进阶工坊"><span class="wideName">进阶</span>工坊</a><a href="atlas.html#library">资料库</a><a href="atlas.html#review">复习本</a><a href="center.html" aria-label="学习中心" class="centerLink"><span class="wideName">学习</span>中心</a></nav>
+<div id="density" role="group" aria-label="阅读模式"><button type="button" data-view="quick">速读</button><button type="button" data-view="full">详读</button></div>
+</div></header>
+<main class="wrap">
+<div class="workModes" aria-label="工坊板块" id="modes"></div>
+<div class="workHead">
+ <h1 id="heading"></h1>
+ <div class="selectGroup"><select aria-label="切换练习" id="choose"></select><button id="finish" aria-pressed="false">标记完成</button></div>
+</div>
+<p id="aim"></p>
+<div id="desk"></div>
+<div id="guide"></div>
+<div class="workFoot">
+ <a id="back"></a><span id="count"></span><a id="forward"></a>
+</div>
+<div class="workRecords"><a href="center.html#works">我的作品集 →</a><a href="center.html#backup">整站备份与恢复 →</a></div><small id="keep" role="status"></small>
+</main>
+<noscript>请启用 JavaScript 运行进阶工坊。</noscript>
+<button id="focusMode" title="切换专注模式" aria-pressed="false">专注</button></body></html>

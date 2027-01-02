@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>像素实战 · 渲染自习室</title>
+<link rel="icon" href="../../orbit.svg">
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="practicum.css">
+<script defer src="reading.js"></script>
+<script defer src="records.js"></script>
+<script defer src="work-index.js"></script>
+<script defer src="learning.js"></script>
+<script defer src="renderers.js"></script>
+<script defer src="projects.js"></script>
+<script defer src="practicum.js"></script>
+<link rel="stylesheet" href="reading.css">
+</head>
+<body class="practicumPage">
+<header><div class="wrap top">
+  <a class="brand" href="../index.html"><img src="../../orbit.svg" alt="" width="33" height="33">渲染自习室</a>
+  <nav aria-label="学习工作站"><a href="atlas.html" id="home" class="mapLink" aria-label="知识地图"><span class="wideName">知识</span>地图</a><a href="atlas.html#routes" id="routes" aria-label="学习路线"><span class="wideName">学习</span>路线</a><a href="index.html" id="labNav" aria-label="互动实验"><span class="wideName">互动</span>实验</a><a href="practicum.html" id="practiceNav" aria-current="page" aria-label="像素实战"><span class="wideName">像素</span>实战</a><a href="workshop.html" id="workNav" aria-label="进阶工坊"><span class="wideName">进阶</span>工坊</a><a href="atlas.html#library" id="lib">资料库</a><a href="atlas.html#review" id="review">复习本</a><a href="center.html" aria-label="学习中心" class="centerLink"><span class="wideName">学习</span>中心</a></nav>
+  <div id="density" role="group" aria-label="阅读模式">
+   <button type="button" data-view="quick" title="先看要点，按需展开">速读</button>
+   <button type="button" data-view="full" title="展开讲解和示例">详读</button>
+  </div>
+</div></header>
+<main class="wrap">
+ <div class="projectHead"><div class="switch" aria-label="选择实战项目"><a href="#raster">光栅化</a><a href="#light">光线追踪</a><a href="#burn">TA 溶解</a></div>
+ <h1 id="projectTitle"></h1></div><p id="brief"></p>
+ <section class="play">
+  <div class="screen">
+   <div id="picture"><canvas width="500" height="300" id="preview" tabindex="0" aria-label="渲染结果，单击取样或使用方向键移动选点"></canvas><i id="target"></i></div>
+   <div class="row caption"><span>点击取色 · 方向键微调</span><button id="recenter">示例点</button></div>
+  </div>
+  <div class="tuning">
+   <div class="row"><h2>调节参数</h2><button id="default">重置</button></div>
+   <div id="controls"></div>
+   <label id="bug"><input type="checkbox" id="fault"><span></span></label>
+   <div class="inspector"><div class="row pixel"><b id="coords"></b><span><i id="sample"></i><output id="pixel"></output></span></div>
+   <dl id="probe" aria-live="polite"></dl></div>
+  </div>
+ </section>
+ <div class="stageBar row"><div id="stages" role="group" aria-label="绘制步骤"></div><button id="download" title="保留当前参数，下载离线 HTML">下载源码 ↓</button></div>
+ <section class="lesson">
+  <div class="digest"><div><h2 id="question"></h2><p id="takeaway"></p></div><div id="math"></div></div>
+  <details class="disclose" data-expand><summary>推导与验证</summary><div class="prose"><p id="reason"></p><p id="verify"></p></div></details>
+  <details class="disclose" id="debugInfo" data-expand><summary>故障对照</summary><div class="prose"><p id="why"></p></div></details>
+  <details class="disclose" data-expand><summary>动手练习 · 2 题</summary><div id="tasks"></div></details>
+  <details id="source"><summary>完整源码</summary><p>下载的 HTML 会保留当前参数和故障开关，可离线运行。</p><pre tabindex="0"><code id="sourceText"></code></pre></details>
+  <details class="disclose" data-expand><summary>移植到项目</summary><div class="prose"><p id="transfer"></p></div></details>
+  <div class="related" id="links"></div><div class="related" id="workLinks"></div>
+ </section>
+ <div class="row footer"><a href="atlas.html#routes">← 返回学习路线</a><a id="nextProject"></a></div>
+</main>
+<noscript>请启用 JavaScript 运行像素实战。</noscript>
+<button id="focusMode" title="切换专注模式" aria-pressed="false">专注</button></body></html>

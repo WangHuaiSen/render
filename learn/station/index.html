@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学习工作站 · 渲染自习室</title>
+<link rel="icon" href="../../orbit.svg">
+<link rel="stylesheet" href="studio.css">
+<script defer src="reading.js"></script>
+<script defer src="records.js"></script>
+<script defer src="work-index.js"></script>
+<script defer src="learning.js"></script>
+<script defer src="search.js"></script>
+<script defer src="course.js"></script>
+<script defer src="lab.js"></script>
+<script defer src="studio.js"></script>
+<link rel="stylesheet" href="reading.css">
+</head>
+<body class="indexPage">
+<header><div class="wrap top">
+  <a class="brand" href="../index.html"><img src="../../orbit.svg" alt="" width="33" height="33">渲染自习室</a>
+  <nav aria-label="学习工作站"><a href="atlas.html" id="home" class="mapLink" aria-label="知识地图"><span class="wideName">知识</span>地图</a><a href="atlas.html#routes" id="routes" aria-label="学习路线"><span class="wideName">学习</span>路线</a><a href="index.html" id="labNav" aria-current="page" aria-label="互动实验"><span class="wideName">互动</span>实验</a><a href="practicum.html" id="practiceNav" aria-label="像素实战"><span class="wideName">像素</span>实战</a><a href="workshop.html" id="workNav" aria-label="进阶工坊"><span class="wideName">进阶</span>工坊</a><a href="atlas.html#library" id="lib">资料库</a><a href="atlas.html#review" id="review">复习本</a><a href="center.html" aria-label="学习中心" class="centerLink"><span class="wideName">学习</span>中心</a></nav>
+  <div id="density" role="group" aria-label="阅读模式">
+   <button type="button" data-view="quick" title="先看要点，按需展开">速读</button>
+   <button type="button" data-view="full" title="展开讲解和示例">详读</button>
+  </div>
+</div></header>
+<div class="wrap layout">
+ <aside id="side">
+  <div class="sideTop">
+  <div class="row"><h2>课程目录</h2><span id="progress"></span><button class="mobile" id="closeSide" aria-label="关闭目录"><i data-icon="x"></i></button></div>
+  <progress max="20" value="0" aria-label="学习进度"></progress>
+  <label class="search"><i data-icon="search"></i><input type="search" id="search" placeholder="搜索课程" aria-label="搜索课程"></label>
+  <div id="tracks" class="row"></div>
+  </div>
+  <div id="catalog"></div>
+ </aside>
+ <button id="veil" hidden aria-label="关闭目录"></button>
+ <main>
+  <div class="row crumb"><button id="menu" class="mobile"><i data-icon="list"></i>目录</button><span id="category"></span><span id="duration"></span></div>
+  <div class="row heading"><h1 id="title"></h1><button id="write" title="记笔记" aria-label="记笔记"><i data-icon="write"></i>笔记</button><button id="done"></button></div>
+  <p id="goal"></p>
+  <section id="lab" aria-label="交互实验">
+   <div id="viewport">
+    <canvas id="scene" role="img"></canvas>
+    <div id="live"><b></b>实时</div>
+    <button id="expand" aria-label="放大实验" title="放大实验"><i data-icon="expand"></i></button>
+    <div id="legend"></div>
+   </div>
+   <div class="panel">
+    <div class="row"><h2>调节参数</h2><button id="reset"><i data-icon="reset"></i>重置</button></div>
+    <div id="sliders"></div>
+    <div id="readout"></div>
+   </div>
+  </section>
+  <div id="tabs"></div>
+  <article id="lesson"></article>
+  <section id="goDeeper" aria-label="配套知识点练习"></section>
+  <div class="row footer"><button id="prev"><i data-icon="left"></i>上一课</button><button id="next"></button></div>
+  <div class="shelf"><small id="status"></small><button id="book"><i data-icon="note"></i>我的笔记</button><a href="../index.html#course">原课程 ↗</a></div>
+ </main>
+</div>
+<dialog id="notes">
+ <div class="row"><h2>我的笔记</h2><button id="close" aria-label="关闭笔记"><i data-icon="x"></i></button></div>
+ <label for="memo" id="noteTitle"></label>
+ <textarea id="memo" placeholder="记下刚才的参数、观察到的变化，或还没弄懂的问题…"></textarea>
+ <div class="row noteActions"><small id="saved"></small><button id="capture">插入当前参数</button></div>
+ <div id="records"></div>
+ <div class="row backups"><button id="backup">导出笔记与进度</button><button id="restore">导入备份</button><input type="file" accept=".json" hidden id="file"></div>
+ <a class="allBackup" href="center.html#backup">备份整个工作站（含代码与作品） →</a><small id="fileStatus" role="status"></small>
+</dialog>
+<noscript>请启用 JavaScript 运行课程实验。</noscript>
+<button id="focusMode" title="切换专注模式" aria-pressed="false">专注</button></body></html>
