@@ -1,0 +1,108 @@
+/* Algorithm notebook — use the station's reading palette and type. */
+.hotPage .problemLayout{width:min(93%,1280px);display:grid;grid-template-columns:clamp(264px,24vw,315px) minmax(0,1fr);gap:clamp(28px,4vw,64px)}
+#browseHot{display:none}
+#questionBank{position:sticky;top:0;display:flex;flex-direction:column;height:calc(100dvh - 1px);padding:29px 24px 20px 0;border-right:1px solid var(--line);min-width:0}
+#questionBank h2{font-size:19px}
+#solvedCount,#frame,#numHot{font:13px var(--mono)}
+#solvedCount,.original,#clearHot,.noteFoot a,#copyHot{color:var(--green);font-weight:600}
+#hotProgress{margin:11px 0 19px;height:5px}
+#hotProgress::-webkit-progress-value{background:var(--green)}
+#hotProgress::-moz-progress-bar{background:var(--green)}
+.selects{display:grid;grid-template-columns:1.28fr 1fr;gap:9px;margin:10px 0}
+.selects select{color:var(--ink);font:14px var(--head);background:#fff;border:1px solid var(--line);border-radius:7px;min-width:0;width:100%;height:36px;padding:0 6px}
+#filterHot{display:flex;justify-content:space-between;background:#e8ede9;border-radius:8px;padding:3px}
+#filterHot button{flex:auto;color:var(--sub);font-size:13px;padding:4px 1px;border-radius:6px}
+#filterHot [aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #19342b11;color:var(--green);font-weight:650}
+.filterInfo,#questionBank>.original,.noteFoot,.noticeHot,#previousHot,#savedHot,#termsHot{font-size:13px;color:var(--sub)}
+.filterInfo{margin:12px 0;padding-bottom:10px;border-bottom:1px solid var(--line)}
+#hotList{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c6d3cc transparent;margin-inline:-6px;padding-right:4px;flex:1}
+#hotList h3{font-size:13px;color:var(--sub);margin:18px 0 5px 9px;font-weight:530}
+#hotList h3:first-child{margin-top:0}
+#hotList a{display:grid;grid-template-columns:32px 1fr auto;align-items:center;font-size:14px;padding:9px 8px;gap:5px;border-radius:7px;line-height:1.5}
+#hotList a:hover{background:#e9f0eb}
+#hotList a[aria-current]{background:var(--blush);color:var(--hot);font-weight:650}
+#hotList a span:first-child{font:12px var(--mono);color:var(--sub)}
+#hotList a span:last-child{font-size:12px;color:var(--level);font-weight:500}
+#hotList p{padding:10px;font-size:14px;color:var(--sub)}
+#questionBank>.original{margin-top:10px;padding-top:12px;border-top:1px solid var(--line);color:var(--green)}
+#studyHot{min-width:0;padding:32px 0 60px}
+.hotMeta{font-size:14px;color:var(--sub)}
+#groupHot{color:var(--green);font-weight:650}
+.easy,.solved{--level:#14745c;--tint:#e0f0e7}
+.medium{--level:#92600d;--tint:#fcf0d5}
+.hard,.retry{--level:#b1472b;--tint:#fae6dc}
+#badgeHot{color:var(--level);background:var(--tint);font-size:13px;padding:3px 9px;white-space:nowrap;border-radius:5px}
+#titleHot{margin:12px 0 5px;font-size:clamp(26px,2.5vw,36px);font-weight:680;line-height:1.35;text-wrap:balance}
+#taskHot{font-size:16px;color:var(--sub);margin-bottom:22px}
+#walk{border-radius:15px;background-color:#0f3031;background-image:radial-gradient(#8ed9bc22 .8px,transparent .8px);background-size:18px 18px;color:#f3fffa;padding:21px 26px}
+#walk h2{font-size:15px;font-weight:550;color:#a8e6d1}
+#frame{color:#b8dbd1}
+#tape{display:flex;align-items:center;justify-content:center;gap:clamp(6px,1vw,14px);margin:20px 0 24px}
+#tape span{width:clamp(40px,5vw,62px);aspect-ratio:1;display:grid;place-items:center;background:#284b4b;border:1px solid #53716f;border-radius:10px;color:#f2f9f6;font:500 clamp(18px,2vw,25px) var(--mono)}
+#tape .active{background:#ffb47f;color:#472412;border-color:#ffbd8d;box-shadow:0 4px 24px #e984432c}
+#tape .seen{background:#99e1c9;border-color:#99e1c9;color:#143d34}
+#whyStep{font-size:15px;line-height:1.65}
+.stepButtons,.footHot div{display:flex;gap:8px;flex:none}
+.stepButtons button{border:1px solid #ffffff55;background:#14393a;border-radius:7px;color:#e3fff8;min-width:38px;padding:6px 10px;font-size:14px}
+.stepButtons button:not(:disabled):hover{background:#295857}
+.studyGrid{display:grid;grid-template-columns:1fr 1.12fr;gap:16px;margin:18px 0}
+.studyGrid section,.extra{border:1px solid var(--line);border-radius:13px;padding:21px 23px;background:#fff;box-shadow:var(--shadow);min-width:0}
+.studyGrid p,#askHot{display:block;margin:10px 0 14px;line-height:1.8;color:#30463f}
+.bounds{display:flex;flex-wrap:wrap;gap:5px 17px;font-size:13px;color:var(--sub);padding-top:11px;border-top:1px solid var(--line)}
+.bounds b{color:var(--green);font:550 13px/1.55 var(--mono);overflow-wrap:anywhere}
+#termsHot:not(:empty){display:block;margin-top:7px}
+#tryHot{display:flex;gap:8px;flex-wrap:wrap}
+#tryHot input{padding:6px 12px;border:1px solid #c8d5ce;border-radius:7px;font-size:15px;min-width:0;flex:1 1 102px}
+#tryHot button,#markHot,.footHot div button{background:var(--green);color:#fff;font-size:14px;font-weight:570;border-radius:7px;padding:8px 16px}
+#tryHot button:hover,#markHot:hover{background:#114d44}
+#feedbackHot:not(:empty){font-size:14px;margin-top:15px;padding:10px 12px;border-radius:7px}
+#feedbackHot.miss{background:var(--blush);color:#933c22}
+#feedbackHot.hit,#markHot[aria-pressed=true]{background:var(--pale);color:var(--green)}
+.extra{padding:0 22px;margin:12px 0}
+.extra summary{cursor:pointer;list-style:none;font-size:15px;display:flex;gap:12px;align-items:center;font-weight:600;padding:14px 0}
+.extra summary::-webkit-details-marker{display:none}
+.extra summary::after{content:'+';margin-left:auto;font:20px var(--mono);color:var(--green)}
+.extra[open] summary::after{content:'−'}
+.extra[open]{padding-bottom:18px}
+.extra summary:hover,.original:hover,#clearHot:hover,#copyHot:hover,.noteFoot a:hover{color:var(--hot)}
+.codeTools{font-size:13px;color:var(--sub)}
+#copyHot{flex:none;font-size:14px}
+.extra pre{overflow:auto;tab-size:2;border-radius:9px;padding:18px;background:#122c2e;color:#eefff7;margin-bottom:0}
+#cppHot,#noteHot{font:14px/1.7 var(--mono)}
+#cppHot span{color:#ffbb8f}
+#noteHot{display:block;width:100%;padding:13px 15px;border:1px solid #cbdad2;background:#fbfcfa;resize:vertical;border-radius:8px;margin:0 0 10px}
+.footHot{padding:12px 0}
+.footHot div button{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.footHot div button:not(:disabled):hover{background:var(--pale);color:var(--green)}
+@media(max-width:1120px){#filterHot button{font-size:12px}}
+@media(max-width:1040px){
+ .studyGrid{grid-template-columns:1fr}
+ .studyGrid section{padding:18px 20px}
+}
+@media(max-width:850px){
+ .hotPage .problemLayout{width:91%;display:block}
+ #browseHot{display:flex;justify-content:space-between;font-weight:600;font-size:14px;margin-top:15px;border-radius:8px;color:var(--green);background:#e0eee7;width:100%;padding:10px 14px}
+ #browseHot[aria-expanded=false]+#questionBank{display:none}
+ #questionBank{position:static;padding:16px 0;height:auto;border:0;border-bottom:1px solid var(--line)}
+ #hotList{flex:none;max-height:42dvh}
+ #studyHot{padding-top:20px}
+ .filters progress{margin-bottom:12px}
+ .hotMeta{flex-wrap:wrap;gap:6px 12px;font-size:13px}
+ #walk{padding:17px}
+ .walkBottom{flex-wrap:wrap}
+ .stepButtons{margin-left:auto}
+ #tape{margin:16px 0}
+ #whyStep,.studyGrid p,#askHot{text-wrap:pretty}
+ #tape span{max-width:14%;border-radius:7px}
+ .studyGrid{gap:12px;margin:12px 0}
+ .extra{padding-inline:16px}
+ .footHot{gap:7px;flex-wrap:wrap}
+ .footHot div button,#markHot{font-size:13px;padding:8px 10px}
+ .footHot div{margin-left:auto;gap:5px}
+ #tryHot input,#noteHot{font-size:16px}
+}
+@media(max-width:380px){
+ .hotMeta>div{letter-spacing:-.025em}
+ .studyGrid section{padding:15px}
+ .footHot div button,#markHot{font-size:12px;padding:8px}
+}

@@ -10,7 +10,7 @@ const archive=(()=>{
  const topics=k=>catalogue.has(k),labs=k=>course.some(l=>l.id===k);
  const shader=k=>work('shader/'+k);
  function ensure(test){if(!test)throw Error('备份格式不匹配或数据损坏，未导入。')}
- const kinds={lab:labs,atlas:topics,work,pixel:id=>['light','raster','burn'].includes(id)};
+ const kinds={hot:id=>hotById.has(id),lab:labs,atlas:topics,work,pixel:id=>['light','raster','burn'].includes(id)};
  const known=k=>{
   const [kind,...rest]=k.split('/');
   return Object.hasOwn(kinds,kind)&&kinds[kind](rest.join('/'));
@@ -32,10 +32,11 @@ const archive=(()=>{
   const fresh=()=>map?{last:'01-01',done:[],review:[],drills:{},mistakes:{},variants:{},notes:{}}:{last:'',done:[],notes:{}};
   return studyStore(key,fresh,v=>checkRecord(v,key),map?topics:labs,()=>{});
  }
- let mapStore,labStore;
+ let mapStore,labStore,hotStore;
  function summaries(){
   mapStore??=load(atlas);labStore??=load(lab);
-  return {map:mapStore.load(),labs:labStore.load()};
+  hotStore??=studyStore(hotKey,hotFresh,hotValid,id=>hotById.has(id),()=>{});
+  return {map:mapStore.load(),labs:labStore.load(),hot:hotStore.load()};
  }
  function scope(k){
   if(k.startsWith(view)){
@@ -85,6 +86,7 @@ const archive=(()=>{
   const keys=Object.keys(localStorage).filter(scope),entries={};
   for(const k of keys){const v=raw(k);if(v!==null){validate(k,v);entries[k]=v}}
   const data=summaries();
+  if(raw(hotKey))ensure(hotValid(JSON.parse(raw(hotKey))));
   if(raw(atlas))checkRecord(JSON.parse(raw(atlas)),atlas);
   if(raw(lab))checkRecord(JSON.parse(raw(lab)),lab);
   return {app:'render-study-station',version:2,created:new Date().toISOString(),...data,entries};
@@ -92,13 +94,14 @@ const archive=(()=>{
  function verify(data){
   ensure(object(data)&&data.app==='render-study-station'&&data.version===2&&object(data.entries));
   checkRecord(data.map,atlas);checkRecord(data.labs,lab);
+  if(data.hot!==undefined)ensure(hotValid(data.hot));
   for(const [k,v] of Object.entries(data.entries))validate(k,v);
   return data;
  }
  function count(data){
   const keys=Object.keys(data.entries),n=p=>keys.filter(k=>k.startsWith(p)).length;
   const looks=keys.filter(k=>k.startsWith(view+'work/ta/')).reduce((a,k)=>a+(JSON.parse(data.entries[k]).looks?.filter(Boolean).length||0),0);
-  return [Object.keys(data.map.notes).length+Object.keys(data.labs.notes).length+' 篇笔记',n(prefix+'code/')+' 个代码版本',looks+' 个材质方案',n(prefix+'art/')+' 件作品'].join('　·　');
+  return [Object.keys(data.map.notes).length+Object.keys(data.labs.notes).length+Object.keys(data.hot?.notes||{}).length+' 篇笔记',(data.hot?.done.length||0)+' 道热题已完成',n(prefix+'code/')+' 个代码版本',looks+' 个材质方案',n(prefix+'art/')+' 件作品'].join('　·　');
  }
  function merge(data){
   verify(data);
@@ -107,7 +110,7 @@ const archive=(()=>{
   function progress(key,old,next){
    if(!raw(key))old.last=next.last||old.last;
    for(const prop of ['done','review']){
-    for(const id of next[prop]||[])if(!old[prop].includes(id)){old[prop].push(id);add(key+'/'+prop+'/'+id,true)}
+    for(const id of (key===hotKey&&prop==='review'?[]:next[prop])||[])if(!old[prop].includes(id)){old[prop].push(id);add(key+'/'+prop+'/'+id,true)}
    }
    for(const [id,text] of Object.entries(next.notes)){
     const previous=old.notes[id]||'';
@@ -127,6 +130,7 @@ const archive=(()=>{
    add(key,old);
   }
   progress(atlas,local.map,data.map);progress(lab,local.labs,data.labs);
+  if(data.hot)progress(hotKey,local.hot,data.hot);
   // Older installs can have just the two string keys with no version rows.
   // Keep both sources on a merge, even before the first editor visit.
   for(const {id} of workList.filter(w=>w.mode==='shader')){

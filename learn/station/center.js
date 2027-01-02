@@ -43,7 +43,7 @@ function row(label,hint,href){
  return `<a class="hubRow" href="${safe(href)}"><div><b>${safe(label)}</b><small>${safe(hint)}</small></div><span>→</span></a>`;
 }
 function overview(){
- const {map,labs}=archive.summaries(),outside=learning.external(),tries=learning.attempts();
+ const {map,labs,hot}=archive.summaries(),outside=learning.external(),tries=learning.attempts();
  const weak=outside.filter(r=>!r.pass).map(r=>({title:learning.linkedTitle(r),hint:r.question,href:r.href}));
  for(const [id,status] of Object.entries(map.drills))if(status==='retry'){
   const item=catalogue.get(id);
@@ -53,13 +53,13 @@ function overview(){
   const [,kind,...parts]=r.key.slice(learning.prefix.length).split('/'),id=parts.join('/');
   return {name:r.name,id,kind,href:learning.link(kind,id),when:r.when};
  });
- const labels={work:'进阶工坊',lab:'互动实验',pixel:'像素实战',atlas:'知识地图'};
+ const labels={hot:'力扣热题',work:'进阶工坊',lab:'互动实验',pixel:'像素实战',atlas:'知识地图'};
  const start=recent[0]||(labs.last?{kind:'lab',name:course.find(l=>l.id===labs.last)?.title,href:learning.link('lab',labs.last)}:
   {kind:'atlas',id:map.last,name:catalogue.get(map.last).title,href:learning.link('atlas',map.last)});
  const last=learning.read(learning.view+'lastPath',{});
  if(start.kind==='atlas'&&start.id===last.id&&Number.isInteger(last.index))start.href+='/path/'+last.index;
  const steps=workList.filter(w=>learning.complete(w.key)).length;
- const counts=[['知识点掌握',map.done.length,catalogue.size,'atlas.html'],['互动实验',labs.done.length,course.length,'index.html'],['工坊练习',steps,workList.length,'workshop.html']];
+ const counts=[['知识点掌握',map.done.length,catalogue.size,'atlas.html'],['互动实验',labs.done.length,course.length,'index.html'],['工坊练习',steps,workList.length,'workshop.html'],['力扣热题',hot.done.length,hotIndex.length,'hot.html']];
  const topics=[...catalogue.values()];
  const retryRows=weak.slice(0,3).map(w=>row(w.title,w.hint,w.href)).join('');
  const weights=new Map();
@@ -83,7 +83,7 @@ function overview(){
  ${retryRows||'<p>还没有待重做的题。下次答错时，可在这里回到原题。</p>'+(next?row(next.title,'下一个未掌握的知识点',learning.link('atlas',next.id)):'')}</section>
  <section><div class="row"><h2>按路线继续</h2><a href="atlas.html#routes">全部路线 →</a></div>${routes}</section>
  <section><h2>容易出错的知识点</h2>${review||'<p>根据实际答题记录统计，重做答对后仍保留历史次数。</p>'}</section>
- <section><h2>最近学习</h2>${recent.slice(0,4).map(r=>row(r.name,labels[r.kind]+' · '+date(r.when),r.href)).join('')||'<p>打开知识点、实验或工坊后会自动记录。</p>'}</section>
+ <section><h2>最近学习</h2>${recent.slice(0,4).map(r=>row(r.name,labels[r.kind]+' · '+date(r.when),r.href)).join('')||'<p>打开知识点、实验、热题或工坊后会自动记录。</p>'}</section>
  </div>`;
  drawOrbit();
 }
@@ -93,8 +93,9 @@ function works(){
  content.innerHTML=`<div class="row sectionTitle"><h2>已保存作品 <em>${entries.length}</em></h2><a href="workshop.html">进入工坊 →</a></div>
  <div class="gallery"></div><section class="drafts"><h2>代码草稿与版本</h2>
  ${saved.map(([r,rows])=>row(r.name,(rows.length||1)+' 个保存版本'+(rows.length?' · '+date(rows[0].when):''),r.href)).join('')||'<p>修改 Shader 后会自动保存草稿。进入编辑器，点「版本」对照过去的改动。</p>'}</section>`;
- const {map,labs}=archive.summaries();
- const notes=Object.entries(labs.notes).map(([id,n])=>row(course.find(l=>l.id===id)?.title,n,'index.html#'+id+'/notes')).join('')+
+ const {map,labs,hot}=archive.summaries();
+ const notes=Object.entries(hot.notes).map(([id,n])=>row('力扣 · '+hotById.get(id).title,n,'hot.html#'+id+'/notes')).join('')+
+ Object.entries(labs.notes).map(([id,n])=>row(course.find(l=>l.id===id)?.title,n,'index.html#'+id+'/notes')).join('')+
  Object.entries(map.notes).map(([id,n])=>row(catalogue.get(id).title,n,learning.link('atlas',id)+'/notes')).join('');
  if(notes)content.insertAdjacentHTML('beforeend','<section class="drafts"><h2>实验记录与学习笔记</h2>'+notes+'</section>');
  const gallery=content.querySelector('.gallery');
@@ -138,7 +139,7 @@ function works(){
 }
 function backup(){
  content.innerHTML=`<div class="hubGrid backupGrid"><section><h2>整站备份</h2>
- <p>包含知识地图、笔记、错题、互动实验、像素实战参数、工坊进度、Shader 版本、TA 方案和作品集。</p>
+ <p>包含知识地图、力扣热题进度、笔记、错题、互动实验、像素实战参数、工坊进度、Shader 版本、TA 方案和作品集。</p>
  <div id="summary"></div><button class="action" id="pack">下载整站备份</button>
  <p>备份只包含此浏览器能读取的学习记录。网站和原课程文件请另存离线包。</p></section>
  <section><h2>恢复学习记录</h2><p>选择自己导出的 JSON 文件，先核对内容再合并。笔记和代码版本会保留，同名作品可并存。遇到冲突时，本机练习记录和已占用的方案位置优先。</p>
