@@ -27,6 +27,7 @@ const learning=(()=>{
   put(prefix+'recent/'+kind+'/'+id,{when:Date.now(),name});
  }
  function link(kind,id,redo=false){
+  if(kind==='guide')return 'guide.html#'+id+(redo?'/redo':'');
   if(kind==='atlas')return 'atlas.html#topic/'+id+(redo?'/redo':'');
   if(kind==='lab')return 'index.html#'+id+(redo?'/redo':'');
   if(kind==='hot')return 'hot.html#'+id+(redo?'/redo':'');
@@ -61,6 +62,7 @@ const learning=(()=>{
   return data;
  }
  function linkedTitle(r){
+  if(r.kind==='guide')return '项目导学 · '+(projectGuide.byId.get(r.id)?.name||r.id);
   if(r.kind==='hot')return '力扣热题 · '+(hotById.get(r.id)?.title||r.id);
   if(r.kind==='lab')return '互动实验 · '+(course.find(l=>l.id===r.id)?.title||'自测');
   const u=workList.find(w=>w.key===r.id);

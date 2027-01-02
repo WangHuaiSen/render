@@ -53,7 +53,7 @@ function overview(){
   const [,kind,...parts]=r.key.slice(learning.prefix.length).split('/'),id=parts.join('/');
   return {name:r.name,id,kind,href:learning.link(kind,id),when:r.when};
  });
- const labels={hot:'力扣热题',work:'进阶工坊',lab:'互动实验',pixel:'像素实战',atlas:'知识地图'};
+ const labels={guide:'项目导学',hot:'力扣热题',work:'进阶工坊',lab:'互动实验',pixel:'像素实战',atlas:'知识地图'};
  const start=recent[0]||(labs.last?{kind:'lab',name:course.find(l=>l.id===labs.last)?.title,href:learning.link('lab',labs.last)}:
   {kind:'atlas',id:map.last,name:catalogue.get(map.last).title,href:learning.link('atlas',map.last)});
  const last=learning.read(learning.view+'lastPath',{});
@@ -68,6 +68,9 @@ function overview(){
   weights.set(a.topic,(weights.get(a.topic)||0)+a.errors);
  }
  const review=[...weights].sort((a,b)=>b[1]-a[1]).slice(0,4).map(([id,n])=>row(catalogue.get(id).title,'累计答错 '+n+' 次 · '+catalogue.get(id).heading,learning.link('atlas',id))).join('');
+ const completed=projectGuide.lessons.filter(l=>learning.read(learning.prefix+'answer/guide/'+l.id,{})?.pass).length;
+ const upcoming=projectGuide.lessons.find(l=>!learning.read(learning.prefix+'answer/guide/'+l.id,{})?.pass);
+ const guideRow=row('项目导学　'+completed+' / '+projectGuide.lessons.length,upcoming?'下一课 · '+upcoming.name:'全部课程已答对，可重看项目','guide.html#'+(upcoming?.id||'clear'));
  const routes=learningPaths.map(([name,, ,phases],n)=>{
   const sequence=phases.flatMap(p=>p[2].split(' ')),next=sequence.find(id=>!map.done.includes(id));
   return row(name,next?'下一项 · '+catalogue.get(next).title:'已掌握本路线全部知识点',next?'atlas.html#topic/'+next+'/path/'+n:'atlas.html#routes/'+n);
@@ -81,7 +84,7 @@ function overview(){
  <div class="hubGrid">
  <section><div class="row"><h2>待重做 <em>${weak.length}</em></h2><a href="atlas.html#review">复习本 →</a></div>
  ${retryRows||'<p>还没有待重做的题。下次答错时，可在这里回到原题。</p>'+(next?row(next.title,'下一个未掌握的知识点',learning.link('atlas',next.id)):'')}</section>
- <section><div class="row"><h2>按路线继续</h2><a href="atlas.html#routes">全部路线 →</a></div>${routes}</section>
+ <section><div class="row"><h2>按路线继续</h2><a href="atlas.html#routes">全部路线 →</a></div>${guideRow}${routes}</section>
  <section><h2>容易出错的知识点</h2>${review||'<p>根据实际答题记录统计，重做答对后仍保留历史次数。</p>'}</section>
  <section><h2>最近学习</h2>${recent.slice(0,4).map(r=>row(r.name,labels[r.kind]+' · '+date(r.when),r.href)).join('')||'<p>打开知识点、实验、热题或工坊后会自动记录。</p>'}</section>
  </div>`;

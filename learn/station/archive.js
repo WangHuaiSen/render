@@ -10,7 +10,7 @@ const archive=(()=>{
  const topics=k=>catalogue.has(k),labs=k=>course.some(l=>l.id===k);
  const shader=k=>work('shader/'+k);
  function ensure(test){if(!test)throw Error('备份格式不匹配或数据损坏，未导入。')}
- const kinds={hot:id=>hotById.has(id),lab:labs,atlas:topics,work,pixel:id=>['light','raster','burn'].includes(id)};
+ const kinds={guide:id=>projectGuide.byId.has(id),hot:id=>hotById.has(id),lab:labs,atlas:topics,work,pixel:id=>['light','raster','burn'].includes(id)};
  const known=k=>{
   const [kind,...rest]=k.split('/');
   return Object.hasOwn(kinds,kind)&&kinds[kind](rest.join('/'));
@@ -66,6 +66,7 @@ const archive=(()=>{
   const v=JSON.parse(value);
   ensure(object(v));
   if(k.startsWith(view)){
+   if(k.startsWith(view+'guide/'))ensure(Number.isInteger(v.stage)&&v.stage>=0&&v.stage<4&&(v.text===undefined||str(v.text)));
    if(v.checks!==undefined)ensure(Array.isArray(v.checks)&&v.checks.length===3&&v.checks.every(x=>typeof x==='boolean'));
    if(v.looks!==undefined)ensure(Array.isArray(v.looks)&&v.looks.length===3&&v.looks.every(x=>x===null||pose(x)));
    if(v.accepted!==undefined)ensure(str(v.accepted));
@@ -101,7 +102,7 @@ const archive=(()=>{
  function count(data){
   const keys=Object.keys(data.entries),n=p=>keys.filter(k=>k.startsWith(p)).length;
   const looks=keys.filter(k=>k.startsWith(view+'work/ta/')).reduce((a,k)=>a+(JSON.parse(data.entries[k]).looks?.filter(Boolean).length||0),0);
-  return [Object.keys(data.map.notes).length+Object.keys(data.labs.notes).length+Object.keys(data.hot?.notes||{}).length+' 篇笔记',(data.hot?.done.length||0)+' 道热题已完成',n(prefix+'code/')+' 个代码版本',looks+' 个材质方案',n(prefix+'art/')+' 件作品'].join('　·　');
+  return [keys.filter(k=>k.startsWith(view+'guide/')&&JSON.parse(data.entries[k]).text).length+Object.keys(data.map.notes).length+Object.keys(data.labs.notes).length+Object.keys(data.hot?.notes||{}).length+' 篇笔记',(data.hot?.done.length||0)+' 道热题已完成',n(prefix+'code/')+' 个代码版本',looks+' 个材质方案',n(prefix+'art/')+' 件作品'].join('　·　');
  }
  function merge(data){
   verify(data);
@@ -150,6 +151,10 @@ const archive=(()=>{
    if(k.startsWith(prefix+'code/')||k.startsWith(prefix+'art/')){
     const root=k.slice(0,k.lastIndexOf('/')+1);
     if(!Object.keys(localStorage).some(key=>key.startsWith(root)&&raw(key)===v))changes.set(root+learning.uid(),v);
+   }else if(k.startsWith(view+'guide/')){
+    const old=JSON.parse(existing),inc=JSON.parse(v);
+    if(!old.text&&inc.text)add(k,{...old,text:inc.text});
+    else skipped++;
    }else if(k.startsWith(view+'work/ta/')){
     const old=JSON.parse(existing),inc=JSON.parse(v);
     old.looks??=[null,null,null];

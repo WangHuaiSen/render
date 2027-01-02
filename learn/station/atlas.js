@@ -17,6 +17,14 @@ for(const line of [chaptersText,graphicsText,artText,applicationText].join('\n')
   unit.items.push(item);all.push(item);lookup.set(item.id,item);
  }
 }
+for(const [key,[title,url]] of Object.entries(projectGuide.docs)){
+ const ref='guide_'+key;
+ referenceBook[ref]=['DX11 / HLSL · '+title,url,'入门教程'];
+ for(const l of projectGuide.lessons)if(l.reading.includes(key)){
+  const item=lookup.get(l.topic);
+  if(item&&!item.refs.includes(ref))item.refs.push(ref);
+ }
+}
 const storageKey='render.station.atlas.1', fresh=()=>({last:'01-01',done:[],review:[],notes:{},drills:{},mistakes:{},variants:{}});
 let state=fresh(),mode='',active,filter='全部',available=true;
 function isBackup(x){
@@ -131,7 +139,7 @@ function topic(item){
  '<button id="toggleList" aria-expanded="false" aria-controls="chapterList">本章目录 <small>'+item.i+' / '+u.items.length+'</small><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m5 8 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button></div>'+
  '<section id="chapterList" hidden><p>'+esc(u.goal)+'</p><div id="stages">'+['全部',...names].map(t=>'<button aria-pressed="'+(filter===t)+'" data-stage="'+t+'">'+t+'</button>').join('')+'</div><div id="list"></div></section>'+
  '<section id="reading"><div class="row topicTitle"><h2 tabindex="-1">'+esc(item.title)+'</h2><button id="star"></button><button id="mark"></button></div>'+
- '<p class="concept"><span class="quickOnly">'+esc(takeaways[item.id])+'</span><span class="fullOnly">'+esc(item.explain)+'</span></p><div id="depth"></div>'+
+ purpose.topic(item,tutorials[item.id],esc)+'<div id="depth"></div>'+
  '<div class="studyTabs" role="group" aria-label="知识点内容">'+
  [['code','逐行讲解'],['drill','练习'],['more','拓展'],['notes','笔记']].map(([key,label])=>'<button data-pane="'+key+'" aria-controls="pane-'+key+'">'+label+(key==='drill'?'<i id="quizDot"></i>':'')+'</button>').join('')+'</div>'+
  '<div class="pane" id="pane-code"></div><div class="pane" id="pane-drill" hidden>'+
@@ -236,7 +244,11 @@ function searchExtras(q){
   return '<section class="findGroup"><h3>'+title+' <small>'+rows.length+'</small></h3>'+rows.slice(0,3).join('')+
    (rows.length>3?'<details><summary>查看其余 '+(rows.length-3)+' 项</summary>'+rows.slice(3).join('')+'</details>':'')+'</section>';
  }
- const html=section('互动实验',labs,l=>'<a class="found" href="index.html#'+l.id+'"><b>'+esc(l.title)+'</b><small>'+l.time+' 分钟 →</small></a>')+
+ const guideRows=projectGuide.lessons.filter(l=>{
+  const index=stationSearch.norm([l.name,l.title,l.fault,l.method,l.terms.flat(),l.category===0?'Direct3D D3D11 DX11 HLSL 图形 API Shader':''].join('|'));
+  return q.every(k=>index.includes(k));
+ });
+ const html=section('项目导学',guideRows,l=>'<a class="found" href="guide.html#'+l.id+'/0"><b>'+esc(l.name)+'</b><small>'+esc(l.title)+' →</small></a>')+section('互动实验',labs,l=>'<a class="found" href="index.html#'+l.id+'"><b>'+esc(l.title)+'</b><small>'+l.time+' 分钟 →</small></a>')+
   section('进阶工坊',works,w=>'<a class="found" href="'+w.href+'"><b>'+esc(w.name)+'</b><small>'+esc(w.category)+' →</small></a>')+
   section('原课程源码',files,f=>'<a class="found" href="../1vscode-lite/阅读器.html#'+f.ref+'"><b>'+esc(f.file)+'</b><small>'+esc(f.chapter)+' · '+esc(f.title)+(f.line?' · 第 '+f.line+' 行':'')+' →</small></a>');
  return html?'<div class="findExtras">'+html+'</div>':'';
@@ -247,7 +259,8 @@ function finder(library){
  const view=workspaceView.read(viewKey);
  $('body').innerHTML='<h1>'+(library?'资料库':'搜索知识点与源码')+'</h1>'+
  '<p class="intro">'+(library?keys.length+' 份参考资料 · 访问原站需要联网':'按名称、缩写、章节号或文件名查找。')+'</p>'+
- '<input id="query" type="search" aria-label="搜索" placeholder="'+(library?'搜索资料名、主题或网站':'试试法线贴图、TBN、Chapter17 或 Renderer.cpp')+'"><div id="stages">'+kinds.map(t=>'<button data-kind="'+t+'">'+t+'</button>').join('')+'</div><div id="match"></div>';
+ (library?'<a class="guideStart" href="guide.html#clear/0">图形 API 与 HLSL 入门　·　教程与项目代码 →</a>':'')+
+ '<input id="query"  type="search" aria-label="搜索" placeholder="'+(library?'搜索资料名、主题或网站':'试试法线贴图、TBN、Chapter17 或 Renderer.cpp')+'"><div id="stages">'+kinds.map(t=>'<button data-kind="'+t+'">'+t+'</button>').join('')+'</div><div id="match"></div>';
  let kind=kinds.includes(view.kind)?view.kind:'全部';
  $('query').value=typeof view.query==='string'?view.query:'';
  function run(){
@@ -370,7 +383,7 @@ function routes(index){
  const [name,title,goal,phases]=learningPaths[index]||learningPaths[0];
  const topics=phases.flatMap(p=>p[2].split(' '));
  const total=topics.filter(id=>state.done.includes(id)).length;
- $('body').innerHTML='<h1>学习路线</h1>'+
+ $('body').innerHTML='<h1>学习路线</h1><a class="guideStart" href="guide.html#clear/0">从风车岛学图形 API 和 HLSL　·　7 课约 60 分钟 →</a>'+
  '<div id="stages">'+learningPaths.map(([label],i)=>'<button data-path="'+i+'" aria-pressed="'+(label===name)+'">'+label+'</button>').join('')+'</div>'+
  '<div class="pathHead"><h2>'+title+'</h2><span>'+total+' / '+topics.length+'</span></div><p class="routeIntro">'+goal+'</p>'+
  '<a class="projectEntry" href="practicum.html#'+['raster','light','burn'][index]+'">像素实战 · '+['给三角形贴上棋盘格','用两条射线画出球和投影','做一枚会溶解的徽章'][index]+' →</a>'+

@@ -77,6 +77,7 @@ function openProject(reset=false){
  });
  document.title=project.title+' · 像素实战';
  byId('projectTitle').textContent=project.title;
+ byId('caseIntro').textContent={raster:'近处和远处的棋盘格应该有透视变化。为什么转一下镜头，格子却在表面游动？',light:'地面正对灯光，小球下方却应该是暗的。只算朝向会漏掉哪一步？',burn:'徽章消失时，亮边应该紧贴还没消失的部分。怎样让它不被一起裁掉？'}[key];
  byId('brief').innerHTML='<span class="quickOnly"></span><span class="fullOnly"></span>';
  byId('brief').firstChild.textContent=guide[key][0];
  byId('brief').lastChild.textContent=project.brief;

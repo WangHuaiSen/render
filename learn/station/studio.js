@@ -369,7 +369,7 @@ function render(){
  $('title').textContent=current.title;document.title=current.title+' · 学习工作站';
  $('category').textContent='第 '+number(current)+' 课　/　'+groups[current.group][0];
  $('duration').innerHTML=icon('clock')+'约 '+current.time+' 分钟';
- $('goal').textContent=highlights[current.id][0];
+ $('goal').innerHTML=purpose.lab(current);reading.apply($('goal'));
  catalog();reset(view);article();connectLessons(current.id);window.scrollTo(0,0);
  if(intent==='redo')$('tabs').scrollIntoView({block:'start'});
  if($('notes').open||intent==='notes')edit();

@@ -76,6 +76,15 @@ function openWork(){
  el('choose').innerHTML=rows.map(r=>`<option value="${r.key}"></option>`).join('');
  el('choose').value=unit.key;
  el('heading').textContent=unit.name;
+ const target=projectGuide.topicGuide.get(unit.topic);
+ const questions={
+  shader:['一颗行星、几道圆环和背景云海，怎么只靠像素着色器把它们分开？','贴图贴反还是坐标错了？先用有规律的棋盘格验证采样位置。','不用增加网格，怎样让静止的水面产生流动的高光？','怎样把连续的球面明暗分成清楚的色块，同时保住弧度？','为什么噪声能让徽章从局部消散，而统一调透明度做不到？','护盾中央要透明，边缘却要亮起来。怎样让亮边跟着视角变化？'],
+  math:['光源斜过来时，怎样算出正面还剩多少直射光？','同样是平移和旋转，为什么交换顺序后物体转到了别处？','镜头往后退与改变视场角都能缩小主体，它们对前后景的影响一样吗？','贴图里的蓝紫色怎么变成物体表面的凹凸方向？'],
+  build:['程序只有一块内存，怎么定位屏幕上的一个像素？','怎样把模型上的三维位置变成屏幕上的点？','投影出来的点散成一片，怎样知道哪些点应当连起来？','画出了三条边，程序怎么知道该填充哪些像素？','前后两个面在屏幕上重叠，怎样避免后画的面总是获胜？','倾斜的棋盘格为什么不能直接按屏幕距离平均纹理坐标？','形状和贴图都对了，如何让朝向不同的面有明暗变化？'],
+  debug:['原来是凹进去的花纹，换到新材质后为什么鼓了起来？','一张表示平面的法线图，为什么把光线引向了侧面？','镜头移动时，哪些计算会让棋盘格像在表面滑动？','球体本身有明暗，为什么放在桌面上却像悬空？','溶解的轮廓还在，为什么烧边完全看不见？','灰阶图从文件到屏幕，哪一次颜色转换会把中灰压暗？'],
+  ta:['怎样用三档颜色表现青瓷的体积，又让高光不抢主体？','希望徽章由内向外消散，如何分开控制缺口与亮边？','护盾要有呼吸感，如何让脉冲改变亮度又不遮住中心？']
+ };
+ el('caseIntro').innerHTML=questions[unit.mode][unit.index]+' '+purpose.anchor(target);
  document.title=unit.name+' · '+unit.category+' · 进阶工坊';
  for(const [target,n] of [['back',-1],['forward',1]]){
   const next=workList[(workList.indexOf(unit)+n+workList.length)%workList.length];

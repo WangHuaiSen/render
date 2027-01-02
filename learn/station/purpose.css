@@ -1,0 +1,33 @@
+/* Keep the reading controls and navigation in reach at small widths. */
+@media(min-width:911px) and (max-width:1340px){
+ header .top .wideName{display:none}
+ header .wrap.top,header .wrap.top nav{gap:clamp(10px,1.4vw,21px)}
+}
+@media(min-width:911px) and (max-width:1030px){
+ header .wrap.top nav,header .wrap.top{gap:10px}
+ header .top nav a{font-size:13px}
+ header .top .brand{font-size:16px}
+ #density button{padding-inline:7px}
+}
+@media(max-width:760px){header .top .wideName{display:none}}
+@media(max-width:445px){
+ header .wrap.top nav{display:grid;grid-template-columns:repeat(5,1fr);gap:0;height:auto;justify-items:center}
+ header .top nav a{padding:6px 3px;font-size:13px}
+}
+#goal,.whyBlock{margin:12px 0 16px}
+.whyPrompt,#caseIntro{font-weight:600;color:var(--ink);font-size:16px;line-height:1.75}
+.whyAction,.whyContext{color:var(--sub);font-size:15px;line-height:1.75;margin:4px 0 7px}
+.whyContext{margin-bottom:7px;font-size:14px}
+.whyAction a,#caseIntro a,.quickGuide,.guideStart{color:var(--green);font-size:14px;font-weight:580;display:inline-block}
+.whyAction a{margin-left:5px}
+.quickGuide,.guideStart{padding:9px 12px;background:var(--pale);border-radius:7px;margin-bottom:12px}
+.guideStart{margin:12px 0 15px}
+#caseIntro:empty{display:none}
+#caseIntro:not(:empty){margin:4px 0}
+.explainSteps{border-left:3px solid #d97349;padding:0 0 0 13px;margin:10px 0 16px;font-size:15px;background:transparent}
+.explainSteps summary{color:var(--green);cursor:pointer;font-weight:550;font-size:14px;line-height:1.75}
+.explainSteps>div{display:grid;grid-template-columns:7.4em 1fr;gap:12px;line-height:1.8;color:var(--ink);margin:10px 0}
+.explainSteps>div b{font-size:14px;color:var(--green);font-weight:600}
+.explainSteps>div span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:650px){.explainSteps>div{display:block}.explainSteps>div b{display:block}.whyAction a{margin-left:0}.whyPrompt,#caseIntro{font-size:15px}}
+
